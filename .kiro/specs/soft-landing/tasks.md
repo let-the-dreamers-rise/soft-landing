@@ -190,9 +190,9 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
 - [ ] 13. Documentation
   - [ ] 13.1 README: source links for every real-world number, every simulated component, trust assumptions (commit-reveal, ERC-20 deviation), prior art (Morpho pre-liquidations, Chainlink SVR, Euler Dutch auctions), demo video link
     - _Requirements: 7.9, 21.1, 22.1, 22.2, 22.3, 22.5_
-  - [ ] 13.2 `docs/AI_USE.md`: prompts used during the build, alongside the `.kiro` specs
+  - [x] 13.2 `docs/AI_USE.md`: prompts used during the build, alongside the `.kiro` specs
     - _Requirements: 22.4_
-  - [ ] 13.3 `docs/DEMO_SCRIPT.md`: 2 to 4 minute script for Ash's own narration, Voice_Agent voice only as a product feature
+  - [x] 13.3 `docs/DEMO_SCRIPT.md`: 2 to 4 minute script for Ash's own narration, Voice_Agent voice only as a product feature
     - Every linked video, including any sponsor-track cut, stays at or under 4 minutes
     - _Requirements: 22.5, 22.6_
 
@@ -207,16 +207,16 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
   - [ ] 13.8 README "Sponsor tracks" section: map every prize requirement (Hedera Smartest DeFi Agent, Hedera Most Profitable Agent, ENS ENSv2, Tachi) to code paths, contract addresses, topic ids, and HashScan, Sepolia, or Tachiscan links
     - _Requirements: 22.7_
 
-- [ ] 14. External counterparties [P1]
+- [x] 14. External counterparties [P1]
   - [x] 14.1 `TestTokenFaucet.sol`: public claim of test collateral with a per-account limit per 24 h and a descriptive revert; add to the deploy script and `deployments/testnet.json`
     - _Requirements: 24.2, 24.3_
-  - [ ] 14.2 Judge_Mode "Use my own wallet": connect a wallet on chain 296, Hedera Portal faucet link, claim from the faucet, open a Loan with the visitor as Borrower and a session Agent_Delegate, same crash control
+  - [x] 14.2 Judge_Mode "Use my own wallet": connect a wallet on chain 296, Hedera Portal faucet link, claim from the faucet, open a Loan with the visitor as Borrower and a session Agent_Delegate, same crash control
     - _Requirements: 24.1, 24.2, 24.4_
-  - [ ] 14.3 Rescue_Quote_API per Rescuer_Agent in the services process: `@x402/hedera` seller with the Blocky402 facilitator, payment to the agent's own account, 402 without payment, 409 before payment for a Loan with an open round, quote within 5 s, earnings posted to Agent_Ledger with payer and flag
+  - [x] 14.3 Rescue_Quote_API per Rescuer_Agent in the services process: `@x402/hedera` seller with the Blocky402 facilitator, payment to the agent's own account, 402 without payment, 409 before payment for a Loan with an open round, quote within 5 s, earnings posted to Agent_Ledger with payer and flag
     - _Requirements: 24.5, 24.6, 24.7, 24.8, 24.9_
-  - [ ] 14.4 Tests for the Rescue_Quote_API: no quote without a settled payment, every open-round Loan declined with 409 before any payment request, ledger flag matches the Project_Account list
+  - [x] 14.4 Tests for the Rescue_Quote_API: no quote without a settled payment, every open-round Loan declined with 409 before any payment request, ledger flag matches the Project_Account list
     - _Requirements: 24.6, 24.8, 24.9_
-  - [ ] 14.5 `scripts/buy-quote.ts`: example client another team's agent can run to pay for and fetch a Rescue_Quote; README snippet with endpoint and price
+  - [x] 14.5 `scripts/buy-quote.ts`: example client another team's agent can run to pay for and fetch a Rescue_Quote; README snippet with endpoint and price
     - _Requirements: 24.10_
 
 - [ ] 15. Agent identity and decision audit [P1]
@@ -232,15 +232,15 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 25.9_
 
 - [ ] 16. Tachi guarded rescue vault [P1]
-  - [ ] 16.1 `RescueVault.sol` and a Vault_Collateral test token for Tachi_Signet (Cancun): Borrower-only Vault_Mandate, top_up and rebalance by the Vault_Agent within per-action, 24 h cumulative, action-type, and destination limits; errors name the violated limit; events for every executed action
+  - [x] 16.1 `RescueVault.sol` and a Vault_Collateral test token for Tachi_Signet (Cancun): Borrower-only Vault_Mandate, top_up and rebalance by the Vault_Agent within per-action, 24 h cumulative, action-type, and destination limits; errors name the violated limit; events for every executed action
     - _Requirements: 26.1, 26.3, 26.4, 26.6, 26.7_
-  - [ ] 16.2 Foundry tests: every transaction including deployment at or under 1,000,000 gas; in-mandate actions execute; every out-of-mandate action reverts with balances unchanged; fuzz the 24 h cumulative limit and balance conservation
+  - [x] 16.2 Foundry tests: every transaction including deployment at or under 1,000,000 gas; in-mandate actions execute; every out-of-mandate action reverts with balances unchanged; fuzz the 24 h cumulative limit and balance conservation
     - _Requirements: 26.2, 26.7, 26.8_
   - [ ] 16.3 Deploy and Vault_Agent via `@tachibtc/tachi-sdk-ts` (gas in signet sats): the agent watches Hedera Mayday and price, proposes an action with a reason to the Decision_Topic, submits one allowed and one out-of-mandate action; write addresses and tx links to `deployments/tachi-signet.json`
     - _Requirements: 26.5, 26.9, 26.11_
-  - [ ] 16.4 Cockpit_UI vault panel: Vault_Mandate, latest allowed and rejected actions with Tachiscan links, "Test tBTC on Tachi Signet" label, writes only on Tachi_Signet
+  - [x] 16.4 Cockpit_UI vault panel: Vault_Mandate, latest allowed and rejected actions with Tachiscan links, "Test tBTC on Tachi Signet" label, writes only on Tachi_Signet
     - _Requirements: 26.10, 21.1_
-  - [ ] 16.5 README Tachi section (autonomous actions, where Tachi is used, what is mocked or off-chain, off-chain link to the Lending_Pool) and `docs/SECURITY.md` (key custody, spending controls, trusted services, known limitations)
+  - [x] 16.5 README Tachi section (autonomous actions, where Tachi is used, what is mocked or off-chain, off-chain link to the Lending_Pool) and `docs/SECURITY.md` (key custody, spending controls, trusted services, known limitations)
     - _Requirements: 26.11, 26.12, 26.13_
 
 - [ ] 17. Sponsor qualification

@@ -1,0 +1,230 @@
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding: clamp(var(--space-5), 3vw, var(--space-7));
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-panel);
+  backdrop-filter: blur(14px);
+}
+
+.header {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.token {
+  display: inline-flex;
+  align-items: center;
+  height: 1.5rem;
+  padding: 0 var(--space-3);
+  border: 1px dashed var(--sim-line);
+  border-radius: var(--radius-pill);
+  background: var(--sim-wash);
+  color: var(--sim);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+}
+
+.lede {
+  max-width: 52ch;
+  color: var(--text-dim);
+  font-size: var(--text-lg);
+  line-height: var(--leading-body);
+}
+
+.notice {
+  padding: var(--space-4);
+  border: 1px dashed var(--line-bright);
+  border-radius: var(--radius-md);
+  color: var(--text-dim);
+  line-height: var(--leading-body);
+}
+
+.skeleton {
+  height: 14rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, rgba(168, 190, 214, 0.04), rgba(168, 190, 214, 0.09), rgba(168, 190, 214, 0.04));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.mandate {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr));
+  gap: var(--space-4) var(--space-5);
+  margin: 0;
+}
+
+.mandate dt,
+.meterLabel {
+  color: var(--text-faint);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.mandate dd {
+  margin: var(--space-1) 0 0;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.mandate a,
+.foot a,
+.link {
+  color: var(--safe);
+  text-underline-offset: 3px;
+}
+
+.meter {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.meterLabel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.track {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: rgba(168, 190, 214, 0.08);
+}
+
+.fill {
+  height: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--safe), #8af0df);
+  will-change: transform;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-4);
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--panel-solid);
+  color: var(--text-dim);
+  line-height: var(--leading-body);
+  min-width: 0;
+}
+
+.card strong {
+  color: var(--text);
+}
+
+.card[data-tone='allowed'] {
+  border-color: var(--safe-line);
+  background: linear-gradient(180deg, var(--safe-wash), transparent 70%), var(--panel-solid);
+}
+
+.card[data-tone='rejected'] {
+  border-color: var(--danger-line);
+  background: linear-gradient(180deg, var(--danger-wash), transparent 70%), var(--panel-solid);
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.card[data-tone='allowed'] .dot {
+  background: var(--safe);
+  box-shadow: 0 0 0 4px var(--safe-wash);
+}
+
+.card[data-tone='rejected'] .dot {
+  background: var(--red);
+  box-shadow: 0 0 0 4px var(--danger-wash);
+}
+
+.dim {
+  color: var(--text-faint);
+}
+
+/* Amounts keep their case (tBTC) inside uppercase labels. */
+.meterLabel .mono {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.mono {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: var(--text-xs);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+  color: var(--text-faint);
+  font-size: var(--text-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

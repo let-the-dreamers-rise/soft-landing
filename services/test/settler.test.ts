@@ -125,6 +125,33 @@ describe('Settler with recorded HCS messages and a fixture drand beacon', () => 
     expect(settler.rounds.get('1')!.decrypted).toBe(false);
   });
 
+  it('retries a bid when the drand relay answers 5xx instead of rejecting it', async () => {
+    const pool = setup();
+    const real = fixtureChainClient();
+    let failures = 1;
+    const flaky = new Proxy(real, {
+      get(target, prop, recv) {
+        if (prop === 'get') {
+          return async (round: number) => {
+            if (failures-- > 0) throw new Error(`Error response fetching https://api.drand.sh/x/public/${round} - got 500`);
+            return target.get(round);
+          };
+        }
+        return Reflect.get(target, prop, recv);
+      },
+    });
+    const events: SettlerEvent[] = [];
+    const settler = new Settler({ pool: pool as never, bus: new MemoryBus(), drand: flaky, now: () => pool.now, onEvent: (e) => events.push(e) });
+    for (const m of await recordedMessages()) settler.onMessage(m);
+    pool.now = fx.endTime + 1;
+    await settler.tick();
+    expect(events.some((e) => e.kind === 'error' && e.step === 'decrypt')).toBe(true);
+    expect(settler.rounds.get('1')!.decrypted).toBe(false);
+    await settler.tick();
+    expect(events.filter((e) => e.kind === 'revealed')).toHaveLength(2);
+    expect((settler.invalid.get('1') ?? []).some((b) => b.reason.includes('got 500'))).toBe(false);
+  });
+
   it('runs the backstop when a liquidation has no valid bid', async () => {
     const pool = new FakePool(undefined, 1_765_000_000);
     pool.addLoan(10n ** 18n, 50_000n * WAD);

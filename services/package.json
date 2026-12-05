@@ -9,6 +9,7 @@
     "spike": "tsx src/spike.ts",
     "bootstrap": "tsx scripts/bootstrap-testnet.ts",
     "test": "vitest run",
+    "e2e": "tsx ../scripts/e2e-rescue.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "tsx src/index.ts"
   },

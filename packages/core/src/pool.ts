@@ -328,3 +328,14 @@ export function normalizeBid(x: unknown): PoolBid {
     commitment: r['commitment'] as Hex,
   };
 }
+
+/** HashScan link for an EVM transaction hash on Hedera testnet (HashScan resolves 0x hashes). */
+export function hashscanEvmTxUrl(hash: Hex): string {
+  if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) throw new TypeError(`not an EVM tx hash: ${hash}`);
+  return `https://hashscan.io/testnet/transaction/${hash}`;
+}
+
+/** HashScan link for an EVM address (account or contract) on Hedera testnet. */
+export function hashscanAddressUrl(address: Address): string {
+  return `https://hashscan.io/testnet/account/${address}`;
+}

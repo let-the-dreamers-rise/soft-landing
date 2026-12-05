@@ -27,3 +27,5 @@ Thumbs.db
 
 .k10grep.cjs
 kiro-run*
+
+deployments/local.json

@@ -117,7 +117,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 5.1_
   - [x]* 7.5 Integration test for the settler with a fixture drand client and recorded HCS messages
     - _Requirements: 7.7, 6.8_
-  - [ ] 7.6 `scripts/e2e-rescue.ts`: open a loan, start a crash, wait for settlement, print HashScan links
+  - [x] 7.6 `scripts/e2e-rescue.ts`: open a loan, start a crash, wait for settlement, print HashScan links
     - _Requirements: 4.5, 8.3, 8.12_
 
 - [ ] 8. Checkpoint: end-to-end rescue on testnet

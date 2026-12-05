@@ -16,6 +16,7 @@
  * account can run its own Settler from public topic data (Requirement 7.9).
  */
 import {
+  SealedBidFormatError,
   TooEarlyError,
   decodeBid,
   isLateBid,
@@ -154,6 +155,7 @@ export class Settler {
     const onChain = await pool.getBids(t.roundId);
     // Consensus order, so the first valid sealed bid per bidder counts.
     const sealed = [...t.sealed].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
+    let retry = false;
     for (const m of sealed) {
       const bidderKey = m.message.bidder.toLowerCase();
       if (t.handled.has(bidderKey)) continue;
@@ -166,6 +168,12 @@ export class Settler {
         bytes = await openBid(m.message.ct, this.o.drand);
       } catch (e) {
         if (e instanceof TooEarlyError) return false;
+        if (!(e instanceof SealedBidFormatError) && isTransient(e)) {
+          // drand relay hiccup (HTTP 5xx, timeout): try this bid again on the next tick.
+          retry = true;
+          this.emit({ kind: 'error', roundId: t.roundId, step: 'decrypt', error: errMsg(e) });
+          continue;
+        }
         this.reject(t, m, `cannot decrypt: ${errMsg(e)}`);
         continue;
       }
@@ -207,7 +215,7 @@ export class Settler {
         this.reject(t, m, `reveal failed: ${errMsg(e)}`);
       }
     }
-    return true;
+    return !retry;
   }
 
   private async send(t: Tracked, step: string, fn: () => Promise<Hex>): Promise<Hex | null> {
@@ -314,6 +322,12 @@ export class Settler {
     this.sub?.stop();
     if (this.timer) clearTimeout(this.timer);
   }
+}
+
+/** Network-type failures worth retrying (drand relay 5xx, resets, timeouts). */
+export function isTransient(e: unknown): boolean {
+  const m = errMsg(e);
+  return /got 5\d\d|fetch failed|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket hang up|timed? ?out|network/i.test(m);
 }
 
 /** True when the HF is at or below Auto_Accept_HF and auto-accept is on. Exposed for the UI and tests. */

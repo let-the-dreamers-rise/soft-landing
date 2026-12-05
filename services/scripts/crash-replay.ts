@@ -34,10 +34,17 @@ const DAY_END = Date.UTC(2026, 11, 4) / 1000 - 1;
 const WINDOW_SEC = 2 * 3600;
 const STABLES = new Set(['USDC', 'USDT', 'DAI', 'USDC.e', 'USDbC', 'USDS', 'PYUSD', 'GHO', 'USDe']);
 
-const CHAINS: Record<ChainKey, { client: PublicClient; step: bigint }> = {
-  base: { client: createPublicClient({ chain: base, transport: http(process.env['BASE_RPC_URL'] ?? 'https://mainnet.base.org', { retryCount: 0 }) }) as PublicClient, step: 2_000n },
-  ethereum: { client: createPublicClient({ chain: mainnet, transport: http(process.env['ETHEREUM_RPC_URL'] ?? 'https://rpc.mevblocker.io', { retryCount: 0 }) }) as PublicClient, step: 2_000n },
-  arbitrum: { client: createPublicClient({ chain: arbitrum, transport: http(process.env['ARBITRUM_RPC_URL'] ?? 'https://arb1.arbitrum.io/rpc', { retryCount: 0 }) }) as PublicClient, step: 20_000n },
+const client = (chain: Parameters<typeof createPublicClient>[0]['chain'], url: string) =>
+  createPublicClient({ chain, transport: http(url, { retryCount: 0, timeout: 30_000 }) }) as PublicClient;
+
+/**
+ * Per chain: `logs` serves eth_getLogs over wide ranges (and returns blockTimestamp in each log),
+ * `blocks` serves historical eth_getBlockByNumber for the day boundaries.
+ */
+const CHAINS: Record<ChainKey, { client: PublicClient; blocks: PublicClient; step: bigint }> = {
+  base: { client: client(base, process.env['BASE_RPC_URL'] ?? 'https://base-rpc.publicnode.com'), blocks: client(base, process.env['BASE_BLOCKS_RPC_URL'] ?? 'https://base.drpc.org'), step: 49_999n },
+  ethereum: { client: client(mainnet, process.env['ETHEREUM_RPC_URL'] ?? 'https://rpc.mevblocker.io'), blocks: client(mainnet, process.env['ETHEREUM_BLOCKS_RPC_URL'] ?? 'https://rpc.mevblocker.io'), step: 2_000n },
+  arbitrum: { client: client(arbitrum, process.env['ARBITRUM_RPC_URL'] ?? 'https://arb1.arbitrum.io/rpc'), blocks: client(arbitrum, process.env['ARBITRUM_BLOCKS_RPC_URL'] ?? 'https://arb1.arbitrum.io/rpc'), step: 20_000n },
 };
 
 const MORPHO_ABI = parseAbi(['function idToMarketParams(bytes32 id) view returns (address loanToken, address collateralToken, address oracle, address irm, uint256 lltv)']);
@@ -74,7 +81,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function isRateLimit(e: unknown): boolean {
   const s = String((e as { details?: string; status?: number })?.details ?? e) + String((e as { status?: number })?.status ?? '');
-  return /429|rate limit|request limit|too many/i.test(s);
+  return /429|rate limit|request limit|too many|took too long|timed? ?out|fetch failed|ECONNRESET|50[234]/i.test(s + String((e as Error)?.message ?? ''));
 }
 
 /** Runs one RPC call at most every ~300 ms, waiting out rate limits instead of failing. */
@@ -88,6 +95,7 @@ async function rpc<T>(fn: () => Promise<T>): Promise<T> {
       return await fn();
     } catch (e) {
       if (!isRateLimit(e) || attempt > 20) throw e;
+      console.warn(`retry ${attempt + 1}: ${String((e as Error).message).split('\n')[0]}`);
       await sleep(1000 * Math.min(30, 2 ** Math.min(attempt, 5)));
     }
   }
@@ -124,7 +132,10 @@ async function token(client: PublicClient, chain: ChainKey, address: Address) {
 }
 
 const blockTime = new Map<string, number>();
-async function timestampOf(client: PublicClient, chain: ChainKey, block: bigint): Promise<number> {
+async function timestampOf(client: PublicClient, chain: ChainKey, block: bigint, log?: { blockTimestamp?: unknown }): Promise<number> {
+  const fromLog = log?.blockTimestamp;
+  if (typeof fromLog === 'bigint' || typeof fromLog === 'number') return Number(fromLog);
+  if (typeof fromLog === 'string' && /^0x[0-9a-f]+$/i.test(fromLog)) return Number(BigInt(fromLog));
   const key = `${chain}:${block}`;
   let t = blockTime.get(key);
   if (t === undefined) {
@@ -137,12 +148,14 @@ async function timestampOf(client: PublicClient, chain: ChainKey, block: bigint)
 async function main() {
   const ranges = {} as Record<ChainKey, { from: bigint; to: bigint }>;
   for (const chain of Object.keys(CHAINS) as ChainKey[]) {
-    const c = CHAINS[chain].client;
+    const c = CHAINS[chain].blocks;
     ranges[chain] = { from: await blockAt(c, DAY_START), to: (await blockAt(c, DAY_END + 1)) - 1n };
     console.log(`${chain}: Dec 3 UTC = blocks ${ranges[chain].from}..${ranges[chain].to}`);
   }
 
   const all: Liquidation[] = [];
+  const archive: Partial<Record<ChainKey, boolean>> = {};
+  const latestPrice = new Map<string, bigint>();
 
   // Morpho Blue on Base, cbBTC/USDC market.
   {
@@ -154,7 +167,7 @@ async function main() {
     if (loan.symbol !== 'USDC' || coll.symbol !== 'cbBTC') throw new Error('Morpho market id is not cbBTC/USDC');
     const logs = await logsInRange('base', (fromBlock, toBlock) => c.getLogs({ address: MORPHO_BLUE_BASE, event: MORPHO_LIQUIDATE, args: { id: MORPHO_CBBTC_USDC_BASE }, fromBlock, toBlock }), ranges.base.from, ranges.base.to);
     for (const l of logs) {
-      all.push({ chain: 'base', protocol: 'morpho', market: 'cbBTC/USDC', block: Number(l.blockNumber), timestamp: await timestampOf(c, 'base', l.blockNumber), txHash: l.transactionHash, borrower: l.args.borrower!, repaidUsd: stableUsd(l.args.repaidAssets!, loan.decimals), pricing: 'stablecoin-at-1usd' });
+      all.push({ chain: 'base', protocol: 'morpho', market: 'cbBTC/USDC', block: Number(l.blockNumber), timestamp: await timestampOf(CHAINS.base.blocks, 'base', l.blockNumber, l as { blockTimestamp?: unknown }), txHash: l.transactionHash, borrower: l.args.borrower!, repaidUsd: stableUsd(l.args.repaidAssets!, loan.decimals), pricing: 'stablecoin-at-1usd' });
     }
     console.log(`Morpho cbBTC/USDC liquidations on Dec 3: ${logs.length}`);
   }
@@ -169,29 +182,43 @@ async function main() {
     for (const l of logs) {
       const debt = await token(c, chain, l.args.debtAsset!);
       let repaidUsd: number;
-      let pricing: Liquidation['pricing'];
+      let pricing: Liquidation['pricing'] | undefined;
       if (STABLES.has(debt.symbol)) {
         repaidUsd = stableUsd(l.args.debtToCover!, debt.decimals);
         pricing = 'stablecoin-at-1usd';
       } else {
-        try {
-          const p = await rpc(() => c.readContract({ address: oracle, abi: AAVE_ABI, functionName: 'getAssetPrice', args: [l.args.debtAsset!], blockNumber: l.blockNumber }));
-          repaidUsd = oracleUsd(l.args.debtToCover!, debt.decimals, p);
-          pricing = 'oracle-at-block';
-        } catch {
-          const p = await rpc(() => c.readContract({ address: oracle, abi: AAVE_ABI, functionName: 'getAssetPrice', args: [l.args.debtAsset!] }));
-          repaidUsd = oracleUsd(l.args.debtToCover!, debt.decimals, p);
+        let p: bigint | undefined;
+        if (archive[chain] !== false) {
+          try {
+            p = await rpc(() => c.readContract({ address: oracle, abi: AAVE_ABI, functionName: 'getAssetPrice', args: [l.args.debtAsset!], blockNumber: l.blockNumber }));
+            archive[chain] = true;
+            pricing = 'oracle-at-block';
+          } catch {
+            // This RPC has no archive state: price every remaining asset at the current oracle price, labelled an estimate.
+            archive[chain] = false;
+          }
+        }
+        if (p === undefined) {
+          const key = `${chain}:${l.args.debtAsset!}`;
+          p = latestPrice.get(key) ?? (await rpc(() => c.readContract({ address: oracle, abi: AAVE_ABI, functionName: 'getAssetPrice', args: [l.args.debtAsset!] })));
+          latestPrice.set(key, p);
           pricing = 'oracle-estimate';
         }
+        repaidUsd = oracleUsd(l.args.debtToCover!, debt.decimals, p);
+        pricing ??= 'oracle-estimate';
       }
-      all.push({ chain, protocol: 'aave-v3', market: `${debt.symbol} debt`, block: Number(l.blockNumber), timestamp: await timestampOf(c, chain, l.blockNumber), txHash: l.transactionHash, borrower: l.args.user!, repaidUsd, pricing });
+      all.push({ chain, protocol: 'aave-v3', market: `${debt.symbol} debt`, block: Number(l.blockNumber), timestamp: await timestampOf(CHAINS[chain].blocks, chain, l.blockNumber, l as { blockTimestamp?: unknown }), txHash: l.transactionHash, borrower: l.args.user!, repaidUsd, pricing: pricing ?? 'oracle-estimate' });
     }
     console.log(`Aave v3 ${chain} liquidations on Dec 3: ${logs.length}`);
   }
 
   const w = busiestWindow(all, WINDOW_SEC);
-  const blocksFor = async (chain: ChainKey) => ({ from: Number(await blockAt(CHAINS[chain].client, w.startTs)), to: Number(await blockAt(CHAINS[chain].client, w.endTs)) - 1 });
-  const wb = { base: await blocksFor('base'), ethereum: await blocksFor('ethereum'), arbitrum: await blocksFor('arbitrum') };
+  // Window block range per chain: the first and last liquidation block inside the two hours.
+  const blocksFor = (chain: ChainKey) => {
+    const inW = all.filter((l) => l.chain === chain && l.timestamp >= w.startTs && l.timestamp < w.endTs).map((l) => l.block);
+    return inW.length ? { from: Math.min(...inW), to: Math.max(...inW) } : { from: 0, to: -1 };
+  };
+  const wb = { base: blocksFor('base'), ethereum: blocksFor('ethereum'), arbitrum: blocksFor('arbitrum') };
 
   const summaries = [
     summarise({ key: 'morpho-base', label: 'Morpho Blue cbBTC/USDC (Base)', chain: 'base', contract: MORPHO_BLUE_BASE, fromBlock: wb.base.from, toBlock: wb.base.to, items: all.filter((l) => l.protocol === 'morpho') }),

@@ -14,7 +14,8 @@
     "identity:register": "tsx scripts/identity-register.ts",
     "ens:fleet": "tsx scripts/ens-fleet.ts",
     "fleet:cycle": "tsx scripts/fleet-manager.ts",
-    "data:desk": "tsx scripts/data-desk.ts"
+    "data:desk": "tsx scripts/data-desk.ts",
+    "crash:replay": "tsx scripts/crash-replay.ts"
   },
   "dependencies": {
     "@hashgraph/hedera-agent-kit": "4.2.0",

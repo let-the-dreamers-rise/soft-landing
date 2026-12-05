@@ -190,9 +190,9 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
 - [ ] 13. Documentation
   - [ ] 13.1 README: source links for every real-world number, every simulated component, trust assumptions (commit-reveal, ERC-20 deviation), prior art (Morpho pre-liquidations, Chainlink SVR, Euler Dutch auctions), demo video link
     - _Requirements: 7.9, 21.1, 22.1, 22.2, 22.3, 22.5_
-  - [ ] 13.2 `docs/AI_USE.md`: prompts used during the build, alongside the `.kiro` specs
+  - [x] 13.2 `docs/AI_USE.md`: prompts used during the build, alongside the `.kiro` specs
     - _Requirements: 22.4_
-  - [ ] 13.3 `docs/DEMO_SCRIPT.md`: 2 to 4 minute script for Ash's own narration, Voice_Agent voice only as a product feature
+  - [x] 13.3 `docs/DEMO_SCRIPT.md`: 2 to 4 minute script for Ash's own narration, Voice_Agent voice only as a product feature
     - Every linked video, including any sponsor-track cut, stays at or under 4 minutes
     - _Requirements: 22.5, 22.6_
 
@@ -216,7 +216,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 24.5, 24.6, 24.7, 24.8, 24.9_
   - [x] 14.4 Tests for the Rescue_Quote_API: no quote without a settled payment, every open-round Loan declined with 409 before any payment request, ledger flag matches the Project_Account list
     - _Requirements: 24.6, 24.8, 24.9_
-  - [ ] 14.5 `scripts/buy-quote.ts`: example client another team's agent can run to pay for and fetch a Rescue_Quote; README snippet with endpoint and price
+  - [x] 14.5 `scripts/buy-quote.ts`: example client another team's agent can run to pay for and fetch a Rescue_Quote; README snippet with endpoint and price
     - _Requirements: 24.10_
 
 - [ ] 15. Agent identity and decision audit [P1]
@@ -240,7 +240,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 26.5, 26.9, 26.11_
   - [x] 16.4 Cockpit_UI vault panel: Vault_Mandate, latest allowed and rejected actions with Tachiscan links, "Test tBTC on Tachi Signet" label, writes only on Tachi_Signet
     - _Requirements: 26.10, 21.1_
-  - [ ] 16.5 README Tachi section (autonomous actions, where Tachi is used, what is mocked or off-chain, off-chain link to the Lending_Pool) and `docs/SECURITY.md` (key custody, spending controls, trusted services, known limitations)
+  - [x] 16.5 README Tachi section (autonomous actions, where Tachi is used, what is mocked or off-chain, off-chain link to the Lending_Pool) and `docs/SECURITY.md` (key custody, spending controls, trusted services, known limitations)
     - _Requirements: 26.11, 26.12, 26.13_
 
 - [ ] 17. Sponsor qualification

@@ -73,7 +73,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 8.1, 8.2, 7.8_
   - [x]* 4.4 Unit tests for reverts: borrow below min HF, bad mandate, non-borrower update, open round outside band, duplicate round, late commit
     - _Requirements: 1.2, 1.4, 3.2, 3.3, 3.5, 4.2, 4.3, 7.2_
-  - [ ] 4.5 Write `script/Deploy.s.sol` for hashio (chain 296): tokens, feed, pool; write addresses to `deployments/testnet.json`
+  - [x] 4.5 Write `script/Deploy.s.sol` for hashio (chain 296): tokens, feed, pool; write addresses to `deployments/testnet.json`
     - _Requirements: 1.6_
 
 - [ ] 5. Checkpoint: contracts
@@ -154,9 +154,9 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 11.4, 11.5, 11.6_
 
 - [ ] 11. Liquidation fallback [P1]
-  - [ ] 11.1 LendingPool: `openLiquidation` when HF < 1 and no rescue pending; reuse commit/reveal; lowest discount â‰¤ Max_Bonus with earliest tie; settle with Borrower_Refund in the same tx; backstop at Max_Bonus with refund 0 and backstop event
+  - [x] 11.1 LendingPool: `openLiquidation` when HF < 1 and no rescue pending; reuse commit/reveal; lowest discount â‰¤ Max_Bonus with earliest tie; settle with Borrower_Refund in the same tx; backstop at Max_Bonus with refund 0 and backstop event
     - _Requirements: 15.1, 15.3, 15.4, 15.5, 16.1, 16.2_
-  - [ ] 11.2 Foundry tests: refund â‰¥ 0, refund formula, conservation of seized collateral
+  - [x] 11.2 Foundry tests: refund â‰¥ 0, refund formula, conservation of seized collateral
     - _Requirements: 15.6, 15.7_
   - [ ] 11.3 Services: watcher opens liquidations, settler settles them or runs the backstop, two Liquidator_Agents with distinct accounts and strategies
     - _Requirements: 15.2, 15.3, 16.1_

@@ -232,9 +232,9 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 25.9_
 
 - [ ] 16. Tachi guarded rescue vault [P1]
-  - [ ] 16.1 `RescueVault.sol` and a Vault_Collateral test token for Tachi_Signet (Cancun): Borrower-only Vault_Mandate, top_up and rebalance by the Vault_Agent within per-action, 24 h cumulative, action-type, and destination limits; errors name the violated limit; events for every executed action
+  - [x] 16.1 `RescueVault.sol` and a Vault_Collateral test token for Tachi_Signet (Cancun): Borrower-only Vault_Mandate, top_up and rebalance by the Vault_Agent within per-action, 24 h cumulative, action-type, and destination limits; errors name the violated limit; events for every executed action
     - _Requirements: 26.1, 26.3, 26.4, 26.6, 26.7_
-  - [ ] 16.2 Foundry tests: every transaction including deployment at or under 1,000,000 gas; in-mandate actions execute; every out-of-mandate action reverts with balances unchanged; fuzz the 24 h cumulative limit and balance conservation
+  - [x] 16.2 Foundry tests: every transaction including deployment at or under 1,000,000 gas; in-mandate actions execute; every out-of-mandate action reverts with balances unchanged; fuzz the 24 h cumulative limit and balance conservation
     - _Requirements: 26.2, 26.7, 26.8_
   - [ ] 16.3 Deploy and Vault_Agent via `@tachibtc/tachi-sdk-ts` (gas in signet sats): the agent watches Hedera Mayday and price, proposes an action with a reason to the Decision_Topic, submits one allowed and one out-of-mandate action; write addresses and tx links to `deployments/tachi-signet.json`
     - _Requirements: 26.5, 26.9, 26.11_

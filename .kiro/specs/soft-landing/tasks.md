@@ -153,14 +153,14 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
   - [x]* 10.6 Unit tests for the voice state machine (confirm executes, anything else cancels, unknown asks to repeat)
     - _Requirements: 11.4, 11.5, 11.6_
 
-- [ ] 11. Liquidation fallback [P1]
+- [x] 11. Liquidation fallback [P1]
   - [x] 11.1 LendingPool: `openLiquidation` when HF < 1 and no rescue pending; reuse commit/reveal; lowest discount ├óΓÇ░┬ñ Max_Bonus with earliest tie; settle with Borrower_Refund in the same tx; backstop at Max_Bonus with refund 0 and backstop event
     - _Requirements: 15.1, 15.3, 15.4, 15.5, 16.1, 16.2_
   - [x] 11.2 Foundry tests: refund ├óΓÇ░┬Ñ 0, refund formula, conservation of seized collateral
     - _Requirements: 15.6, 15.7_
   - [x] 11.3 Services: watcher opens liquidations, settler settles them or runs the backstop, two Liquidator_Agents with distinct accounts and strategies
     - _Requirements: 15.2, 15.3, 16.1_
-  - [ ] 11.4 UI and voice: Saved_Counter and Voice_Agent report the Borrower_Refund
+  - [x] 11.4 UI and voice: Saved_Counter and Voice_Agent report the Borrower_Refund
     - _Requirements: 15.8_
 
 - [ ] 12. Agent economy and ENS fleet [P1], crash replay [P2]

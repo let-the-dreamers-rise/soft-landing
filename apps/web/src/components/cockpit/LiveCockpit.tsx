@@ -6,7 +6,7 @@
  * (mirror node, about 1 s). No demo data on this path: when the deployment is not configured the
  * cockpit says so and links to the labelled demo and the recorded replay.
  */
-import { openBid, savingsEstimate } from '@soft-landing/core';
+import { collateralValue, openBid, savingsEstimate } from '@soft-landing/core';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPublicClient, http } from 'viem';
@@ -16,7 +16,7 @@ import { hederaTestnet, HASHSCAN_TESTNET_URL } from '@/lib/chain';
 import { resolveBids, latestMaydayForLoan } from '@/lib/data/bidStream';
 import { useBidStream, useLoan, useStreamMaydaySource } from '@/lib/data/hooks';
 import { POOL_MAX_BONUS_BPS, readLoanView, toLoanSnapshot, wadToNumber, type LoanView, type ReadClient, type RoundView } from '@/lib/data/poolReader';
-import { findRescueSettlement } from '@/lib/data/settlement';
+import { findLiquidationSettlement, findRescueSettlement, type LiquidationSettlement } from '@/lib/data/settlement';
 import { deploymentFromEnv } from '@/lib/deployment';
 import { createLiveExecutor, txUrl } from '@/lib/live/executor';
 import { getJudgeSession, getServerJudgeSession, subscribeJudgeSession } from '@/lib/live/judgeSession';
@@ -111,7 +111,36 @@ export function LiveCockpit() {
     const amount = wadToNumber(savingsEstimate(debtBefore, settlement.repay, BigInt(settlement.feeBps), BigInt(POOL_MAX_BONUS_BPS)));
     return { amount, txHash: settlement.txHash };
   }, [settlement, lastRound, view]);
-  const lookupKey = dep && lastRound && currentRound?.id !== lastRound.round.id && !settlement ? lastRound.round.id : null;
+  const roundGone = Boolean(lastRound && currentRound?.id !== lastRound.round.id);
+  const lookupKey = dep && lastRound && roundGone && lastRound.round.kind === 'rescue' && !settlement ? lastRound.round.id : null;
+
+  // Liquidation fallback: the Borrower_Refund is paid in the settlement tx (Req 15.5, 15.8).
+  const [liquidation, setLiquidation] = useState<(LiquidationSettlement & { roundKey: string }) | null>(null);
+  if (liquidation && currentRound && currentRound.id !== liquidation.roundKey && currentRound.phase === 'bidding') setLiquidation(null);
+  const liqKey = dep && lastRound && roundGone && lastRound.round.kind === 'liquidation' && !liquidation ? lastRound.round.id : null;
+  useEffect(() => {
+    if (!dep || !liqKey) return;
+    let cancelled = false;
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const look = async () => {
+      attempts += 1;
+      try {
+        const s = await findLiquidationSettlement(dep.mirrorUrl, dep.pool, BigInt(liqKey));
+        if (cancelled) return;
+        if (s) return setLiquidation({ ...s, roundKey: liqKey });
+      } catch {
+        // mirror node lag: try again
+      }
+      if (!cancelled && attempts < 10) timer = setTimeout(look, 3000);
+    };
+    void look();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [dep, liqKey]);
+  const refundValue = liquidation && view ? wadToNumber(collateralValue(liquidation.borrowerRefund, view.price)) : 0;
   useEffect(() => {
     if (!dep || !lookupKey) return;
     let cancelled = false;
@@ -141,13 +170,17 @@ export function LiveCockpit() {
     [dep],
   );
   const sealedCount = records.length;
-  const snapshot = useMemo(() => (view ? toLoanSnapshot(view, { sealedCount }) : null), [view, sealedCount]);
+  const liqSnapshot = useMemo(
+    () => (liquidation ? { roundId: liquidation.roundKey, discountBps: liquidation.discountBps, refund: liquidation.borrowerRefund, backstop: liquidation.backstop } : undefined),
+    [liquidation],
+  );
+  const snapshot = useMemo(() => (view ? { ...toLoanSnapshot(view, { sealedCount }), ...(liqSnapshot ? { liquidation: liqSnapshot } : {}) } : null), [view, sealedCount, liqSnapshot]);
   const readSnapshot = useCallback(async () => {
     if (!dep || !client || !loanId) throw new Error('No loan');
     const fresh = await readLoanView(client, dep, loanId);
     const count = fresh.round ? (stream.bids.get(fresh.round.id)?.length ?? fresh.round.bidCount) : 0;
-    return toLoanSnapshot(fresh, { sealedCount: count });
-  }, [dep, client, loanId, stream]);
+    return { ...toLoanSnapshot(fresh, { sealedCount: count }), ...(liqSnapshot ? { liquidation: liqSnapshot } : {}) };
+  }, [dep, client, loanId, stream, liqSnapshot]);
   const executor = useMemo(() => {
     if (!dep || !loanId) return null;
     const delegateKey = session && session.loanId === loanId ? session.delegateKey : null;
@@ -267,7 +300,24 @@ export function LiveCockpit() {
             </p>
           )}
           <CallAlertsToggle />
-          {view ? (
+          {view && liquidation ? (
+            <SavedCounter
+              label="Refunded"
+              amount={refundValue}
+              settled
+              estimate
+              estimateDetail="The tBTC refund is exact (from the settlement event). Its tUSD value uses the current simulated price."
+              prefix=""
+              unit="tUSD"
+              txUrl={txUrl(liquidation.txHash)}
+              txId={liquidation.txHash}
+              caption={
+                liquidation.backstop
+                  ? 'Backstop liquidation at the full 10% bonus: no valid sealed bid, so no refund.'
+                  : `Sealed liquidation at ${(liquidation.discountBps / 100).toFixed(2)}%: ${(Number(liquidation.borrowerRefund / 10n ** 12n) / 1e6).toLocaleString('en-US')} tBTC of unused bonus returned to you in the same transaction.`
+              }
+            />
+          ) : view ? (
             <SavedCounter
               amount={saved?.amount ?? 0}
               settled={saved !== null}

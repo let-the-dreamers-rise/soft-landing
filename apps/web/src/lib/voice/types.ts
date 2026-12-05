@@ -32,6 +32,17 @@ export interface WinnerSnapshot {
   savingsEstimate: bigint;
 }
 
+/** A settled Liquidation_Auction or Backstop_Liquidation, read from the pool's events. */
+export interface LiquidationResultSnapshot {
+  roundId: string;
+  /** Winning discount in bps; Max_Bonus for a backstop. */
+  discountBps: number;
+  /** Borrower_Refund paid to the borrower, collateral smallest unit (net of any protocol fee). */
+  refund: bigint;
+  /** True for a Backstop_Liquidation, whose refund is always 0 (Req 16.2). */
+  backstop: boolean;
+}
+
 /** Rescue_Mandate limits that bound voice commands (Req 11.7, 11.8). */
 export interface MandateSnapshot {
   /** Per-command voice top-up limit, collateral smallest unit (18 decimals). */
@@ -73,6 +84,8 @@ export interface LoanSnapshot {
   fallbackDiscountBps?: number;
   round?: RoundSnapshot;
   winner?: WinnerSnapshot;
+  /** Set once a Liquidation_Auction for this loan settled, so the agent states the Borrower_Refund (Req 15.8). */
+  liquidation?: LiquidationResultSnapshot;
   mandate: MandateSnapshot;
   /** Borrower EVM address. */
   borrower: string;

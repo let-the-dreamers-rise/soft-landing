@@ -236,3 +236,29 @@ describe('execution results (Req 11.11, 11.12)', () => {
     expect(r.lines[0]?.text).toBe("That didn't go through: execution reverted: OverReserve. Nothing moved.");
   });
 });
+
+describe('Borrower_Refund after a liquidation (Req 15.8)', () => {
+  const liq = (over: Partial<NonNullable<LoanSnapshot['liquidation']>> = {}) =>
+    snap({ round: undefined, priceSimulated: true, liquidation: { roundId: 'l9', discountBps: 358, refund: 5n * 10n ** 16n, backstop: false, ...over } });
+
+  it('states the exact refund in tBTC and its dollar value as an estimate, once', () => {
+    const r = step(initialConversation(), { type: 'update', snapshot: liq(), now: NOW });
+    const text = allText(r);
+    expect(text).toContain('3.58 percent discount');
+    expect(text).toContain('0.05 tBTC');
+    expect(text).toContain(',055'); // 0.05 x 61,100
+    expect(text).toMatch(/simulated price, estimated/);
+    const again = step(r.state, { type: 'update', snapshot: liq(), now: NOW + 1000 });
+    expect(again.lines).toEqual([]);
+  });
+
+  it('says there is no refund after a backstop', () => {
+    const r = step(initialConversation(), { type: 'update', snapshot: liq({ backstop: true, refund: 0n, discountBps: 1000 }), now: NOW });
+    expect(allText(r)).toMatch(/backstop.*No refund/);
+  });
+
+  it('waits while a command is pending', () => {
+    const pending = say(initialConversation(), 'add 0.25 tBTC').state;
+    expect(step(pending, { type: 'update', snapshot: liq(), now: NOW }).lines).toEqual([]);
+  });
+});

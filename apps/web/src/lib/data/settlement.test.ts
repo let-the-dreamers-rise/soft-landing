@@ -2,7 +2,7 @@ import { WAD } from '@soft-landing/core';
 import { encodeAbiParameters, encodeEventTopics } from 'viem';
 import { describe, expect, it } from 'vitest';
 import { poolWriteAbi } from '../live/executor';
-import { findRescueSettlement, settlementQueryUrl } from './settlement';
+import { findLiquidationSettlement, findRescueSettlement, liquidationEventsAbi, liquidationQueryUrl, settlementQueryUrl } from './settlement';
 
 const POOL = '0x0000000000000000000000000000000000000abc';
 const WINNER = '0x00000000000000000000000000000000000000a1';
@@ -35,5 +35,41 @@ describe('findRescueSettlement', () => {
     expect(await findRescueSettlement('https://m', POOL, 12n, reply([]))).toBeNull();
     expect(await findRescueSettlement('https://m', POOL, 12n, reply([log(13n), { data: '0x', topics: ['0x01'], transaction_hash: TX }]))).toBeNull();
     await expect(findRescueSettlement('https://m', POOL, 12n, async () => ({ ok: false, status: 503, json: async () => ({}) }))).rejects.toThrow('503');
+  });
+});
+
+describe('findLiquidationSettlement', () => {
+  const liqLog = (roundId: bigint) => {
+    const topics = encodeEventTopics({ abi: liquidationEventsAbi, eventName: 'LiquidationSettled', args: { roundId, loanId: 7n, winner: WINNER } });
+    const data = encodeAbiParameters(
+      [{ type: 'uint16' }, { type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }],
+      [358, 38_400n * WAD, 9n * 10n ** 17n, 5n * 10n ** 16n, 0n],
+    );
+    return { data, topics, transaction_hash: TX };
+  };
+  const backstopLog = (roundId: bigint) => {
+    const topics = encodeEventTopics({ abi: liquidationEventsAbi, eventName: 'BackstopLiquidation', args: { roundId, loanId: 7n, liquidator: WINNER } });
+    const data = encodeAbiParameters([{ type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }], [38_400n * WAD, 10n ** 18n, 0n]);
+    return { data, topics, transaction_hash: TX };
+  };
+
+  it('decodes an auction settlement with its Borrower_Refund', async () => {
+    const s = await findLiquidationSettlement('https://m', POOL, 3n, async (u) => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ logs: u.includes(liquidationQueryUrl('https://m', POOL, 3n, 'LiquidationSettled').split('?')[1]!) ? [liqLog(3n)] : [] }),
+    }));
+    expect(s).toEqual({ txHash: TX, backstop: false, discountBps: 358, repay: 38_400n * WAD, seized: 9n * 10n ** 17n, borrowerRefund: 5n * 10n ** 16n });
+  });
+
+  it('falls back to the backstop event, refund 0', async () => {
+    const backstopQuery = liquidationQueryUrl('https://m', POOL, 3n, 'BackstopLiquidation').split('?')[1]!;
+    const s = await findLiquidationSettlement('https://m', POOL, 3n, async (u) => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ logs: u.includes(backstopQuery) ? [backstopLog(3n)] : [] }),
+    }));
+    expect(s).toMatchObject({ backstop: true, discountBps: 1000, borrowerRefund: 0n });
+    expect(await findLiquidationSettlement('https://m', POOL, 4n, async () => ({ ok: true, status: 200, json: async () => ({ logs: [] }) }))).toBeNull();
   });
 });

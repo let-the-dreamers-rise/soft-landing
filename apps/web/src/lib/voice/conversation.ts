@@ -43,6 +43,7 @@ import {
   guardBlockedReply,
   landNotReadyReply,
   openingReply,
+  refundReply,
   riskReply,
   successReply,
   winnerReply,
@@ -65,6 +66,8 @@ export interface ConversationState {
   inFlight: { intent: FundMovingIntent; winner: WinnerSnapshot | null } | null;
   /** Round whose winner has been announced, so it is announced once. */
   announcedRound: string | null;
+  /** Liquidation round whose Borrower_Refund has been stated, so it is stated once (Req 15.8). */
+  announcedRefund?: string | null;
 }
 
 export type ConversationInput =
@@ -88,7 +91,7 @@ export interface StepResult {
 const NONE: CallEffect = { type: 'none' };
 
 export function initialConversation(): ConversationState {
-  return { pending: null, pendingWinner: null, inFlight: null, announcedRound: null };
+  return { pending: null, pendingWinner: null, inFlight: null, announcedRound: null, announcedRefund: null };
 }
 
 /** Mandate_Guard input from a snapshot. */
@@ -143,6 +146,10 @@ function answer(
 /** Announces the winner once per round, when nothing else is pending. */
 function maybeAnnounce(state: ConversationState, s: LoanSnapshot): { lines: SpeechLine[]; state: ConversationState } {
   if (state.pending || state.inFlight) return { lines: [], state };
+  const refund = refundReply(s);
+  if (refund && s.liquidation && s.liquidation.roundId !== state.announcedRefund) {
+    return { lines: [line(refund)], state: { ...state, announcedRefund: s.liquidation.roundId } };
+  }
   const key = roundKey(s);
   const w = winnerReply(s);
   if (!w || key === null || key === state.announcedRound) return { lines: [], state };

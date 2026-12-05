@@ -236,6 +236,27 @@ export function successReply(
   return reply(facts);
 }
 
+/**
+ * The Borrower_Refund after a Liquidation_Auction settles (Req 15.8). The tBTC amount is exact (from
+ * the settlement event); the dollar value uses the current price, so it is labelled an estimate.
+ */
+export function refundReply(s: LoanSnapshot): TemplateReply | null {
+  const l = s.liquidation;
+  if (!l) return null;
+  if (l.backstop) {
+    return reply([
+      'Your loan was liquidated by the backstop at the full 10 percent bonus, because no sealed bid was valid.',
+      'No refund this time.',
+    ]);
+  }
+  const value = collateralValue(l.refund, s.price);
+  return reply([
+    `Your loan was liquidated by sealed auction at a ${formatBps(l.discountBps)} percent discount.`,
+    `You got back ${formatToken(l.refund)} tBTC of unused bonus, about ${formatUsd(value)} at the current${s.priceSimulated ? ' simulated' : ''} price, estimated.`,
+    'The HashScan link is on your screen.',
+  ]);
+}
+
 /** Longest failure reason the agent reads out. */
 const MAX_REASON = 140;
 

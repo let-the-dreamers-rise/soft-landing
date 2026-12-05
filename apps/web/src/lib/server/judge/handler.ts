@@ -161,7 +161,12 @@ export function createJudgeHandler(deps: JudgeDeps): (req: Request) => Promise<R
     } catch (err) {
       return json({ error: 'chain_error', message: errorText(err) }, 502);
     }
-    if (loan.borrower.toLowerCase() !== chain.projectAddress.toLowerCase()) {
+    // Own-wallet mode (Req 24.1): a visitor's own loan on this pool, same limits and the same shared feed.
+    const ownWallet = (body as { mode?: unknown }).mode === 'own-wallet';
+    if (ownWallet && (loan.debt === 0n || /^0x0{40}$/i.test(loan.borrower))) {
+      return json({ error: 'no_loan', message: 'That loan does not exist or is already repaid.' }, 404);
+    }
+    if (!ownWallet && loan.borrower.toLowerCase() !== chain.projectAddress.toLowerCase()) {
       return json({ error: 'not_a_judge_loan', message: 'Only judge-mode loans can be crashed from here.' }, 403);
     }
     if (loan.openRoundId !== 0n) return json({ error: 'round_open', message: 'A rescue round is already open for this loan.' }, 409);

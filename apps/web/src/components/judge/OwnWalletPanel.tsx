@@ -53,7 +53,7 @@ function useConfig() {
  * the Borrower: it claims test tBTC from the public faucet, opens the Loan and pays its own gas. A session
  * Agent_Delegate key lives only in this tab. The crash control is the same one the funded Judge_Mode uses.
  */
-export function OwnWalletPanel({ crashEndpoint = '/api/judge/crash' }: OwnWalletPanelProps) {
+export function OwnWalletPanel({ crashEndpoint = '/api/judge' }: OwnWalletPanelProps) {
   const { config, missing } = useConfig();
   if (!config) {
     return (
@@ -204,7 +204,7 @@ function ConfiguredPanel({ config, crashEndpoint }: { config: OwnWalletConfig; c
       const res = await fetch(crashEndpoint, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ loanId: loanId.toString(), mode: 'own-wallet' }),
+        body: JSON.stringify({ action: 'crash', loanId: loanId.toString(), mode: 'own-wallet' }),
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: string };

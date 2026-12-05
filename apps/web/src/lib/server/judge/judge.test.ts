@@ -183,6 +183,18 @@ describe('/api/judge', () => {
     expect((await res.json()).error).toBe('crash_in_progress');
   });
 
+  it('crashes the visitor own-wallet loan in own-wallet mode, with the same checks', async () => {
+    const visitor = { borrower: '0x00000000000000000000000000000000000000aa' as const, collateral: WAD, debt: 36_923n * WAD, openRoundId: 0n };
+    const own = fakeChain({ loan: visitor });
+    const res = await handler(own.chain)(post({ action: 'crash', loanId: '7', mode: 'own-wallet' }));
+    expect(res.status).toBe(200);
+    expect(own.calls[0]).toMatch(/^crash:/);
+    const gone = fakeChain({ loan: { ...visitor, debt: 0n } });
+    expect((await handler(gone.chain)(post({ action: 'crash', loanId: '7', mode: 'own-wallet' }))).status).toBe(404);
+    const open = fakeChain({ loan: { ...visitor, openRoundId: 2n } });
+    expect((await handler(open.chain)(post({ action: 'crash', loanId: '7', mode: 'own-wallet' }))).status).toBe(409);
+  });
+
   it('limits crashes per visitor', async () => {
     const { chain } = fakeChain();
     const handle = handler(chain);

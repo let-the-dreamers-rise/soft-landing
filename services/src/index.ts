@@ -1,16 +1,32 @@
 /**
- * Soft Landing services: one process (`pnpm services`) running the Watcher, the Settler, three
- * Rescuer_Agents and two Liquidator_Agents against Hedera testnet (Requirement 5.1).
+ * Soft Landing services: one process (`pnpm services`) running against Hedera testnet:
+ *
+ * - the Watcher (opens rounds, publishes Mayday) and the Settler (decrypts, reveals, settles);
+ * - the Rescuer_Agents and Liquidator_Agents from the ENS fleet (Requirement 5.1, 15.2, 20.6). On
+ *   each Mayday a rescuer runs its full round: x402 data purchase, Claude fee decision clamped to
+ *   Fee_Bounds, inference payment, tlock-sealed Decision_Record, then its sealed bid and commitment;
+ * - the x402 BTC volatility data desk the rescuers buy from (Requirement 19);
+ * - the earnings watcher, which posts each winning agent's revenue to the Agent_Ledger.
  *
  * Every agent has its own Hedera account: its EVM alias signs pool transactions and its Hedera
- * client pays for its own Bid_Topic messages.
+ * client pays for its own HCS messages, x402 purchases and inference.
  */
 import './env.js';
 import { Client, PrivateKey } from '@hiero-ledger/sdk';
-import { createPoolClient, hashscanTopicUrl } from '@soft-landing/core';
-import { BidderAgent, LIQUIDATOR_STRATEGIES, RESCUER_STRATEGIES, type Strategy } from './agents/bidder.js';
+import { createPoolClient, hashscanTopicUrl, submitMessage } from '@soft-landing/core';
+import { createPublicClient, http } from 'viem';
+import { sepolia } from 'viem/chains';
+import { BidderAgent, type Strategy } from './agents/bidder.js';
+import { EarningsWatcher } from './agents/earnings.js';
+import { FleetDirectory } from './agents/ens.js';
+import { sdkHbarTransfer } from './agents/inference.js';
+import { AgentLedger, ProjectAccounts } from './agents/ledger.js';
+import { createAnthropicLlm } from './agents/llm.js';
+import { economyStrategy, paramsStrategy } from './agents/roundStrategy.js';
+import { buyVolatility, createAgentPaidFetch } from './agents/x402Buyer.js';
 import { HcsBus, type Bus } from './bus.js';
-import { loadConfig, type AgentConfig, type ServicesConfig } from './config.js';
+import { loadConfig, selectActiveAgents, type AgentConfig, type ServicesConfig } from './config.js';
+import { startDataDesk } from './data/marketData.js';
 import { Settler } from './settler.js';
 import { Watcher, type Log } from './watcher.js';
 
@@ -18,42 +34,86 @@ export const log: Log = (event, data) => {
   console.log(JSON.stringify({ t: new Date().toISOString(), event, ...data }));
 };
 
-function parseKey(k: string): PrivateKey {
+export function parseKey(k: string): PrivateKey {
   const raw = k.startsWith('0x') ? k.slice(2) : k;
   if (/^[0-9a-fA-F]{64}$/.test(raw)) return PrivateKey.fromStringECDSA(raw);
   return PrivateKey.fromStringDer(k);
 }
 
-export function strategyFor(a: AgentConfig): Strategy {
-  const list = a.role === 'rescuer' ? RESCUER_STRATEGIES : LIQUIDATOR_STRATEGIES;
-  const s = list.find((x) => x.id === a.name);
-  if (!s) throw new Error(`no strategy named ${a.name}`);
-  return s;
+/** Per-agent runtime pieces: its own Hedera client and buses. */
+export type AgentRuntime = { bus: Bus; client?: Client; strategy: Strategy; ledger?: AgentLedger };
+
+/** Builds an agent's strategy. Rescuers with the economy configured run the full round. */
+export function agentStrategy(a: AgentConfig, cfg: ServicesConfig, client: Client | undefined, dataDeskUrl: string | undefined): { strategy: Strategy; ledger?: AgentLedger } {
+  const llm = createAnthropicLlm();
+  const eco = cfg.economy;
+  if (a.role !== 'rescuer' || !eco || !client) return { strategy: paramsStrategy(a.profile.strategy, llm) };
+  const ledger = new AgentLedger(client, eco.ledgerTopicId, new ProjectAccounts(eco.projectAccounts));
+  const paidFetch = createAgentPaidFetch(a.accountId, a.key);
+  const strategy = economyStrategy(
+    a.profile,
+    {
+      ...(llm ? { llm } : {}),
+      ...(dataDeskUrl
+        ? { buyVolatility: () => buyVolatility({ paidFetch, url: dataDeskUrl, agent: a.accountId, priceTinybars: eco.dataPriceTinybars, hbarUsdMicros: eco.hbarUsdMicros, seller: eco.dataDeskAccount }) }
+        : {}),
+      transfer: sdkHbarTransfer(client),
+      inferenceDesk: eco.inferenceDesk,
+      hbarUsdMicros: eco.hbarUsdMicros,
+      postLedger: (entry) => ledger.post(entry),
+      postDecision: (m) => submitMessage(client, eco.decisionTopicId, m),
+      log: (msg) => log('agent.round', { agent: a.name, msg }),
+    },
+    log,
+  );
+  return { strategy, ledger };
 }
 
-export type Running = { watcher: Watcher; settler: Settler; agents: BidderAgent[]; stop(): void };
+export type Running = { watcher: Watcher; settler: Settler; agents: BidderAgent[]; earnings?: EarningsWatcher; stop(): void };
 
-/** Wires everything. `bus` and `makeAgentBus` can be swapped for tests or a local run. */
-export function startServices(cfg: ServicesConfig, opts: { bus: Bus; agentBus?: (a: AgentConfig) => { bus: Bus; client?: Client } } ): Running {
+/** Wires everything. `runtime` builds each agent's bus, client and strategy (swappable for tests and local runs). */
+export function startServices(cfg: ServicesConfig, agents: AgentConfig[], opts: { bus: Bus; runtime: (a: AgentConfig) => AgentRuntime }): Running {
   const servicePool = createPoolClient({ deployments: cfg.deployments, rpcUrl: cfg.rpcUrl, privateKey: cfg.serviceKey });
   const watcher = new Watcher({ pool: servicePool, bus: opts.bus, log });
   const settler = new Settler({ pool: servicePool, bus: opts.bus, backstop: cfg.backstop, log });
-  const agents = cfg.agents.map((a) => {
+  const posters = new Map<string, { accountId: string; post: (e: Parameters<AgentLedger['post']>[0]) => Promise<unknown> }>();
+  const bidders = agents.map((a) => {
     const pool = createPoolClient({ deployments: cfg.deployments, rpcUrl: cfg.rpcUrl, privateKey: a.key });
-    const ab = opts.agentBus?.(a) ?? { bus: opts.bus };
-    return new BidderAgent({ name: a.name, role: a.role, accountId: a.accountId, bidder: a.address, strategy: strategyFor(a), pool, bus: ab.bus, hcsClient: ab.client, log });
+    const rt = opts.runtime(a);
+    if (rt.ledger) posters.set(a.address.toLowerCase(), { accountId: a.accountId, post: (e) => rt.ledger!.post(e) });
+    return new BidderAgent({ name: a.name, role: a.role, accountId: a.accountId, bidder: a.address, strategy: rt.strategy, pool, bus: rt.bus, hcsClient: rt.client, log });
   });
+  let earnings: EarningsWatcher | undefined;
+  if (posters.size) {
+    const pub = servicePool.publicClient;
+    earnings = new EarningsWatcher({
+      agents: posters,
+      async getLogs(fromBlock) {
+        const toBlock = await pub.getBlockNumber();
+        const from = fromBlock === 0n ? toBlock : fromBlock;
+        if (from > toBlock) return { logs: [], toBlock: from - 1n };
+        const logs = await pub.getLogs({ address: cfg.deployments.LendingPool, fromBlock: from, toBlock });
+        return { logs, toBlock };
+      },
+      borrowerOf: async (id) => (await servicePool.getLoan(id)).borrower,
+      price: () => servicePool.price(),
+      log,
+    });
+    earnings.start();
+  }
   settler.start();
-  for (const a of agents) a.start();
+  for (const b of bidders) b.start();
   watcher.start();
   return {
     watcher,
     settler,
-    agents,
+    agents: bidders,
+    ...(earnings ? { earnings } : {}),
     stop() {
       watcher.stop();
       settler.stop();
-      for (const a of agents) a.stop();
+      earnings?.stop();
+      for (const b of bidders) b.stop();
     },
   };
 }
@@ -68,14 +128,43 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   const cfg = r.config;
+  if (!cfg.economy) log('economy.off', { missing: cfg.economyMissing, effect: 'agents bid without x402 data, Decision_Records or ledger entries' });
+
+  // Active agent set from the ENS fleet (no hard-coded list).
+  let fleets = null;
+  if (cfg.ens) {
+    const reader = createPublicClient({ chain: sepolia, transport: http(cfg.ens.rpcUrl) });
+    const cache = (role: string) => new URL(`../../deployments/.ens-cache-${role}.json`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+    const [rescuer, liquidator] = await Promise.all([
+      new FleetDirectory(reader, cfg.ens.root, 'rescuer', cache('rescuer')).get(),
+      new FleetDirectory(reader, cfg.ens.root, 'liquidator', cache('liquidator')).get(),
+    ]);
+    fleets = { rescuer, liquidator };
+  }
+  const active = selectActiveAgents(cfg.agents, fleets);
+  log('fleet.active', { source: active.source, note: active.note, agents: active.agents.map((a) => a.profile.ensName), external: active.external });
+
+  // x402 data desk.
+  let dataDeskUrl = cfg.economy?.dataDeskUrl;
+  if (cfg.economy && !dataDeskUrl && process.env['DATA_DESK_DISABLE'] !== 'true') {
+    const desk = await startDataDesk(
+      { payTo: cfg.economy.dataDeskAccount, priceTinybars: cfg.economy.dataPriceTinybars, ...(process.env['X402_FACILITATOR_URL'] ? { facilitatorUrl: process.env['X402_FACILITATOR_URL'] } : {}) },
+      cfg.economy.dataDeskPort,
+    );
+    dataDeskUrl = desk.url;
+    log('data_desk.started', { url: desk.url, payTo: cfg.economy.dataDeskAccount, priceTinybars: String(cfg.economy.dataPriceTinybars) });
+  }
+
   const operator = Client.forTestnet().setOperator(cfg.operatorId, parseKey(cfg.operatorKey));
   const onError = (e: unknown) => log('mirror.error', { error: String(e) });
   const bus = new HcsBus(cfg.bidTopicId, operator, { onError });
-  const running = startServices(cfg, {
+  const clients: Client[] = [operator];
+  const running = startServices(cfg, active.agents, {
     bus,
-    agentBus: (a) => {
+    runtime: (a) => {
       const client = Client.forTestnet().setOperator(a.accountId, parseKey(a.key));
-      return { bus: new HcsBus(cfg.bidTopicId, client, { onError }), client };
+      clients.push(client);
+      return { bus: new HcsBus(cfg.bidTopicId, client, { onError }), client, ...agentStrategy(a, cfg, client, dataDeskUrl) };
     },
   });
   log('services.started', {
@@ -85,7 +174,7 @@ async function main(): Promise<void> {
   });
   const shutdown = () => {
     running.stop();
-    operator.close();
+    for (const c of clients) c.close();
     process.exit(0);
   };
   process.on('SIGINT', shutdown);

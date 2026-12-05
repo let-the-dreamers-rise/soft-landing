@@ -30,6 +30,7 @@
  * @module hcs
  */
 import type { Client } from '@hiero-ledger/sdk';
+import type { SealedDecisionMessage } from './decisionRecord.js';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -126,6 +127,46 @@ export type LedgerMessage = {
   revenue: DecimalString;
   costs: DecimalString;
   txRef: string;
+  /** Account that paid the revenue (Requirement 18.6). Present on revenue entries. */
+  payer?: AgentId;
+  /**
+   * `external` when the payer is not a Project_Account, `builder_funded` when it is
+   * (Requirement 18.6). Leaderboard ranking counts only `external` revenue.
+   */
+  revenueKind?: RevenueKind;
+};
+
+/**
+ * An Agent_Identity entry (HCS-14 UAID) on the identity topic (Requirement 25.1): the agent's Hedera
+ * account, ENS name and Rescue_Quote_API endpoint. `endpoint` is empty when the agent has none.
+ */
+export type AgentIdentityMessage = {
+  type: 'agent_identity';
+  v: 1;
+  uaid: string;
+  agent: AgentId;
+  role: 'rescuer' | 'liquidator';
+  ens: string;
+  endpoint: string;
+};
+
+/** Whether revenue came from outside the project or from a Project_Account. */
+export type RevenueKind = 'external' | 'builder_funded';
+
+/**
+ * A Fleet_Manager event on the Decision_Topic (Requirement 20.9): an agent was pruned or a
+ * replacement was spawned. `netProfit` is the agent's net profit over the Pruning_Window in the
+ * ledger's smallest unit, as a signed integer string.
+ */
+export type FleetEventMessage = {
+  type: 'fleet_event';
+  v: 1;
+  event: 'prune' | 'spawn';
+  ens: string;
+  agent: AgentId;
+  netProfit: string;
+  strategy: string;
+  txRef: string;
 };
 
 /** A JSON primitive allowed as a decision input value. Numbers must be finite. */
@@ -146,13 +187,13 @@ export type DecisionMessage = {
 };
 
 /** Every message type Soft Landing writes to HCS. */
-export type HcsMessage = MaydayMessage | SealedBidMessage | LedgerMessage | DecisionMessage;
+export type HcsMessage = MaydayMessage | SealedBidMessage | LedgerMessage | DecisionMessage | SealedDecisionMessage | FleetEventMessage | AgentIdentityMessage;
 
 /** The `type` discriminator of an {@link HcsMessage}. */
 export type HcsMessageType = HcsMessage['type'];
 
 /** All message type discriminators. */
-export const HCS_MESSAGE_TYPES: readonly HcsMessageType[] = Object.freeze(['mayday', 'bid', 'ledger', 'decision']);
+export const HCS_MESSAGE_TYPES: readonly HcsMessageType[] = Object.freeze(['mayday', 'bid', 'ledger', 'decision', 'sealed_decision', 'fleet_event', 'agent_identity']);
 
 /** Result of {@link validateHcsMessage} and {@link decodeHcsMessage}. Never thrown. */
 export type ValidateResult = { ok: true; message: HcsMessage } | { ok: false; error: string };
@@ -173,7 +214,18 @@ const KEYS: Readonly<Record<HcsMessageType, readonly string[]>> = {
   bid: ['type', 'v', 'roundId', 'bidder', 'ct'],
   ledger: ['type', 'v', 'agent', 'action', 'revenue', 'costs', 'txRef'],
   decision: ['type', 'v', 'agent', 'roundId', 'inputs', 'feeBps', 'rationale'],
+  sealed_decision: ['type', 'v', 'roundId', 'agent', 'drandRound', 'ct'],
+  fleet_event: ['type', 'v', 'event', 'ens', 'agent', 'netProfit', 'strategy', 'txRef'],
+  agent_identity: ['type', 'v', 'uaid', 'agent', 'role', 'ens', 'endpoint'],
 };
+
+/** Fields a message may carry in addition to its required {@link KEYS}. */
+const OPTIONAL_KEYS: Readonly<Partial<Record<HcsMessageType, readonly string[]>>> = {
+  // `flag` is the quote API's original name for revenueKind; read for compatibility, never written.
+  ledger: ['payer', 'revenueKind', 'flag'],
+};
+const SIGNED_DECIMAL_RE = /^(0|-?[1-9][0-9]{0,77})$/;
+const MAX_SEALED_CT = 8192;
 
 function isRecord(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -200,9 +252,9 @@ function invalid(error: string): ValidateResult {
 }
 
 /** Returns an error string if `obj` has keys other than `allowed`, or lacks one of them. */
-function checkKeys(obj: Record<string, unknown>, allowed: readonly string[]): string | null {
+function checkKeys(obj: Record<string, unknown>, allowed: readonly string[], optional: readonly string[] = []): string | null {
   for (const key of Object.keys(obj)) {
-    if (!allowed.includes(key)) return `unexpected field "${key}"`;
+    if (!allowed.includes(key) && !optional.includes(key)) return `unexpected field "${key}"`;
   }
   for (const key of allowed) {
     if (!Object.hasOwn(obj, key)) return `missing field "${key}"`;
@@ -249,7 +301,7 @@ export function validateHcsMessage(x: unknown): ValidateResult {
   if (typeof type !== 'string' || !Object.hasOwn(KEYS, type)) {
     return invalid(`unknown message type ${JSON.stringify(type)}`);
   }
-  const keyError = checkKeys(x, KEYS[type as HcsMessageType]);
+  const keyError = checkKeys(x, KEYS[type as HcsMessageType], OPTIONAL_KEYS[type as HcsMessageType] ?? []);
   if (keyError) return invalid(`${type}: ${keyError}`);
   if (x['v'] !== HCS_MESSAGE_VERSION) return invalid(`${type}: unsupported version ${JSON.stringify(x['v'])}, expected 1`);
 
@@ -277,7 +329,19 @@ export function validateHcsMessage(x: unknown): ValidateResult {
       if (!isDecimal(revenue)) return invalid('ledger: revenue must be a non-negative integer decimal string');
       if (!isDecimal(costs)) return invalid('ledger: costs must be a non-negative integer decimal string');
       if (!isBoundedString(txRef, MAX_TX_REF)) return invalid(`ledger: txRef must be a non-empty string of at most ${MAX_TX_REF} characters`);
-      return { ok: true, message: { type: 'ledger', v: 1, agent, action, revenue, costs, txRef } };
+      const { payer, flag } = x;
+      if (flag !== undefined && x['revenueKind'] !== undefined && flag !== x['revenueKind']) {
+        return invalid('ledger: flag and revenueKind disagree');
+      }
+      const revenueKind = x['revenueKind'] ?? flag;
+      if (payer !== undefined && !isAgentId(payer)) return invalid('ledger: payer must be a Hedera account id or EVM address');
+      if (revenueKind !== undefined && revenueKind !== 'external' && revenueKind !== 'builder_funded') {
+        return invalid('ledger: revenueKind must be "external" or "builder_funded"');
+      }
+      const ledger: LedgerMessage = { type: 'ledger', v: 1, agent, action, revenue, costs, txRef };
+      if (payer !== undefined) ledger.payer = payer;
+      if (revenueKind !== undefined) ledger.revenueKind = revenueKind;
+      return { ok: true, message: ledger };
     }
     case 'decision': {
       const { agent, roundId, feeBps, rationale } = x;
@@ -290,6 +354,33 @@ export function validateHcsMessage(x: unknown): ValidateResult {
       }
       if (!isBoundedString(rationale, MAX_RATIONALE, 0)) return invalid(`decision: rationale must be a string of at most ${MAX_RATIONALE} characters`);
       return { ok: true, message: { type: 'decision', v: 1, agent, roundId, inputs, feeBps, rationale } };
+    }
+    case 'sealed_decision': {
+      const { roundId, agent, drandRound, ct } = x;
+      if (!isDecimal(roundId)) return invalid('sealed_decision: roundId must be a uint256 decimal string');
+      if (!isAgentId(agent)) return invalid('sealed_decision: agent must be a Hedera account id or EVM address');
+      if (!isSafeUint(drandRound) || drandRound < 1) return invalid('sealed_decision: drandRound must be a positive safe integer');
+      if (!isBoundedString(ct, MAX_SEALED_CT)) return invalid(`sealed_decision: ct must be a non-empty string of at most ${MAX_SEALED_CT} characters`);
+      return { ok: true, message: { type: 'sealed_decision', v: 1, roundId, agent, drandRound, ct } };
+    }
+    case 'agent_identity': {
+      const { uaid, agent, role, ens, endpoint } = x;
+      if (!isBoundedString(uaid, 400) || !uaid.startsWith('uaid:')) return invalid('agent_identity: uaid must be a uaid: string of at most 400 characters');
+      if (!isAgentId(agent)) return invalid('agent_identity: agent must be a Hedera account id or EVM address');
+      if (role !== 'rescuer' && role !== 'liquidator') return invalid('agent_identity: role must be "rescuer" or "liquidator"');
+      if (!isBoundedString(ens, 255, 0)) return invalid('agent_identity: ens must be a string of at most 255 characters');
+      if (!isBoundedString(endpoint, 300, 0)) return invalid('agent_identity: endpoint must be a string of at most 300 characters');
+      return { ok: true, message: { type: 'agent_identity', v: 1, uaid, agent, role, ens, endpoint } };
+    }
+    case 'fleet_event': {
+      const { event, ens, agent, netProfit, strategy, txRef } = x;
+      if (event !== 'prune' && event !== 'spawn') return invalid('fleet_event: event must be "prune" or "spawn"');
+      if (!isBoundedString(ens, 255)) return invalid('fleet_event: ens must be a non-empty string of at most 255 characters');
+      if (!isAgentId(agent)) return invalid('fleet_event: agent must be a Hedera account id or EVM address');
+      if (typeof netProfit !== 'string' || !SIGNED_DECIMAL_RE.test(netProfit)) return invalid('fleet_event: netProfit must be a signed integer decimal string');
+      if (!isBoundedString(strategy, 200, 0)) return invalid('fleet_event: strategy must be a string of at most 200 characters');
+      if (!isBoundedString(txRef, MAX_TX_REF, 0)) return invalid(`fleet_event: txRef must be a string of at most ${MAX_TX_REF} characters`);
+      return { ok: true, message: { type: 'fleet_event', v: 1, event, ens, agent, netProfit, strategy, txRef } };
     }
   }
 }

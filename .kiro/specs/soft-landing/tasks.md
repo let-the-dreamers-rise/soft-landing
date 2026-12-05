@@ -167,13 +167,13 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 15.8_
 
 - [ ] 12. Agent economy and ENS fleet [P1], crash replay [P2]
-  - [ ]* 12.1 Crash_Replay: Dec 3 Morpho (Base) and Aave liquidation counts and totals via read-only calls, sources, estimate labels, 5+ explorer links
+  - [x]* 12.1 Crash_Replay: Dec 3 Morpho (Base) and Aave liquidation counts and totals via read-only calls, sources, estimate labels, 5+ explorer links
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5_
   - [ ] 12.2 Agent_Ledger: each agent posts revenue, costs, and tx reference to HCS
     - Each Rescuer_Agent's own Hedera account receives its revenue and pays its costs
     - Revenue entries carry the payer account and an External_Revenue or Builder_Funded_Revenue flag, using the Project_Account list from config
     - _Requirements: 18.1, 18.4, 18.6, 24.4_
-  - [ ] 12.3 Leaderboard ranked by net profit from Agent_Ledger only, with HashScan links
+  - [x] 12.3 Leaderboard ranked by net profit from Agent_Ledger only, with HashScan links
     - Rank on External_Revenue minus costs; show Builder_Funded_Revenue separately with a "Builder-funded" label
     - _Requirements: 18.2, 18.3, 18.7_
   - [ ] 12.4 x402 data purchases with `@x402/hedera` via Blocky402, logged to Agent_Ledger
@@ -185,9 +185,9 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5_
   - [ ] 12.6 ENS discovery: Watcher and Voice_Agent resolve the Agent_Fleet_Subtree on Sepolia for the active rescuer set, accounts, and endpoints; no hard-coded agent list; on failure use the last resolved set labelled "Cached ENS data"
     - _Requirements: 20.6, 20.7_
-  - [ ] 12.7 Fleet_Manager evolutionary loop: compute net profit over the Pruning_Window from Agent_Ledger, prune negative agents from the subtree, spawn a replacement subname with a changed strategy, post each prune and spawn to the Decision_Topic
+  - [x] 12.7 Fleet_Manager evolutionary loop: compute net profit over the Pruning_Window from Agent_Ledger, prune negative agents from the subtree, spawn a replacement subname with a changed strategy, post each prune and spawn to the Decision_Topic
     - _Requirements: 20.8, 20.9_
-  - [ ] 12.8 fast-check tests: Leaderboard net profit equals External_Revenue minus costs for any ledger; Fleet_Manager prunes exactly the agents with negative net profit over the window
+  - [x] 12.8 fast-check tests: Leaderboard net profit equals External_Revenue minus costs for any ledger; Fleet_Manager prunes exactly the agents with negative net profit over the window
     - _Requirements: 18.8, 20.10_
 
 - [ ] 13. Documentation
@@ -227,11 +227,11 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 25.1, 25.2_
   - [ ] 15.2 Decision_Topic and Decision_Record: create the topic, define the record codec, rescuers post a tlock-sealed record (same drand round as the bid) before the round end time for every bid and no-bid decision
     - _Requirements: 25.3, 25.4_
-  - [ ] 15.3 LLM fee decision with guardrails: the LLM proposes a fee from live inputs, the agent clamps to Fee_Bounds and marks clamps, falls back to the deterministic strategy on failure or after 4 s, and records the decision source
+  - [x] 15.3 LLM fee decision with guardrails: the LLM proposes a fee from live inputs, the agent clamps to Fee_Bounds and marks clamps, falls back to the deterministic strategy on failure or after 4 s, and records the decision source
     - _Requirements: 25.5, 25.6_
-  - [ ] 15.4 fast-check tests: Decision_Record codec round-trip; fee stays within Fee_Bounds for every LLM output, including malformed text
+  - [x] 15.4 fast-check tests: Decision_Record codec round-trip; fee stays within Fee_Bounds for every LLM output, including malformed text
     - _Requirements: 25.7, 25.8_
-  - [ ] 15.5 Cockpit_UI decision panel: decrypt Decision_Records at zero and show inputs, fee or no-bid, decision source, rationale, and HashScan link
+  - [x] 15.5 Cockpit_UI decision panel: decrypt Decision_Records at zero and show inputs, fee or no-bid, decision source, rationale, and HashScan link
     - _Requirements: 25.9_
 
 - [ ] 16. Tachi guarded rescue vault [P1]

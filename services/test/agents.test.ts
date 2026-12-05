@@ -2,19 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { WAD, QUICKNET, decodeBid, fixtureChainClient, openBid, type SealedBidMessage } from '@soft-landing/core';
 import { privateKeyToAccount } from 'viem/accounts';
 import { MemoryBus } from '../src/bus.js';
-import {
-  BidderAgent,
-  LIQUIDATOR_STRATEGIES,
-  RESCUER_STRATEGIES,
-  depthPriced,
-  fixedMargin,
-  realisedMove,
-  undercutter,
-  urgency,
-  volatilityPriced,
-  type BidContext,
-  type BidderEvent,
-} from '../src/agents/bidder.js';
+import { BidderAgent, type BidContext, type BidderEvent } from '../src/agents/bidder.js';
+import { LIQUIDATOR_STRATEGY_PARAMS, RESCUER_STRATEGY_PARAMS } from '../src/agents/profiles.js';
+import { economyStrategy, paramsStrategy } from '../src/agents/roundStrategy.js';
+
+const RESCUER_STRATEGIES = RESCUER_STRATEGY_PARAMS.map((p) => paramsStrategy(p));
+const LIQUIDATOR_STRATEGIES = LIQUIDATOR_STRATEGY_PARAMS.map((p) => paramsStrategy(p));
 import { createTools, runTool, softLandingPlugin } from '../src/agents/tools.js';
 import { Settler, type SettlerEvent } from '../src/settler.js';
 import { Watcher } from '../src/watcher.js';
@@ -29,8 +22,8 @@ function ctx(over: Partial<BidContext> = {}): BidContext {
     role: 'rescuer',
     roundId: 1n,
     loanId: 1n,
-    loan: {} as never,
-    round: {} as never,
+    loan: { debt: 40_000n * WAD } as never,
+    round: { drandRound: 1_000_000, endTime: 100 } as never,
     hf: (103n * WAD) / 100n,
     priceWad: 60_000n * WAD,
     maxBps: 500,
@@ -54,18 +47,38 @@ describe('strategies', () => {
       }
     }
   });
-  it('behave as documented', async () => {
-    expect(await undercutter.decide(ctx())).toMatchObject({ bid: true, bps: 125 });
-    expect(await undercutter.decide(ctx({ maxBps: 10 }))).toMatchObject({ bid: false });
-    expect(await fixedMargin.decide(ctx({ hf: (105n * WAD) / 100n }))).toMatchObject({ bps: 60 });
-    expect(await fixedMargin.decide(ctx({ hf: WAD }))).toMatchObject({ bps: 100 });
-    expect(await volatilityPriced.decide(ctx())).toMatchObject({ bps: 30 });
-    expect(await depthPriced.decide(ctx({ hf: (98n * WAD) / 100n, maxBps: 1000 }))).toMatchObject({ bps: 250 });
-    expect(urgency((105n * WAD) / 100n)).toBe(0);
-    expect(urgency(WAD)).toBe(1);
-    expect(realisedMove([100n, 110n])).toBeCloseTo(0.1);
+  it('rescuers use the LLM through the Fee_Bounds guardrail; liquidators never do', async () => {
+    const llm = async () => ({ text: '{"action":"bid","fee_bps":9999,"rationale":"greedy"}', model: 'm', tokenCost: { inputTokens: 1, outputTokens: 1, costUsdMicros: 1 } });
+    const r = await paramsStrategy(RESCUER_STRATEGY_PARAMS[0]!, llm).decide(ctx({ maxBps: 500 }));
+    expect(r).toMatchObject({ bid: true, bps: RESCUER_STRATEGY_PARAMS[0]!.bounds.maxBps, source: 'llm_clamped' });
+    let called = false;
+    const spy = async () => {
+      called = true;
+      return llm();
+    };
+    await paramsStrategy(LIQUIDATOR_STRATEGY_PARAMS[0]!, spy).decide(ctx({ role: 'liquidator', maxBps: 1000, hf: (95n * WAD) / 100n }));
+    expect(called).toBe(false);
   });
-});
+  it('economyStrategy runs the full rescuer round and maps its choice to the bid', async () => {
+    const profile = { name: 'undercutter', role: 'rescuer' as const, accountId: '0.0.5001', ensName: 'undercutter.rescuers.softlanding.eth', strategy: RESCUER_STRATEGY_PARAMS[0]!, endpoint: '' };
+    const posted: unknown[] = [];
+    const s = economyStrategy(profile, {
+      transfer: async () => 'tx',
+      inferenceDesk: '0.0.7002',
+      hbarUsdMicros: 50_000n,
+      postLedger: async () => {},
+      postDecision: async (m) => {
+        posted.push(m);
+        return { hashscanUrl: 'h', consensusTimestamp: '1.0', sequenceNumber: 1 };
+      },
+      nowSec: () => 1,
+      drandClient: fixtureChainClient(),
+    });
+    const d = await s.decide(ctx({ round: { drandRound: 1_000_000, endTime: 100 } as never, loan: { debt: 1_000n * WAD } as never }));
+    expect(d.bid).toBe(true);
+    expect(posted).toHaveLength(1);
+    expect((posted[0] as { type: string }).type).toBe('sealed_decision');
+  });});
 
 describe('Agent Kit tools', () => {
   it('expose kit metadata and register as a plugin', () => {
@@ -173,6 +186,8 @@ describe('end to end with a fake pool: watcher, three rescuers, settler', () => 
     const r = pool.rounds.get(1n)!;
     const fees = r.bids.map((b) => b.feeBps);
     expect(r.bids[r.winner]!.feeBps).toBe(Math.min(...fees));
-    expect(r.bids[r.winner]!.bidder).toBe(keys[2]); // volatility-priced at 30 bps beats 60 and 125
+    // The winner is whoever bid lowest; with no volatility the deterministic fees follow each strategy's base.
+    const lowest = RESCUER_STRATEGY_PARAMS.reduce((m, p, i) => (p.baseBps < RESCUER_STRATEGY_PARAMS[m]!.baseBps ? i : m), 0);
+    expect(r.bids[r.winner]!.bidder).toBe(keys[lowest]);
   });
 });

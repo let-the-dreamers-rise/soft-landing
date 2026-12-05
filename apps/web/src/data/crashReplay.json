@@ -1,0 +1,216 @@
+{
+  "generatedAt": "2026-12-05T21:31:14.840Z",
+  "method": "Read-only eth_getLogs over Dec 3 2026 UTC; busiest 2-hour window by USD of debt repaid. Values are repaid debt, not collateral seized.",
+  "window": {
+    "startUtc": "2026-12-03T11:09:55.000Z",
+    "endUtc": "2026-12-03T13:09:55.000Z",
+    "blocks": {
+      "base": {
+        "from": 65529099,
+        "to": 65562123
+      },
+      "ethereum": {
+        "from": 26549222,
+        "to": 26549752
+      },
+      "arbitrum": {
+        "from": 529762285,
+        "to": 529777552
+      }
+    }
+  },
+  "dayRange": {
+    "base": {
+      "from": 65328122,
+      "to": 65760121
+    },
+    "ethereum": {
+      "from": 26545882,
+      "to": 26553065
+    },
+    "arbitrum": {
+      "from": 529599416,
+      "to": 529931118
+    }
+  },
+  "summaries": [
+    {
+      "key": "morpho-base",
+      "label": "Morpho Blue cbBTC/USDC (Base)",
+      "chain": "base",
+      "contract": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+      "fromBlock": 65529099,
+      "toBlock": 65562123,
+      "count": 1342,
+      "totalUsd": 44010394.40281701,
+      "estimate": false,
+      "pricingNote": "stablecoin debt at $1 per token",
+      "topTxs": [
+        {
+          "url": "https://basescan.org/tx/0xf473d0e0407b9d2200905172d9cb5c4ee406d6b4f65ecfa30a52af68a4d11cd1",
+          "repaidUsd": 1636241.383536,
+          "timestamp": 1796299826
+        },
+        {
+          "url": "https://basescan.org/tx/0xf106aa06fe9623ae5126af173c113ee701754e9d2df14e65810baedf7f2f4c6e",
+          "repaidUsd": 1561993.212202,
+          "timestamp": 1796299736
+        },
+        {
+          "url": "https://basescan.org/tx/0x49f524c7576869ba8e1e527ec3855d2b1fb719b0c8b4c037c17de6ddbfab1a67",
+          "repaidUsd": 1366464.314956,
+          "timestamp": 1796299736
+        },
+        {
+          "url": "https://basescan.org/tx/0x7e03d49606fc26fc9e6fc4916bcf437e749579a716d187d9afb2f439fe0cffe3",
+          "repaidUsd": 1257447.195678,
+          "timestamp": 1796299736
+        },
+        {
+          "url": "https://basescan.org/tx/0x8f7a91bbb01385b43a1b5659963bb996da874bc9efa60209049310792ec0eba5",
+          "repaidUsd": 1065188.933839,
+          "timestamp": 1796299826
+        }
+      ]
+    },
+    {
+      "key": "aave-ethereum",
+      "label": "Aave v3 (Ethereum)",
+      "chain": "ethereum",
+      "contract": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+      "fromBlock": 26549222,
+      "toBlock": 26549752,
+      "count": 359,
+      "totalUsd": 43930082.22007257,
+      "estimate": false,
+      "pricingNote": "stablecoin debt at $1 per token; Aave oracle price at the liquidation block",
+      "topTxs": [
+        {
+          "url": "https://etherscan.io/tx/0x4d36ef001bff2d5bc6bad6ca0f7d97b4b2b87cc4de90beab27083465c35e0680",
+          "repaidUsd": 11867116.623481,
+          "timestamp": 1796300075
+        },
+        {
+          "url": "https://etherscan.io/tx/0xd98f202a0e78884576b92f55691245f9595ab21d8718c71d9c3a5d5f2019a69a",
+          "repaidUsd": 3980351.649408,
+          "timestamp": 1796299787
+        },
+        {
+          "url": "https://etherscan.io/tx/0x6291c0473b68aa8fd98fa40102b4814561f9bdc9f9763f2fc3df40326e032be4",
+          "repaidUsd": 3516493.043668,
+          "timestamp": 1796299859
+        },
+        {
+          "url": "https://etherscan.io/tx/0x4d36ef001bff2d5bc6bad6ca0f7d97b4b2b87cc4de90beab27083465c35e0680",
+          "repaidUsd": 2602120.370453,
+          "timestamp": 1796300075
+        },
+        {
+          "url": "https://etherscan.io/tx/0xd1a4458b109b5e72bece9634a13fcaa2c89ca3ed710f2919feee1a5660c5c17a",
+          "repaidUsd": 2384570.135029,
+          "timestamp": 1796302211
+        }
+      ]
+    },
+    {
+      "key": "aave-base",
+      "label": "Aave v3 (Base)",
+      "chain": "base",
+      "contract": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+      "fromBlock": 65529099,
+      "toBlock": 65562123,
+      "count": 242,
+      "totalUsd": 648155.0732765662,
+      "estimate": false,
+      "pricingNote": "stablecoin debt at $1 per token; Aave oracle price at the liquidation block",
+      "topTxs": [
+        {
+          "url": "https://basescan.org/tx/0xb0a3658a532f1aa34eaee36c4404af199479c895ce38da109f250c26a6cff88b",
+          "repaidUsd": 129963.578975,
+          "timestamp": 1796299788
+        },
+        {
+          "url": "https://basescan.org/tx/0x214ff4cfa3db074190c2b436de9bbb1c69392fd8fc066fda97068d06db565d1b",
+          "repaidUsd": 44931.205359,
+          "timestamp": 1796302549
+        },
+        {
+          "url": "https://basescan.org/tx/0xb0a3658a532f1aa34eaee36c4404af199479c895ce38da109f250c26a6cff88b",
+          "repaidUsd": 37658.743045,
+          "timestamp": 1796299788
+        },
+        {
+          "url": "https://basescan.org/tx/0x1d59f114d76509acff9a60d87ae01c9ecf7e22191b7d725c1d7264fe1341941c",
+          "repaidUsd": 27632.762644,
+          "timestamp": 1796299877
+        },
+        {
+          "url": "https://basescan.org/tx/0xbe0862a48b4dd45240738d04ef2a55002986067883a62b29e77a945294f8d335",
+          "repaidUsd": 24579.851573,
+          "timestamp": 1796300146
+        }
+      ]
+    },
+    {
+      "key": "aave-arbitrum",
+      "label": "Aave v3 (Arbitrum)",
+      "chain": "arbitrum",
+      "contract": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+      "fromBlock": 529762285,
+      "toBlock": 529777552,
+      "count": 248,
+      "totalUsd": 1127290.4676477138,
+      "estimate": true,
+      "pricingNote": "stablecoin debt at $1 per token; Aave oracle price not at the liquidation block (estimate)",
+      "topTxs": [
+        {
+          "url": "https://arbiscan.io/tx/0x2ecc6addc7297b017ad2bf02f8b19749fe11e41885096c0845b43708539ada08",
+          "repaidUsd": 168046.79291640976,
+          "timestamp": 1796300071
+        },
+        {
+          "url": "https://arbiscan.io/tx/0xe8e9f0e404b6a98fccdde89fbfc9fb1ea96cb0494edd7d52867e1960254bbe8b",
+          "repaidUsd": 100771.697491,
+          "timestamp": 1796300068
+        },
+        {
+          "url": "https://arbiscan.io/tx/0xbd59f5b1cb506470d98a6a17bada215f95acf2f47a00646774014b9fe5a78e5f",
+          "repaidUsd": 65706.746532,
+          "timestamp": 1796299798
+        },
+        {
+          "url": "https://arbiscan.io/tx/0xbd59f5b1cb506470d98a6a17bada215f95acf2f47a00646774014b9fe5a78e5f",
+          "repaidUsd": 60006.8152889292,
+          "timestamp": 1796299798
+        },
+        {
+          "url": "https://arbiscan.io/tx/0xf8f918514a4c1ad90189368e9d9f3fca891e0f585de9fe00ce5451b111966f3f",
+          "repaidUsd": 51507.815187,
+          "timestamp": 1796300071
+        }
+      ]
+    }
+  ],
+  "dayTotals": [
+    {
+      "protocol": "morpho",
+      "count": 4147,
+      "totalUsd": 92077890.91595417
+    },
+    {
+      "protocol": "aave-v3",
+      "count": 1885,
+      "totalUsd": 74912771.5046531
+    }
+  ],
+  "sentora": {
+    "source": "https://blockster.com/sentora-defi-liquidations-171-million-cryptography-warning",
+    "liquidatedTwoHoursUsd": 171000000,
+    "morphoCbbtcUsdcUsd": 92100000,
+    "hfBelow11": {
+      "fromUsd": 5310000000,
+      "peakUsd": 6350000000,
+      "backToUsd": 5450000000
+    }
+  }
+}

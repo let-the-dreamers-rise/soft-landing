@@ -7,3 +7,6 @@ export * from './hfMath.js';
 export * from './hcs.js';
 export * from './decisionRecord.js';
 export * from './pool.js';
+export * from './agentTypes.js';
+export * from './leaderboard.js';
+export * from './agentFleet.js';

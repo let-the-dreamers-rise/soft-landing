@@ -1,0 +1,30 @@
+.page {
+  display: grid;
+  gap: var(--section-gap);
+  padding-block: var(--space-8) var(--section-gap);
+}
+
+.hero {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 62rem;
+  animation: rise var(--dur-slow) var(--ease-out) both;
+}
+
+.title {
+  font-size: var(--text-hero);
+  letter-spacing: var(--tracking-display);
+}
+
+.accent {
+  background: linear-gradient(100deg, var(--safe), #8ff5e4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.sub {
+  max-width: 46rem;
+  color: var(--text-dim);
+  font-size: var(--text-lg);
+}

@@ -87,7 +87,7 @@ async function checkLayout(page: Page) {
   expect(overlaps, 'overlapping elements').toEqual([]);
 }
 
-for (const path of ['/', '/replay', '/lab/instruments', '/lab/call']) {
+for (const path of ['/', '/replay', '/lab/instruments', '/lab/call', '/agents', '/crash', '/tachi']) {
   test(`no horizontal scroll or overlap: ${path}`, async ({ page }) => {
     await isolate(page);
     await page.goto(path);

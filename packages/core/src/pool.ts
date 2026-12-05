@@ -25,10 +25,11 @@ import {
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { lendingPoolAbi, simulatedFeedAbi, testTokenAbi, testTokenFaucetAbi } from './abi/index.js';
+import { HEDERA_TESTNET_CHAIN_ID } from './agentFleet.js';
 
 export { lendingPoolAbi, simulatedFeedAbi, testTokenAbi, testTokenFaucetAbi };
 
-export const HEDERA_TESTNET_CHAIN_ID = 296;
+// HEDERA_TESTNET_CHAIN_ID (296) is exported from agentFleet.ts.
 export const HASHIO_RPC_URL = 'https://testnet.hashio.io/api';
 
 /** Hedera testnet as a viem chain (HBAR has 18 decimals on the EVM side). */

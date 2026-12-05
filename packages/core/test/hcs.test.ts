@@ -400,3 +400,18 @@ describe('encode then decode round-trip (fast-check)', () => {
     );
   });
 });
+
+describe('ledger payer and revenue flag (Requirement 18.6)', () => {
+  const base = { type: 'ledger', v: 1, agent: '0.0.7001', action: 'rescue_quote_sale', revenue: '10', costs: '0', txRef: 'tx' };
+  it('accepts payer and revenueKind, and reads the quote API flag alias as revenueKind', () => {
+    const a = validateHcsMessage({ ...base, payer: '0.0.9999', revenueKind: 'external' });
+    expect(a.ok && a.message).toMatchObject({ payer: '0.0.9999', revenueKind: 'external' });
+    const b = validateHcsMessage({ ...base, payer: '0.0.9999', flag: 'builder_funded' });
+    expect(b.ok && b.message).toEqual({ ...base, payer: '0.0.9999', revenueKind: 'builder_funded' });
+  });
+  it('rejects a bad payer, an unknown flag, or a flag that contradicts revenueKind', () => {
+    expect(validateHcsMessage({ ...base, payer: 'nobody' }).ok).toBe(false);
+    expect(validateHcsMessage({ ...base, flag: 'free' }).ok).toBe(false);
+    expect(validateHcsMessage({ ...base, flag: 'external', revenueKind: 'builder_funded' }).ok).toBe(false);
+  });
+});

@@ -13,7 +13,7 @@
  */
 import { AgentMode, type Context } from '@hashgraph/hedera-agent-kit';
 import type { Client } from '@hiero-ledger/sdk';
-import { WAD, type Loan, type MaydayMessage, type PoolClient, type ReceivedMessage, type Round } from '@soft-landing/core';
+import { type Loan, type MaydayMessage, type PoolClient, type ReceivedMessage, type Round } from '@soft-landing/core';
 import type { Address } from 'viem';
 import type { Bus } from '../bus.js';
 import { errMsg, type Log } from '../watcher.js';
@@ -171,84 +171,3 @@ export class BidderAgent {
     this.sub?.stop();
   }
 }
-
-// ---------------------------------------------------------------------------
-// Deterministic strategies (documented in the README "How the agents decide")
-// ---------------------------------------------------------------------------
-
-const clampBps = (x: number, max: number, min = 0) => Math.max(min, Math.min(max, Math.round(x)));
-
-/** Absolute mean step of recent prices, as a fraction (0.01 is 1 % per observation). */
-export function realisedMove(history: readonly bigint[]): number {
-  if (history.length < 2) return 0;
-  let sum = 0;
-  for (let i = 1; i < history.length; i++) {
-    const a = Number(history[i - 1]!) || 1;
-    sum += Math.abs(Number(history[i]!) - a) / a;
-  }
-  return sum / (history.length - 1);
-}
-
-/** How far the HF sits below the rescue threshold, from 0 (HF 1.05) to 1 (HF 1.00 or lower). */
-export function urgency(hf: bigint): number {
-  const x = Number(((105n * WAD) / 100n - hf) * 10_000n / WAD) / 500;
-  return Math.max(0, Math.min(1, x));
-}
-
-/** Rescuer 1: bids a quarter of the cap, never under 20 bps, to win on price. */
-export const undercutter: Strategy = {
-  id: 'undercutter',
-  description: 'Bids a quarter of the borrower\u2019s fee cap (at least 20 bps) to win most rounds on price.',
-  decide(ctx) {
-    if (ctx.maxBps < 20) return { bid: false, rationale: `cap ${ctx.maxBps} bps is under the 20 bps floor`, source: 'deterministic' };
-    const bps = clampBps(ctx.maxBps / 4, ctx.maxBps, 20);
-    return { bid: true, bps, rationale: `quarter of the ${ctx.maxBps} bps cap`, source: 'deterministic' };
-  },
-};
-
-/** Rescuer 2: a flat 60 bps margin, plus up to 40 bps for urgency. */
-export const fixedMargin: Strategy = {
-  id: 'fixed-margin',
-  description: 'Charges a flat 60 bps margin plus up to 40 bps as the loan nears HF 1.0.',
-  decide(ctx) {
-    const raw = 60 + 40 * urgency(ctx.hf);
-    if (raw > ctx.maxBps) return { bid: false, rationale: `needs ${Math.round(raw)} bps, cap is ${ctx.maxBps}`, source: 'deterministic' };
-    return { bid: true, bps: clampBps(raw, ctx.maxBps), rationale: `60 bps margin + ${Math.round(40 * urgency(ctx.hf))} bps urgency`, source: 'deterministic' };
-  },
-};
-
-/** Rescuer 3: prices the risk of holding the collateral: 30 bps plus 50x the recent per-tick price move. */
-export const volatilityPriced: Strategy = {
-  id: 'volatility-priced',
-  description: 'Prices the fee off recent price moves: 30 bps plus 50x the mean per-tick move, capped at the mandate.',
-  decide(ctx) {
-    if (ctx.maxBps < 1) return { bid: false, rationale: 'fee cap is 0 bps', source: 'deterministic' };
-    const move = realisedMove(ctx.priceHistory);
-    const raw = 30 + 50 * move * 10_000;
-    const bps = clampBps(raw, ctx.maxBps, 1);
-    return { bid: true, bps, rationale: `30 bps + 50 x ${(move * 100).toFixed(3)} % mean move${raw > ctx.maxBps ? ', capped' : ''}`, source: 'deterministic' };
-  },
-};
-
-/** Liquidator 1: a steady 300 bps discount. */
-export const steadyDiscount: Strategy = {
-  id: 'steady-discount',
-  description: 'Asks a steady 300 bps liquidation discount, leaving 700 bps of the bonus for the borrower.',
-  decide(ctx) {
-    return { bid: true, bps: clampBps(300, ctx.maxBps), rationale: 'steady 300 bps discount', source: 'deterministic' };
-  },
-};
-
-/** Liquidator 2: a larger discount the deeper the loan is under water (more price risk to absorb). */
-export const depthPriced: Strategy = {
-  id: 'depth-priced',
-  description: 'Asks 150 bps plus 50 bps per 1 % the HF sits below 1.0, capped at Max_Bonus.',
-  decide(ctx) {
-    const below = ctx.hf >= WAD ? 0 : Number(((WAD - ctx.hf) * 10_000n) / WAD) / 100;
-    const bps = clampBps(150 + 50 * below, ctx.maxBps);
-    return { bid: true, bps, rationale: `150 bps + 50 x ${below.toFixed(2)} % below HF 1`, source: 'deterministic' };
-  },
-};
-
-export const RESCUER_STRATEGIES: readonly Strategy[] = [undercutter, fixedMargin, volatilityPriced];
-export const LIQUIDATOR_STRATEGIES: readonly Strategy[] = [steadyDiscount, depthPriced];

@@ -1,8 +1,10 @@
+import { encodeHcsMessage } from '@soft-landing/core';
 import type { LedgerSink, QuoteSaleEntry } from './types.js';
 
 /**
- * The Agent_Ledger message a quote sale produces. It is the core `ledger` message plus the `payer` and `flag`
- * fields that Requirement 18.6 adds to every revenue entry (task 12.2 extends the core schema with them).
+ * The Agent_Ledger message a quote sale produces: the core `ledger` message with the `payer` and `revenueKind`
+ * fields Requirement 18.6 adds to every revenue entry. `revenueKind` carries the sale's External_Revenue or
+ * Builder_Funded_Revenue flag.
  */
 export type QuoteLedgerMessage = {
   type: 'ledger';
@@ -13,7 +15,7 @@ export type QuoteLedgerMessage = {
   costs: string;
   txRef: string;
   payer: string;
-  flag: 'external' | 'builder_funded';
+  revenueKind: 'external' | 'builder_funded';
 };
 
 /** Builds the HCS message for a sale. Key order is fixed so the bytes on HashScan are stable. */
@@ -27,7 +29,7 @@ export function toLedgerMessage(e: QuoteSaleEntry): QuoteLedgerMessage {
     costs: e.costs,
     txRef: e.txRef,
     payer: e.payer,
-    flag: e.flag,
+    revenueKind: e.flag,
   };
 }
 
@@ -43,7 +45,8 @@ export class HcsLedgerSink implements LedgerSink {
     if (!/^\d+\.\d+\.\d+$/.test(topicId)) throw new Error(`LEDGER_TOPIC_ID "${topicId}" is not a topic id`);
   }
   async post(entry: QuoteSaleEntry): Promise<void> {
-    await this.submit(this.topicId, JSON.stringify(toLedgerMessage(entry)));
+    // encodeHcsMessage validates against the shared schema, so readers never skip a sale entry.
+    await this.submit(this.topicId, encodeHcsMessage(toLedgerMessage(entry)));
   }
 }
 

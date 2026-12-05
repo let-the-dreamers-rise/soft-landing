@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { HEDERA_TESTNET_CHAIN_ID } from '@/lib/chain';
 import { BrandMark } from './BrandMark';
 import { NetworkStatus } from './NetworkStatus';
+import { SiteNav } from './SiteNav';
 import { TestnetPill } from './TestnetPill';
 import styles from './SiteHeader.module.css';
 
@@ -26,7 +27,11 @@ export function SiteHeader() {
           <BrandMark />
           <span className={styles.wordmark}>Soft Landing</span>
         </Link>
+        <SiteNav className={styles.navWide} />
         <NetworkStatus />
+      </div>
+      <div className={`container ${styles.navRow}`}>
+        <SiteNav />
       </div>
     </header>
   );

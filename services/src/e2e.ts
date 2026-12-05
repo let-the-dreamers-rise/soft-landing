@@ -32,8 +32,12 @@ import { createPublicClient, createWalletClient, decodeEventLog, formatUnits, ht
 import { privateKeyToAccount } from 'viem/accounts';
 import { BidderAgent, type BidderEvent } from './agents/bidder.js';
 import { HcsBus, MemoryBus, type Bus } from './bus.js';
-import { loadConfig, LIQUIDATOR_NAMES, RESCUER_NAMES, type AgentConfig } from './config.js';
-import { strategyFor } from './index.js';
+import { LIQUIDATOR_STRATEGY_PARAMS, RESCUER_STRATEGY_PARAMS } from './agents/profiles.js';
+import { createAnthropicLlm } from './agents/llm.js';
+import { paramsStrategy } from './agents/roundStrategy.js';
+import type { Strategy } from './agents/bidder.js';
+import { loadConfig, type AgentConfig } from './config.js';
+import { agentStrategy } from './index.js';
 import { Settler, type SettlerEvent } from './settler.js';
 import { Watcher, type WatcherEvent } from './watcher.js';
 
@@ -65,6 +69,7 @@ type Ctx = {
   agents: AgentConfig[];
   bus: Bus;
   agentBus: (a: AgentConfig) => { bus: Bus; client?: Client };
+  strategyFor: (a: AgentConfig, client?: Client) => Strategy;
   txUrl: (h: Hex) => string;
   cleanup: () => void;
 };
@@ -100,11 +105,15 @@ async function localCtx(port: number): Promise<Ctx> {
     throw new Error(`forge script failed:\n${r.stdout}\n${r.stderr}`);
   }
   const deployments = parseDeployments(JSON.parse(readFileSync(file, 'utf8')));
-  const names = [...RESCUER_NAMES.map((n) => ['rescuer', n] as const), ...LIQUIDATOR_NAMES.map((n) => ['liquidator', n] as const)];
-  const agents: AgentConfig[] = names.map(([role, name], i) => {
+  const params = [...RESCUER_STRATEGY_PARAMS.map((s) => ['rescuer', s] as const), ...LIQUIDATOR_STRATEGY_PARAMS.map((s) => ['liquidator', s] as const)];
+  const agents: AgentConfig[] = params.map(([role, strategy], i) => {
     const key = ANVIL_KEYS[3 + i]!;
-    return { name, role, accountId: `local-${i + 1}`, key, address: privateKeyToAccount(key).address };
+    const address = privateKeyToAccount(key).address;
+    const accountId = `local-${i + 1}`;
+    const profile = { name: strategy.id, role, accountId, evmAddress: address, ensName: `(local) ${strategy.id}`, strategy, endpoint: '' };
+    return { name: strategy.id, role, accountId, key, address, profile };
   });
+  const llm = createAnthropicLlm();
   const bus = new MemoryBus({ topicId: '0.0.0' });
   return {
     label: 'LOCAL anvil (chain id 296), in-process Bid_Topic, real drand quicknet',
@@ -116,6 +125,7 @@ async function localCtx(port: number): Promise<Ctx> {
     agents,
     bus,
     agentBus: () => ({ bus }),
+    strategyFor: (a) => paramsStrategy(a.profile.strategy, llm),
     txUrl: (h) => `(local) ${h}`,
     cleanup: () => anvil.kill(),
   };
@@ -148,6 +158,7 @@ function testnetCtx(): Ctx {
       const client = Client.forTestnet().setOperator(a.accountId, parseHederaKey(a.key));
       return { bus: new HcsBus(cfg.bidTopicId, client), client };
     },
+    strategyFor: (a, client) => agentStrategy(a, cfg, client, cfg.economy?.dataDeskUrl).strategy,
     txUrl: hashscanEvmTxUrl,
     cleanup: () => operator.close(),
   };
@@ -229,7 +240,7 @@ async function scenario(ctx: Ctx, o: E2EOptions, summary: Record<string, unknown
       role: a.role,
       accountId: a.accountId,
       bidder: a.address,
-      strategy: strategyFor(a),
+      strategy: ctx.strategyFor(a, ab.client),
       pool: createPoolClient({ deployments: d, rpcUrl: ctx.rpcUrl, privateKey: a.key }),
       bus: ab.bus,
       hcsClient: ab.client,

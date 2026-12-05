@@ -7,13 +7,19 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "spike": "tsx src/spike.ts",
-    "bootstrap": "tsx scripts/bootstrap-testnet.ts",
     "test": "vitest run",
     "e2e": "tsx ../scripts/e2e-rescue.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck:scripts": "tsc -p tsconfig.scripts.json",
     "tachi": "tsc -p tsconfig.json && node --env-file-if-exists=../.env dist/tachi/main.js",
     "quote": "tsc -p tsconfig.json && node --env-file-if-exists=../.env dist/quote/main.js",
-    "start": "tsx src/index.ts"
+    "start": "tsx src/index.ts",
+    "agents:setup": "tsx scripts/agents-setup.ts",
+    "identity:register": "tsx scripts/identity-register.ts",
+    "ens:fleet": "tsx scripts/ens-fleet.ts",
+    "fleet:cycle": "tsx scripts/fleet-manager.ts",
+    "data:desk": "tsx scripts/data-desk.ts",
+    "crash:replay": "tsx scripts/crash-replay.ts"
   },
   "dependencies": {
     "@hashgraph/hedera-agent-kit": "4.2.0",
@@ -22,6 +28,7 @@
     "@soft-landing/core": "workspace:*",
     "@tachibtc/tachi-sdk-ts": "0.3.0",
     "@x402/core": "2.33.0",
+    "@x402/fetch": "2.33.0",
     "@x402/hedera": "2.33.0",
     "tlock-js": "0.9.0",
     "viem": "2.58.10",
@@ -29,7 +36,7 @@
   },
   "devDependencies": {
     "@types/node": "22",
-    "fast-check": "^4.11.0",
+    "fast-check": "4.11.0",
     "tsx": "^4.23.15",
     "vitest": "5.1.2"
   }

@@ -94,7 +94,8 @@ export class GatherCalls {
     live.turns += 1;
     const text = speech?.trim() ?? '';
     if (!text) {
-      live.out.push(NO_SPEECH);
+      // Silence: say what happened since the last turn (round opened, bids landed, winner), else prompt.
+      if (live.out.length === 0) live.out.push(NO_SPEECH);
     } else {
       await this.settle(live, live.session.handle(JSON.stringify({ type: 'prompt', voicePrompt: text, last: true })));
     }
@@ -128,7 +129,7 @@ export class GatherCalls {
       return `${head}${says}<Hangup/></Response>`;
     }
     const action = `${this.o.publicUrl}/twiml/gather?loan=${encodeURIComponent(live.loanId)}&dir=${live.dir}`;
-    return `${head}<Gather input="speech" action="${xmlEscape(action)}" method="POST" speechTimeout="auto" language="en-US" actionOnEmptyResult="true" hints="${xmlEscape(RELAY_HINTS.join(','))}">${says}</Gather></Response>`;
+    return `${head}<Gather input="speech" action="${xmlEscape(action)}" method="POST" timeout="12" speechTimeout="auto" language="en-US" actionOnEmptyResult="true" hints="${xmlEscape(RELAY_HINTS.join(','))}">${says}</Gather></Response>`;
   }
 
   /** Forget calls idle for 15 minutes (a lost status callback). */

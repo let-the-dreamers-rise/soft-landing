@@ -1,4 +1,4 @@
-﻿> PARALLEL RULE: tasks 9, 10, 12, 13, 14, 15 and 16 are being done by other Kiro runs in separate worktrees. In this folder do ONLY tasks 1-8 and 11, then stop and write docs/RUN_REPORT.md.
+> PARALLEL RULE: tasks 9, 10, 12, 13, 14, 15 and 16 are being done by other Kiro runs in separate worktrees. In this folder do ONLY tasks 1-8 and 11, then stop and write docs/RUN_REPORT.md.
 
 > RUN RULE (Ash, Dec 6): finish fast but skip NOTHING. Every task is required, including the optional (*) test tasks. Do not mark a task done unless it is implemented and its tests pass.
 
@@ -16,7 +16,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - `.gitignore` covering `.env`, `node_modules`, `out`, `cache`, `broadcast`, `.next`
     - `.env.example` with `OPERATOR_ID`, `OPERATOR_KEY`, `EVM_PRIVATE_KEY`, `HEDERA_RPC_URL=https://testnet.hashio.io/api`, `BID_TOPIC_ID`, `LEDGER_TOPIC_ID`
     - _Requirements: 1.6, 21.3, 22.4_
-  - [ ] 1.2 Write and run the spike script, record results in `SPIKE.md`
+  - [x] 1.2 Write and run the spike script, record results in `SPIKE.md`
     - Create an HCS topic, post one message with `@hiero-ledger/sdk`, read it back from the mirror node
     - One tlock-js encrypt/decrypt round-trip on drand quicknet
     - Deploy a hello contract via hashio (chain 296) with Foundry
@@ -71,7 +71,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 7.4, 7.5, 7.6_
   - [x] 4.3 Tests for winner selection: minimum fee wins, earliest commitment wins ties, unrevealed and over-max bids excluded
     - _Requirements: 8.1, 8.2, 7.8_
-  - [ ]* 4.4 Unit tests for reverts: borrow below min HF, bad mandate, non-borrower update, open round outside band, duplicate round, late commit
+  - [x]* 4.4 Unit tests for reverts: borrow below min HF, bad mandate, non-borrower update, open round outside band, duplicate round, late commit
     - _Requirements: 1.2, 1.4, 3.2, 3.3, 3.5, 4.2, 4.3, 7.2_
   - [ ] 4.5 Write `script/Deploy.s.sol` for hashio (chain 296): tokens, feed, pool; write addresses to `deployments/testnet.json`
     - _Requirements: 1.6_

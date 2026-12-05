@@ -6,6 +6,7 @@
   "description": "Watcher, settler, and rescuer/liquidator agents in one Node process",
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "spike": "tsx src/spike.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node -e \"console.log('services: not implemented yet (task 7.4)')\""
   },
@@ -13,6 +14,12 @@
     "@hashgraph/hedera-agent-kit": "4.2.0",
     "@hiero-ledger/sdk": "2.91.0",
     "@soft-landing/core": "workspace:*",
+    "tlock-js": "0.9.0",
     "viem": "2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "22",
+    "tsx": "^4.23.15",
+    "vitest": "5.1.2"
   }
 }

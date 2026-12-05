@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { getCallAlerts, type ArmResult } from '@/lib/voice/ring';
 import { BellIcon, CheckIcon } from './icons';
 import styles from './CallAlertsToggle.module.css';
@@ -13,13 +13,11 @@ import styles from './CallAlertsToggle.module.css';
 export function CallAlertsToggle({ className }: { className?: string }) {
   const [result, setResult] = useState<ArmResult | null>(null);
   const [busy, setBusy] = useState(false);
-  const [armed, setArmed] = useState(false);
-
-  useEffect(() => {
-    const alerts = getCallAlerts();
-    setArmed(alerts.armed);
-    return alerts.subscribe(() => setArmed(alerts.armed));
-  }, []);
+  const armed = useSyncExternalStore(
+    (onChange) => getCallAlerts().subscribe(onChange),
+    () => getCallAlerts().armed,
+    () => false,
+  );
 
   const arm = async () => {
     setBusy(true);

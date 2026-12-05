@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { Slot } from '@/components/Slot';
 import { ComparisonSection } from '@/components/comparison/ComparisonSection';
+import { LiveCockpit } from '@/components/cockpit/LiveCockpit';
 import styles from './page.module.css';
 
 // Source for every Dec 3 figure on this page (Requirement 22.1).
@@ -99,29 +100,15 @@ export default function Home() {
               </span>
             </div>
           </div>
-          <p className={styles.emptyNote}>Open or connect a loan to see its live altitude.</p>
+          <p className={styles.emptyNote}>
+            <a href="#cockpit">Get a test loan</a> to see its live altitude.
+          </p>
         </Slot>
       </section>
 
-      <Slot
-        id="bids"
-        className={styles.wide}
-        index="02"
-        eyebrow="Sealed bids"
-        title="Bids land as ciphertext"
-        description="Each rescue bid is sealed to the round's end with drand timelock encryption and posted to a Hedera Consensus Service topic. Nobody can read a bid until the round ends."
-        status="No round open"
-      >
-        <ul className={styles.bidRows} aria-label="Bid feed, empty">
-          {['A', 'B', 'C'].map((key) => (
-            <li key={key} className={styles.bidRow} aria-hidden="true">
-              <span className={styles.bidAgent} />
-              <span className={styles.bidCipher} />
-              <span className={styles.bidFee} />
-            </li>
-          ))}
-        </ul>
-      </Slot>
+      <div id="cockpit" className={styles.wide}>
+        <LiveCockpit />
+      </div>
 
       <ComparisonSection />
     </div>

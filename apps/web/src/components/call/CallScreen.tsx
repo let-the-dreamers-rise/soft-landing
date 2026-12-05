@@ -13,7 +13,6 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { CrashSimulationBanner } from '@/components/CrashSimulationBanner';
-import { SimulatedBadge } from '@/components/SimulatedBadge';
 import { SimulatedLabel } from '@/components/SimulatedLabel';
 import { formatBps, formatHf, formatToken, secondsLeft } from '@/lib/voice/format';
 import { createLlmPhraser, type Phraser } from '@/lib/voice/phrase';
@@ -68,9 +67,12 @@ function useClock(enabled: boolean, now: () => number, intervalMs = 250): number
   const [t, setT] = useState(() => now());
   useEffect(() => {
     if (!enabled) return;
-    setT(now());
+    const first = setTimeout(() => setT(now()), 0);
     const id = setInterval(() => setT(now()), intervalMs);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
   }, [enabled, now, intervalMs]);
   return t;
 }
@@ -255,6 +257,7 @@ function Incoming({ incoming, snapshot, nowMs, onAccept, onDecline }: IncomingPr
             <dt className="label">Health factor</dt>
             <dd className={`${styles.vitalValue} tnum`}>{snapshot ? formatHf(snapshot.hf) : '–'}</dd>
             {snapshot?.priceSimulated ? <SimulatedLabel className={styles.vitalTag} /> : null}
+            {snapshot?.crashSimulation ? <CrashSimulationBanner active variant="inline" className={styles.vitalTag} /> : null}
           </div>
           <div className={styles.vital}>
             <dt className="label">Round closes in</dt>
@@ -403,6 +406,7 @@ function InCall({ voice, snapshot, nowMs, answeredAt, onHangUp }: InCallProps) {
               <span className="tnum">{round.label}</span>
             </span>
             {snapshot?.priceSimulated ? <SimulatedLabel /> : null}
+            {snapshot?.crashSimulation ? <CrashSimulationBanner active variant="inline" /> : null}
           </div>
         </header>
 

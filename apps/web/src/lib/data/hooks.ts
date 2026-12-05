@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPublicClient, http } from 'viem';
 import { hederaTestnet } from '../chain';
 import type { Deployment } from '../deployment';
-import type { MaydaySource } from '../voice/types';
+import type { IncomingCall, MaydaySource } from '../voice/types';
 import { applyMessage, EMPTY_STREAM, latestMaydayForLoan, type StreamState } from './bidStream';
 import { readLoanView, type LoanView, type ReadClient } from './poolReader';
 
@@ -90,34 +90,32 @@ export function useBidStream(dep: Deployment | null, intervalMs = TOPIC_POLL_MS)
 }
 
 /**
- * A {@link MaydaySource} backed by the Bid_Topic, so the Call_Screen rings within about 3 s of the
- * Mayday reaching consensus (Req 9.1). Maydays older than `lookbackSec` do not ring on page load.
+ * A {@link MaydaySource} backed by the Bid_Topic stream, so the Call_Screen rings within about 3 s
+ * of the Mayday reaching consensus (Req 9.1). Maydays whose round ended more than `lookbackSec` ago
+ * do not ring on page load.
  */
-export function useMirrorMaydaySource(dep: Deployment | null, loanId: string | null, lookbackSec = 120): MaydaySource | null {
-  const { stream } = useBidStream(dep, 1500);
+export function useStreamMaydaySource(stream: StreamState, loanId: string | null, lookbackSec = 90): MaydaySource | null {
   const latest = loanId ? latestMaydayForLoan(stream, loanId) : null;
   const latestRef = useRef(latest);
-  const listeners = useRef(new Set<(c: import('../voice/types').IncomingCall) => void>());
-  const lookback = useRef(lookbackSec);
+  const listeners = useRef(new Set<(c: IncomingCall) => void>());
 
   useEffect(() => {
     latestRef.current = latest;
-    if (!latest) return;
-    if (latest.call.endTime * 1000 < Date.now() - lookback.current * 1000) return;
+    if (!latest || latest.call.endTime * 1000 < Date.now() - lookbackSec * 1000) return;
     for (const l of [...listeners.current]) l(latest.call);
-  }, [latest]);
+  }, [latest, lookbackSec]);
 
   return useMemo<MaydaySource | null>(() => {
-    if (!dep || !loanId) return null;
+    if (!loanId) return null;
     return {
       subscribe(onMayday) {
         listeners.current.add(onMayday);
         const current = latestRef.current;
-        if (current && current.call.endTime * 1000 >= Date.now() - lookback.current * 1000) onMayday(current.call);
+        if (current && current.call.endTime * 1000 >= Date.now() - lookbackSec * 1000) onMayday(current.call);
         return () => {
           listeners.current.delete(onMayday);
         };
       },
     };
-  }, [dep, loanId]);
+  }, [loanId, lookbackSec]);
 }

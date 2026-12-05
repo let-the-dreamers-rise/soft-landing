@@ -5,7 +5,7 @@ Everything here was built to read its secret from `.env` and is covered by fixtu
 | Item | Needed for | Env var | Status |
 | --- | --- | --- | --- |
 | Hedera testnet operator account (portal.hedera.com) | HCS topics, agent accounts, spike, e2e | `OPERATOR_ID`, `OPERATOR_KEY` | missing |
-| Five agent accounts (3 rescuers, 2 liquidators), each its own ECDSA account | `pnpm services` | `RESCUER_n_*`, `LIQUIDATOR_n_*` (run `pnpm --filter @soft-landing/services bootstrap` after the operator is set) | missing |
+| Five agent accounts (3 rescuers, 2 liquidators), each its own ECDSA account | `pnpm services` | `AGENT_KEY_<NAME>` in `.env.agents` and `deployments/agents-testnet.json`, both written by `pnpm --filter @soft-landing/services agents:setup` after the operator is set | missing |
 | Funded EVM key on Hedera testnet | `forge script Deploy`, services txs | `EVM_PRIVATE_KEY` | missing |
 | Anthropic key | voice phrasing and rescuer fee decisions (fallbacks used without it) | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | missing |
 | Sepolia key and RPC | ENS fleet | see `.env.example` | missing |

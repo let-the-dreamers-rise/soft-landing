@@ -160,11 +160,11 @@ Each Rescuer_Agent decides one thing per rescue round: whether to bid and at wha
 
 **Inputs** (read live from the pool and the feed, recorded in the Decision_Record): health factor, collateral price, debt, the round's Max_Rescue_Fee snapshot, and, for some strategies, volatility ([`decisionRecord.ts`](packages/core/src/decisionRecord.ts)).
 
-**LLM proposal.** The agent asks Claude (Anthropic Messages API; model in `ANTHROPIC_MODEL`, a fast Haiku-class model by default) for a fee in basis points with a one-line rationale. The prompt gives the inputs, the agent's strategy and its Fee_Bounds, and asks for JSON only (task 15.3). Token usage times the published model price ([Anthropic pricing](https://docs.anthropic.com/en/docs/about-claude/pricing)) is logged as a cost on the Agent_Ledger.
+**LLM proposal.** The agent asks Claude (Anthropic Messages API; model in `ANTHROPIC_MODEL`, default `claude-haiku-5-5` at low effort) for a fee in basis points with a one-line rationale. The prompt gives the inputs, the agent's strategy and its Fee_Bounds, and asks for JSON only (task 15.3). Token usage times the published model price ([Anthropic pricing](https://docs.anthropic.com/en/docs/about-claude/pricing)) is logged as a cost on the Agent_Ledger.
 
 **Guardrail.** Whatever the LLM returns, malformed text included, the fee is clamped to the agent's Fee_Bounds, and a clamped record is marked `llm_clamped`. Then the pool enforces the borrower's Max_Rescue_Fee, which is always below the 10% Max_Bonus. The LLM cannot move money: it only picks a number that two deterministic limits bound.
 
-**Deterministic fallback.** If the LLM call fails or takes longer than 4 seconds, the agent uses its documented strategy (for example undercutter, fixed margin, or volatility-priced) and marks the record `deterministic`.
+**Deterministic fallback.** If the LLM call fails or takes longer than 4 seconds, the agent uses its documented deterministic formula (`undercutter`, `patient` or `volatility-hunter`, see [docs/AGENTS.md](docs/AGENTS.md#strategies-and-fee_bounds)) and marks the record `deterministic`. Liquidator_Agents (`deep-discount`, `quick-close`) always use their deterministic formula, because the prompt is written for rescue fees.
 
 **Audit trail.** Before the round ends, the agent seals its Decision_Record with tlock to the same drand round as its bid and posts it to the **Decision_Topic** (**pending**: topic id from `deployments/testnet.json`). Nobody can read any decision early, including our settler and the voice agent. After the beacon, the cockpit shows every record with its HashScan link.
 

@@ -38,6 +38,13 @@ For every Rescue_Round a Rescuer_Agent does this, in order:
 | `patient` | 60 to 300 bps | 90 + 60 x volatility + 40 x urgency |
 | `volatility-hunter` | 30 to 250 bps | 40 + 120 x volatility + 20 x urgency |
 
+Liquidator_Agents bid a discount in bps of seized collateral, deterministic only ([`profiles.ts`](../services/src/agents/profiles.ts)):
+
+| Agent | Discount bounds | Formula (before clamping) |
+|---|---|---|
+| `deep-discount` | 300 to 1000 bps | 600 + 200 x volatility |
+| `quick-close` | 100 to 600 bps | 200 + 150 x volatility |
+
 Urgency runs from 0 at health factor 1.05 to 1 at 1.00. Volatility is annualised (0.6 is 60 %).
 
 ### Decision_Record

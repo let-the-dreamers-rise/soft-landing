@@ -26,4 +26,4 @@ broadcast/
 Thumbs.db
 
 .k10grep.cjs
-kiro-run.*
+kiro-run*

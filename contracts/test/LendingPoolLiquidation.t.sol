@@ -386,6 +386,10 @@ contract LendingPoolLiquidationTest is RoundsBase {
         assertEq(poolBefore - tbtc.balanceOf(address(pool)), seized);
         assertEq(pool.getLoan(loanId).collateral, 1e18 - seized);
         // The liquidator never takes more than Max_Bonus worth, and the refund is the unused bonus.
+        _assertWinnerCap(toWinner, discount, price);
+    }
+
+    function _assertWinnerCap(uint256 toWinner, uint16 discount, uint256 price) internal pure {
         assertLe(toWinner, HFMath.collateralOut(DEBT, discount, price));
     }
 

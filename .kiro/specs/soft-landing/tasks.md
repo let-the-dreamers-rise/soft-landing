@@ -1,3 +1,7 @@
+> PARALLEL RULE: tasks 9, 10, 12, 13, 14, 15 and 16 are being done by other Kiro runs in separate worktrees. In this folder do ONLY tasks 1-8 and 11, then stop and write docs/RUN_REPORT.md.
+
+> RUN RULE (Ash, Dec 6): finish fast but skip NOTHING. Every task is required, including the optional (*) test tasks. Do not mark a task done unless it is implemented and its tests pass.
+
 # Implementation Plan: Soft Landing
 
 ## Overview
@@ -208,9 +212,9 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 24.2, 24.3_
   - [ ] 14.2 Judge_Mode "Use my own wallet": connect a wallet on chain 296, Hedera Portal faucet link, claim from the faucet, open a Loan with the visitor as Borrower and a session Agent_Delegate, same crash control
     - _Requirements: 24.1, 24.2, 24.4_
-  - [ ] 14.3 Rescue_Quote_API per Rescuer_Agent in the services process: `@x402/hedera` seller with the Blocky402 facilitator, payment to the agent's own account, 402 without payment, 409 before payment for a Loan with an open round, quote within 5 s, earnings posted to Agent_Ledger with payer and flag
+  - [x] 14.3 Rescue_Quote_API per Rescuer_Agent in the services process: `@x402/hedera` seller with the Blocky402 facilitator, payment to the agent's own account, 402 without payment, 409 before payment for a Loan with an open round, quote within 5 s, earnings posted to Agent_Ledger with payer and flag
     - _Requirements: 24.5, 24.6, 24.7, 24.8, 24.9_
-  - [ ] 14.4 Tests for the Rescue_Quote_API: no quote without a settled payment, every open-round Loan declined with 409 before any payment request, ledger flag matches the Project_Account list
+  - [x] 14.4 Tests for the Rescue_Quote_API: no quote without a settled payment, every open-round Loan declined with 409 before any payment request, ledger flag matches the Project_Account list
     - _Requirements: 24.6, 24.8, 24.9_
   - [ ] 14.5 `scripts/buy-quote.ts`: example client another team's agent can run to pay for and fetch a Rescue_Quote; README snippet with endpoint and price
     - _Requirements: 24.10_

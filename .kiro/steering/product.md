@@ -1,5 +1,6 @@
 # Product steering
-- Soft Landing: a sealed-bid liquidation auction on Hedera testnet. AI liquidator agents bid how small a discount they'll accept, and the gap between that and the fixed bonus goes back to the borrower.
-- Target: ETHGlobal Agentic Markets finalist, plus Hedera's "Smartest DeFi Agent" and "Most Profitable Agent" tracks. ENS, or Uniswap/Tachi, is the third partner.
-- The hero moment matters most: sealed bids land as ciphertext, decrypt when the countdown hits zero, and a "$X returned to you" counter rolls up.
-- See ../../pick_dec4.md (in the Claude project files) for why this was picked.
+
+- Soft Landing: a loan-rescue market on Hedera testnet. When a loan nears liquidation, AI rescuer agents post sealed (drand tlock) bids for the fee to save it, and the borrower says 'land it' on a phone call with their agent. If the rescue fails, a sealed liquidation auction returns the unused bonus to the borrower.
+- Target: ETHGlobal Agentic Markets first place, plus Hedera (Smartest DeFi Agent, Most Profitable Agent). ENS is the third partner.
+- Hero: the phone rings, sealed bids land as ciphertext, Peek fails, bids decrypt at zero, the borrower says 'land it', and a Saved counter rolls up with a HashScan link.
+- Spec: .kiro/specs/soft-landing. Quality bar: winning-bar.md.

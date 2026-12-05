@@ -7,7 +7,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
 ## Tasks
 
 - [ ] 1. Spike and scaffold
-  - [ ] 1.1 Scaffold the pnpm monorepo
+  - [x] 1.1 Scaffold the pnpm monorepo
     - `pnpm-workspace.yaml` with `contracts/`, `packages/core`, `services/`, `apps/web`; `git init`
     - `.gitignore` covering `.env`, `node_modules`, `out`, `cache`, `broadcast`, `.next`
     - `.env.example` with `OPERATOR_ID`, `OPERATOR_KEY`, `EVM_PRIVATE_KEY`, `HEDERA_RPC_URL=https://testnet.hashio.io/api`, `BID_TOPIC_ID`, `LEDGER_TOPIC_ID`
@@ -21,7 +21,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 2.1, 2.3, 6.5, 6.6, 1.6_
 
 - [ ] 2. Tokens and price feed contracts
-  - [ ] 2.1 Implement `TestToken.sol` (tBTC, tUSD; ERC-20, 18 decimals, owner mint) and `IPriceFeed.sol`
+  - [x] 2.1 Implement `TestToken.sol` (tBTC, tUSD; ERC-20, 18 decimals, owner mint) and `IPriceFeed.sol`
     - _Requirements: 1.1_
   - [ ] 2.2 Implement `SimulatedFeed.sol`
     - Owner-only `setPrice`; `startCrash(startPrice, targetPrice, duration)` interpolates linearly by `block.timestamp`, then holds the target

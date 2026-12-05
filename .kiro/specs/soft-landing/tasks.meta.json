@@ -1,0 +1,364 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Scaffold the pnpm monorepo": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468066925
+      },
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468234583
+      }
+    ],
+    "1.2 Write and run the spike script, record results in `SPIKE.md`": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468068180
+      }
+    ],
+    "2.1 Implement `TestToken.sol` (tBTC, tUSD; ERC-20, 18 decimals, owner mint) and `IPriceFeed.sol`": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468068289
+      },
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468395175
+      },
+      {
+        "executionId": "0e46c733-c87a-420b-b2f6-460801637345",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796471328913
+      }
+    ],
+    "2.2 Implement `SimulatedFeed.sol`": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468068380
+      }
+    ],
+    "2.3 Implement `PythAdapter.sol` only if `SPIKE.md` shows Pyth reachable for free": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468068480
+      }
+    ],
+    "3.1 Implement `lib/HFMath.sol` (WAD fixed point, bps)": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468068586
+      }
+    ],
+    "3.2 Implement loans in `LendingPool.sol`": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468068684
+      }
+    ],
+    "3.3 Implement the Rescue_Mandate": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468068802
+      }
+    ],
+    "3.4 Implement rescue rounds, commit and reveal": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468068911
+      }
+    ],
+    "3.5 Implement winner selection and settlement": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468069046
+      }
+    ],
+    "4.1 Fuzz tests for settlement invariants (fee ≤ max, HF after ≥ target, collateral removed == collateral received)": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468069157
+      }
+    ],
+    "4.2 Fuzz test commit-reveal: same payload accepted, any changed field rejected": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468069247
+      }
+    ],
+    "4.3 Tests for winner selection: minimum fee wins, earliest commitment wins ties, unrevealed and over-max bids excluded": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468069347
+      }
+    ],
+    "4.5 Write `script/Deploy.s.sol` for hashio (chain 296): tokens, feed, pool; write addresses to `deployments/testnet.json`": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468069429
+      }
+    ],
+    "5. Checkpoint: contracts": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468069519
+      }
+    ],
+    "6.1 `bidCodec.ts`: Bid_Payload `0x01 || kind || abi.encode(roundId, bidder, bps, salt)` (130 bytes); decoder returns descriptive errors; `commitment()` matches Solidity keccak": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468069616
+      }
+    ],
+    "6.2 fast-check test: codec round-trip and rejection of malformed bytes": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468069701
+      }
+    ],
+    "6.3 `seal.ts`: tlock-js quicknet seal/unseal, `roundForTime`, typed \"drand round not yet published\" error": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468069792
+      }
+    ],
+    "6.5 `hfMath.ts` (bigint WAD) mirroring `HFMath.sol`, plus Savings estimates and the price drop to HF 1": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468069873
+      }
+    ],
+    "6.7 `intent.ts`: Intent_Parser and Intent_Printer for ask_risk, ask_do_nothing, ask_bids, add_collateral, land_it, confirm, cancel, unknown": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468069975
+      }
+    ],
+    "6.8 fast-check test: print-then-parse round-trip; missing or non-numeric amount gives unknown": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468070073
+      }
+    ],
+    "6.9 `mandateGuard.ts`: check a confirmed Fund_Moving_Intent against the on-chain mandate (per-command limit, remaining reserve, delegate, round state)": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468070173
+      }
+    ],
+    "6.10 fast-check test: mandateGuard blocks every amount over either limit and allows every amount within both": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468070257
+      }
+    ],
+    "6.11 `hcs.ts`: HCS submit via `@hiero-ledger/sdk`, mirror-node poller (~1 s), chunk reassembly, mark bids with consensus timestamp after endTime invalid": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468070365
+      }
+    ],
+    "6.12 `pool.ts`: viem client for chain 296, ABI from forge `out/`, typed read/write helpers, addresses from `deployments/testnet.json`": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468070471
+      }
+    ],
+    "7.1 `watcher.ts`: poll loans, open a round within 10 s of HF < 1.05, publish Mayday {roundId, loanId, endTime, drandRound} to Bid_Topic": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468070583
+      }
+    ],
+    "7.2 `settler.ts`: after end, fetch the beacon, decrypt Bid_Topic bids, drop late bids, reveal each, finalize, run auto-accept when allowed": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468070665
+      }
+    ],
+    "7.3 Agent Kit V4 tools (`BaseTool`) for seal-and-post, commit, approve; three rescuers with distinct accounts and documented strategies (for example undercutter, fixed margin, volatility-priced)": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468070757
+      }
+    ],
+    "7.4 `services/index.ts`: one process (`pnpm services`) wiring watcher, settler, and agents": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468070857
+      }
+    ],
+    "7.6 `scripts/e2e-rescue.ts`: open a loan, start a crash, wait for settlement, print HashScan links": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468070955
+      }
+    ],
+    "8. Checkpoint: end-to-end rescue on testnet": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468071045
+      }
+    ],
+    "9.1 Next.js App Router scaffold: Fontshare Clash Display + Satoshi, design tokens, layout, persistent \"Testnet: no real funds\" indicator, wrong-network write block": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468071136
+      }
+    ],
+    "9.2 Data hooks: viem pool polling (≤ 2 s) and mirror-node bid stream": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468071242
+      }
+    ],
+    "9.3 Altimeter: HF as altitude, bands at 1.05 and 1.0, transform/opacity-only animation": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468071374
+      }
+    ],
+    "9.4 Bid feed: ciphertext prefix + HashScan link, countdown, Peek_Button with \"Too early\" message, browser decrypt at zero, invalid bids with reason, agent account links": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468071466
+      }
+    ],
+    "9.5 Saved_Counter: roll-up from 0, settlement HashScan link, \"estimate\" label": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468071557
+      }
+    ],
+    "9.6 Labels: \"Simulated price\" beside every simulated price and HF, \"Crash simulation\" during crashes": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468071660
+      }
+    ],
+    "10.1 Call_Screen: Mayday subscription (≤ 3 s), ringtone and vibration after a prior tap, \"your agent\", HF, seconds left, accept/decline, resume control": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468071759
+      }
+    ],
+    "10.2 Voice loop: Web Speech recognition and synthesis, text input fallback, intent dispatch, live-data answers for risk, do-nothing, bids, and reveal": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468071850
+      }
+    ],
+    "10.3 `/api/llm`: Groq or Gemini, server-side key, 4 s timeout, deterministic template fallback, phrasing only": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468071946
+      }
+    ],
+    "10.4 Fund-moving flow: read-back, confirm-or-cancel, mandateGuard, delegate tx, spoken result with HashScan link, failure reason, wallet signing request when over limit": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468072111
+      }
+    ],
+    "10.5 Judge mode: `/api/judge` creates a test loan with a session delegate, \"Crash my loan (simulation)\" button, 3 loans per 24 h and daily budget limit, \"Recorded replay\" fallback": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468072216
+      }
+    ],
+    "11.1 LendingPool: `openLiquidation` when HF < 1 and no rescue pending; reuse commit/reveal; lowest discount ≤ Max_Bonus with earliest tie; settle with Borrower_Refund in the same tx; backstop at Max_Bonus with refund 0 and backstop event": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468072327
+      }
+    ],
+    "11.2 Foundry tests: refund ≥ 0, refund formula, conservation of seized collateral": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468072958
+      }
+    ],
+    "11.3 Services: watcher opens liquidations, settler settles them or runs the backstop, two Liquidator_Agents with distinct accounts and strategies": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468073062
+      }
+    ],
+    "11.4 UI and voice: Saved_Counter and Voice_Agent report the Borrower_Refund": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468073148
+      }
+    ],
+    "13.1 README: source links for every real-world number, every simulated component, trust assumptions (commit-reveal, ERC-20 deviation), prior art (Morpho pre-liquidations, Chainlink SVR, Euler Dutch auctions), demo video link": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468073247
+      }
+    ],
+    "13.2 `docs/AI_USE.md`: prompts used during the build, alongside the `.kiro` specs": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468073334
+      }
+    ],
+    "13.3 `docs/DEMO_SCRIPT.md`: 2 to 4 minute script for Ash's own narration, Voice_Agent voice only as a product feature": [
+      {
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468073424
+      }
+    ],
+    "14. Final checkpoint": [
+      {
+  

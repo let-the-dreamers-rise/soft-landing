@@ -16,6 +16,6 @@ Run on 2026-12-06 with `pnpm --filter @soft-landing/services spike` (`services/s
 
 ## Local end-to-end
 
-`pnpm e2e:local` deploys the same contracts to anvil started with `--chain-id 296` and runs the Watcher, three Rescuer_Agents and the Settler with real drand quicknet sealing. Run on 2026-12-06: 3 sealed bids, 3 reveals after the beacon, winner volatility-priced at 30 bps, HF back to 1.200 after `accept` by the Agent_Delegate. `pnpm e2e:local --liquidation`: 2 liquidator bids, settled at 358 bps with a Borrower_Refund of 0.0536 tBTC. This is a local run, not a testnet result.
+`pnpm e2e:local` deploys the same contracts to anvil started with `--chain-id 296` and runs the Watcher, the agents and the Settler with real drand quicknet sealing. Latest run (2026-12-06, after the agents merge): 3 sealed rescue bids, 3 reveals after the beacon, winner undercutter at 29 bps, HF back to 1.200 after `accept` by the Agent_Delegate. `pnpm e2e:local --liquidation` (gap-down price update): 2 liquidator bids at 600 and 200 bps, settled at 200 bps with a Borrower_Refund of 0.0668 tBTC paid in the settlement transaction. These are local runs, not testnet results.
 
 Re-run the spike after filling `.env`; it will then print the HashScan links to paste here.

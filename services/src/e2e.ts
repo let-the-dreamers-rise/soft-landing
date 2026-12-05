@@ -253,14 +253,20 @@ async function scenario(ctx: Ctx, o: E2EOptions, summary: Record<string, unknown
 
   try {
     const target = o.scenario === 'rescue' ? 49_500n : 46_000n; // HF 1.031 (rescue band) or 0.958 (liquidation)
-    line(`4. Crash simulation: 60,000 -> ${target.toLocaleString()} over 12 s`);
-    await tx('startCrash (simulated)', owner.writeContract({ address: d.SimulatedFeed, abi: simulatedFeedAbi, functionName: 'startCrash', args: [60_000n * WAD, target * WAD, 12n] }));
-
+    if (o.scenario === 'rescue') {
+      line(`4. Crash simulation: 60,000 -> ${target.toLocaleString()} over 12 s`);
+      await tx('startCrash (simulated)', owner.writeContract({ address: d.SimulatedFeed, abi: simulatedFeedAbi, functionName: 'startCrash', args: [60_000n * WAD, target * WAD, 12n] }));
+    } else {
+      // A gap-down: the price jumps straight below HF 1, so no rescue round can open first.
+      line(`4. Gap-down crash simulation: 60,000 -> ${target.toLocaleString()} in one update`);
+      await tx('setPrice (simulated)', owner.writeContract({ address: d.SimulatedFeed, abi: simulatedFeedAbi, functionName: 'setPrice', args: [target * WAD] }));
+    }
     line('5. Waiting for the round (30 s bidding, 60 s reveal)');
     const deadline = Date.now() + 240_000;
     let roundId: bigint | undefined;
     while (Date.now() < deadline) {
-      const ev = events.find((e) => e.kind === 'opened') as Extract<WatcherEvent, { kind: 'opened' }> | undefined;
+      const wanted = o.scenario === 'rescue' ? 'rescue' : 'liquidation';
+      const ev = events.find((e) => e.kind === 'opened' && e.roundKind === wanted) as Extract<WatcherEvent, { kind: 'opened' }> | undefined;
       roundId = ev?.roundId;
       if (roundId) {
         const round = await servicePool.getRound(roundId);

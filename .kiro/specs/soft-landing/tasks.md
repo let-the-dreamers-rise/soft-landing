@@ -207,7 +207,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
   - [ ] 13.8 README "Sponsor tracks" section: map every prize requirement (Hedera Smartest DeFi Agent, Hedera Most Profitable Agent, ENS ENSv2, Tachi) to code paths, contract addresses, topic ids, and HashScan, Sepolia, or Tachiscan links
     - _Requirements: 22.7_
 
-- [ ] 14. External counterparties [P1]
+- [x] 14. External counterparties [P1]
   - [x] 14.1 `TestTokenFaucet.sol`: public claim of test collateral with a per-account limit per 24 h and a descriptive revert; add to the deploy script and `deployments/testnet.json`
     - _Requirements: 24.2, 24.3_
   - [x] 14.2 Judge_Mode "Use my own wallet": connect a wallet on chain 296, Hedera Portal faucet link, claim from the faucet, open a Loan with the visitor as Borrower and a session Agent_Delegate, same crash control

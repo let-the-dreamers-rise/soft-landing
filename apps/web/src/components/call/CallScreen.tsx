@@ -12,6 +12,8 @@
  * - `phraser`: LLM phrasing (defaults to /api/llm with template fallback).
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { CrashSimulationBanner } from '@/components/CrashSimulationBanner';
+import { SimulatedBadge } from '@/components/SimulatedBadge';
 import { SimulatedLabel } from '@/components/SimulatedLabel';
 import { formatBps, formatHf, formatToken, secondsLeft } from '@/lib/voice/format';
 import { createLlmPhraser, type Phraser } from '@/lib/voice/phrase';

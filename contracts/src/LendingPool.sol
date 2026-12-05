@@ -43,6 +43,16 @@ interface IERC20Minimal {
 ///      5. Settlement pulls the repay from the winner. If that transfer fails, the bid is marked Failed
 ///         and the next-lowest valid bid gets a fresh Consent_Window (Requirement 8.9).
 ///
+///      Liquidation_Auction (Requirements 15, 16), when HF < 1:
+///
+///        openLiquidation      commit           reveal (anyone)       settleLiquidation / backstopLiquidation
+///        HF < 1          [openedAt, endTime) [endTime, revealEnd)  [revealEnd, ...)  (anyone, no consent)
+///
+///      Bids are discounts in bps, capped at MAX_BONUS_BPS. The lowest discount wins (earliest commit on
+///      a tie), repays the whole debt, takes repay · (1 + discount) of collateral, and the unused bonus
+///      repay · (Max_Bonus − discount) goes to the borrower in the same transaction, less the protocol
+///      fee. With no valid bid, anyone may backstop at Max_Bonus with a refund of 0.
+///
 ///      Round ids come from one counter shared by rescue rounds and liquidation auctions, so a
 ///      Bid_Commitment (which does not hash the kind) can never be replayed across auction types.
 ///
@@ -57,8 +67,8 @@ interface IERC20Minimal {
 ///      Conventions: loan ids and round ids start at 1, so 0 means "none" (also for openRoundId).
 ///      Every external state-changing function checks the chain id. Every function that calls a token
 ///      or the price feed holds the reentrancy lock; commit and reveal make no external calls.
-///      Storage is final before any token is sent. The one deliberate exception is the rescuer's
-///      repay pull in settlement, which runs first because its success decides which branch executes
+///      Storage is final before any token is sent. The one deliberate exception is the winner's
+///      repay pull in rescue and liquidation settlement, which runs first because its success decides which branch executes
 ///      (settle, or fall back to the next bid); it is a call to the pool's own immutable debtAsset
 ///      under the lock, and every check (collateral, HF after) runs before it.
 ///
@@ -113,8 +123,8 @@ contract LendingPool {
         BorrowerRefund
     }
 
-    /// @notice Auction type of a round. Liquidation is reserved for the liquidation fallback
-    ///         (Requirement 15); both kinds share one round-id counter and the commit / reveal rules.
+    /// @notice Auction type of a round. Liquidation is the liquidation fallback (Requirement 15); both
+    ///         kinds share one round-id counter and the commit / reveal rules.
     enum RoundKind {
         Rescue,
         Liquidation
@@ -133,17 +143,20 @@ contract LendingPool {
 
     /// @notice Phase of a round as the UI and the voice agent see it. The numeric values map one to one
     ///         to the TypeScript `RoundPhase` in packages/core/src/mandateGuard.ts:
-    ///         0 'none', 1 'bidding', 2 'revealing', 3 'consent', 4 'closed'.
+    ///         0 'none', 1 'bidding', 2 'revealing', 3 'consent', 4 'closed', 5 'settling'.
     /// @dev Consent means the borrower or delegate can call accept right now: the round is in
     ///      [revealEnd, consentEnd) and has (or, once finalized, will have) a winning bid. Closed
     ///      covers settled and closed rounds, rounds with no valid bid, and rounds past consentEnd,
-    ///      where only settleAuto or closeRound can still act.
+    ///      where only settleAuto or closeRound can still act. Settling is liquidation only: an Open
+    ///      Liquidation_Auction past revealEnd, where anyone may call settleLiquidation or, with no
+    ///      winner, backstopLiquidation.
     enum RoundPhase {
         None,
         Bidding,
         Revealing,
         Consent,
-        Closed
+        Closed,
+        Settling
     }
 
     /// @notice Status of one committed bid.
@@ -173,7 +186,8 @@ contract LendingPool {
 
     /// @notice One sealed-bid round (Requirement 4.4). Fields are ordered for storage packing.
     /// @param loanId The loan being rescued.
-    /// @param kind Rescue (Liquidation reserved for Requirement 15).
+    /// @param kind Rescue or Liquidation. A liquidation round stores maxFeeBps = MAX_BONUS_BPS (the
+    ///        discount cap), consentEnd = revealEnd (no consent) and targetHF = 0 (unused).
     /// @param state Stored lifecycle state.
     /// @param finalized True once winner selection ran (unrevealed and over-cap bids are recorded).
     /// @param bidCount Number of commitments, at most MAX_BIDS. Bid indexes run 0..bidCount-1 in
@@ -236,6 +250,17 @@ contract LendingPool {
         uint256 feePortion;
         uint256 collateralAfter;
         uint256 debtAfter;
+    }
+
+    /// @dev Amounts of one liquidation attempt (memory only). seized == toWinner + refund
+    ///      (HFMath.liquidationSplit); the protocol fee is then taken out of refund.
+    struct LiquidationAmounts {
+        address winner;
+        uint16 discountBps;
+        uint256 repay;
+        uint256 seized;
+        uint256 toWinner;
+        uint256 refund;
     }
 
     // ---------------------------------------------------------------------
@@ -383,6 +408,15 @@ contract LendingPool {
     ///         cannot knock out the winning bid by sending too little gas.
     error InsufficientGasForTransfer();
 
+    // Liquidation_Auction errors (Requirements 15, 16)
+
+    /// @notice A Liquidation_Auction opens only when HF < 1 (Requirement 15.1).
+    error NotLiquidatable(uint256 loanId, uint256 healthFactor);
+    /// @notice The round is not a liquidation round.
+    error NotLiquidationRound(uint256 roundId);
+    /// @notice A winning bid is still standing, so the backstop must wait: call settleLiquidation.
+    error LiquidationHasWinner(uint256 roundId, uint8 index);
+
     // ---------------------------------------------------------------------
     // Events
     // ---------------------------------------------------------------------
@@ -469,6 +503,48 @@ contract LendingPool {
     );
     /// @notice The round ended with no settlement (Requirement 8.11).
     event RoundClosed(uint256 indexed roundId, uint256 indexed loanId, CloseReason reason);
+
+    // Liquidation_Auction events (Requirements 15, 16)
+
+    /// @notice A Liquidation_Auction opened for a loan below HF 1. Emitted after RoundOpened.
+    /// @param maxBonusBps The highest discount that can win (Max_Bonus).
+    /// @param healthFactor The loan's HF at opening, WAD.
+    event LiquidationOpened(
+        uint256 indexed roundId,
+        uint256 indexed loanId,
+        uint64 endTime,
+        uint64 drandRound,
+        uint16 maxBonusBps,
+        uint256 healthFactor
+    );
+    /// @notice The auction settled (Requirements 15.5-15.7). The loan lost exactly `seized`:
+    ///         the winner received seized − borrowerRefund − protocolFee, the borrower received
+    ///         borrowerRefund and feeRecipient received protocolFee.
+    /// @param repay Test_Stablecoin the winner repaid (the loan's whole debt).
+    /// @param seized Collateral removed from the loan: repay · (1 + Max_Bonus) / price, capped.
+    /// @param borrowerRefund Collateral paid to the borrower in this transaction, after the protocol fee.
+    ///        Gross refund = borrowerRefund + protocolFee = repay · (Max_Bonus − discount) / price.
+    /// @param protocolFee Collateral sent to feeRecipient, a share of the refund only.
+    event LiquidationSettled(
+        uint256 indexed roundId,
+        uint256 indexed loanId,
+        address indexed winner,
+        uint16 discountBps,
+        uint256 repay,
+        uint256 seized,
+        uint256 borrowerRefund,
+        uint256 protocolFee
+    );
+    /// @notice A Backstop_Liquidation at Max_Bonus executed (Requirement 16.2). `borrowerRefund` is
+    ///         always 0: no auction bid competed the bonus down.
+    event BackstopLiquidation(
+        uint256 indexed roundId,
+        uint256 indexed loanId,
+        address indexed liquidator,
+        uint256 repay,
+        uint256 seized,
+        uint256 borrowerRefund
+    );
 
     // ---------------------------------------------------------------------
     // Storage
@@ -913,6 +989,103 @@ contract LendingPool {
     }
 
     // ---------------------------------------------------------------------
+    // Liquidation_Auction (Requirements 15, 16, 23.2)
+    // ---------------------------------------------------------------------
+
+    /// @notice Opens a sealed Liquidation_Auction for a loan with HF < 1 (Requirement 15.1). Anyone may
+    ///         call. The loan must have no open round: a rescue round that expired without settling is
+    ///         closed first with closeRound, which anyone may call.
+    /// @dev Same 30 s commit and 60 s reveal windows as a rescue round, through the shared commit and
+    ///      reveal (Requirement 15.3). A bid's `feeBps` is the liquidator's discount; the round's cap is
+    ///      MAX_BONUS_BPS, so a revealed discount above Max_Bonus is excluded as OverMaxFee. There is no
+    ///      Consent_Window: consentEnd = revealEnd and settlement is permissionless from revealEnd.
+    ///      Sets Loan.openRoundId, which locks the mandate and blocks a rescue round until it ends.
+    ///      Emits RoundOpened (kind Liquidation, so logs alone rebuild every round) and LiquidationOpened.
+    /// @return roundId The new round's id, from the counter shared with rescue rounds.
+    function openLiquidation(uint256 loanId) external nonReentrant onlyHedera returns (uint256 roundId) {
+        Loan storage loan = _loan(loanId);
+        uint256 openId = loan.openRoundId;
+        if (openId != 0) revert RoundAlreadyOpen(loanId, openId);
+        uint256 hf = HFMath.healthFactor(loan.collateral, priceFeed.latestPrice(), loan.debt, LT);
+        if (hf >= HFMath.WAD) revert NotLiquidatable(loanId, hf);
+
+        // forge-lint: disable-next-line(unsafe-typecast)
+        uint64 openedAt = uint64(block.timestamp); // fits until the year 584 billion
+        uint64 endTime = openedAt + uint64(ROUND_DURATION);
+        uint64 revealEnd = endTime + uint64(REVEAL_WINDOW);
+        // forge-lint: disable-next-line(unsafe-typecast)
+        uint64 drandRound = uint64(drandRoundForEndTime(endTime)); // below endTime
+        uint16 cap = uint16(MAX_BONUS_BPS);
+
+        roundId = ++roundCount;
+        _rounds[roundId] = Round({
+            loanId: loanId,
+            kind: RoundKind.Liquidation,
+            state: RoundState.Open,
+            finalized: false,
+            bidCount: 0,
+            winner: NO_WINNER,
+            maxFeeBps: cap,
+            openedAt: openedAt,
+            endTime: endTime,
+            revealEnd: revealEnd,
+            consentEnd: revealEnd,
+            drandRound: drandRound,
+            targetHF: 0
+        });
+        loan.openRoundId = roundId;
+
+        emit RoundOpened(roundId, loanId, RoundKind.Liquidation, endTime, drandRound, cap, 0);
+        emit LiquidationOpened(roundId, loanId, endTime, drandRound, cap, hf);
+    }
+
+    /// @notice Settles a Liquidation_Auction with the winning bid. Anyone may call from revealEnd; no
+    ///         consent is needed (Requirements 15.4, 15.5).
+    /// @dev Finalizes first if needed: the lowest revealed discount at or below Max_Bonus wins, ties to
+    ///      the earliest commitment. The winner repays the loan's whole debt R and receives
+    ///      R · (1 + discount) of collateral; the rest of the Max_Bonus seizure,
+    ///      R · (Max_Bonus − discount), goes back to the borrower in the same transaction, less the
+    ///      protocol fee on Borrower_Refunds (HFMath.liquidationSplit, Requirements 15.6, 15.7, 23.2).
+    ///      Collateral left over after the seizure stays in the loan, which now has no debt, so the
+    ///      borrower can withdraw it.
+    ///
+    ///      If the winner's repay transfer fails, its bid is marked Failed (RescueBidFailed) and the next
+    ///      best bid is tried in the same transaction. With no bid left this returns false and
+    ///      backstopLiquidation becomes available. If the loan is no longer below HF 1 (price recovered,
+    ///      debt repaid or a top-up), the round closes with Recovered and this returns false.
+    /// @return settled True if the liquidation executed (LiquidationSettled was emitted).
+    function settleLiquidation(uint256 roundId) external nonReentrant onlyHedera returns (bool settled) {
+        (Round storage rd, Loan storage loan, uint256 price) = _liquidationRound(roundId);
+        if (rd.state != RoundState.Open) return false;
+        while (rd.winner != NO_WINNER) {
+            if (_tryLiquidate(roundId, rd, loan, price)) return true;
+        }
+    }
+
+    /// @notice Backstop_Liquidation (Requirement 16): when the auction ended with no valid bid, or every
+    ///         winner's transfer failed, any account may liquidate at Max_Bonus. The caller repays the
+    ///         whole debt and receives R · (1 + Max_Bonus) of collateral (capped at the loan's
+    ///         collateral); the Borrower_Refund is 0 and BackstopLiquidation says so.
+    /// @dev Reverts LiquidationHasWinner while a winning bid is still standing: call settleLiquidation,
+    ///      which either settles it or marks it Failed. If the loan is no longer below HF 1 the round
+    ///      closes with Recovered and this returns false. The caller must approve the debt first; a
+    ///      failed pull reverts the whole call.
+    /// @return liquidated True if the backstop executed.
+    function backstopLiquidation(uint256 roundId) external nonReentrant onlyHedera returns (bool liquidated) {
+        (Round storage rd, Loan storage loan, uint256 price) = _liquidationRound(roundId);
+        if (rd.state != RoundState.Open) return false;
+        if (rd.winner != NO_WINNER) revert LiquidationHasWinner(roundId, rd.winner);
+        uint256 repay = loan.debt;
+        (uint256 seized,,) = HFMath.liquidationSplit(loan.collateral, price, repay, MAX_BONUS_BPS, MAX_BONUS_BPS);
+        uint256 loanId = rd.loanId;
+        _applyLiquidation(rd, loan, repay, seized);
+        emit BackstopLiquidation(roundId, loanId, msg.sender, repay, seized, 0);
+        _pullToken(debtAsset, msg.sender, repay);
+        _pushToken(collateralAsset, msg.sender, seized);
+        return true;
+    }
+
+    // ---------------------------------------------------------------------
     // Owner
     // ---------------------------------------------------------------------
 
@@ -993,6 +1166,7 @@ contract LendingPool {
         if (state != RoundState.Open) return RoundPhase.Closed;
         if (block.timestamp < rd.endTime) return RoundPhase.Bidding;
         if (block.timestamp < rd.revealEnd) return RoundPhase.Revealing;
+        if (rd.kind == RoundKind.Liquidation) return RoundPhase.Settling;
         if (block.timestamp >= rd.consentEnd) return RoundPhase.Closed;
         // Open and finalized implies a winner (finalize closes rounds without one).
         if (rd.finalized) return RoundPhase.Consent;
@@ -1081,7 +1255,8 @@ contract LendingPool {
 
     /// @dev Records unrevealed and over-cap bids as excluded, then selects the winner in the same pass:
     ///      the lowest fee among Revealed bids at or below the cap. Iterating in commit order with a
-    ///      strict `<` gives ties to the earliest commitment. Closes the round if nothing qualifies.
+    ///      strict `<` gives ties to the earliest commitment. Closes a rescue round if nothing qualifies;
+    ///      a liquidation round stays Open with no winner, ready for backstopLiquidation.
     function _finalize(uint256 roundId, Round storage rd) private {
         rd.finalized = true;
         uint8 count = rd.bidCount; // ≤ MAX_BIDS
@@ -1106,7 +1281,8 @@ contract LendingPool {
             }
         }
         if (best == NO_WINNER) {
-            _close(roundId, rd, CloseReason.NoValidBids);
+            // A liquidation with no valid bid stays Open for backstopLiquidation (Requirement 16.1).
+            if (rd.kind == RoundKind.Rescue) _close(roundId, rd, CloseReason.NoValidBids);
             return;
         }
         rd.winner = best;
@@ -1266,6 +1442,89 @@ contract LendingPool {
     function _rescueRound(uint256 roundId) internal view returns (Round storage rd) {
         rd = _openRound(roundId);
         if (rd.kind != RoundKind.Rescue) revert NotRescueRound(roundId);
+    }
+
+    /// @dev Shared entry checks for settleLiquidation and backstopLiquidation: an Open liquidation
+    ///      round, at or after revealEnd. Finalizes if needed. If the loan is no longer below HF 1 at
+    ///      the live price, closes the round with Recovered (the caller sees state != Open).
+    function _liquidationRound(uint256 roundId)
+        private
+        returns (Round storage rd, Loan storage loan, uint256 price)
+    {
+        rd = _openRound(roundId);
+        if (rd.kind != RoundKind.Liquidation) revert NotLiquidationRound(roundId);
+        if (block.timestamp < rd.revealEnd) revert RevealWindowOpen(roundId, rd.revealEnd);
+        if (!rd.finalized) _finalize(roundId, rd);
+        loan = _loans[rd.loanId];
+        price = priceFeed.latestPrice();
+        if (HFMath.healthFactor(loan.collateral, price, loan.debt, LT) >= HFMath.WAD) {
+            _close(roundId, rd, CloseReason.Recovered);
+        }
+    }
+
+    /// @dev One settlement attempt with the current winner (Requirements 15.4-15.7, 23.2).
+    ///      Amounts come from HFMath.liquidationSplit at the live price, repaying the whole debt. The repay
+    ///      pull runs first because it decides the branch. On success: protocol fee on the refund,
+    ///      effects, LiquidationSettled, then winner, borrower and feeRecipient are paid, so the loan
+    ///      loses exactly `seized`. On failure: the bid is marked Failed and the next best bid becomes
+    ///      the winner (or NO_WINNER), and this returns false.
+    function _tryLiquidate(uint256 roundId, Round storage rd, Loan storage loan, uint256 price)
+        private
+        returns (bool)
+    {
+        uint8 index = rd.winner;
+        Bid storage b = _bids[roundId][index];
+        LiquidationAmounts memory a;
+        a.winner = b.bidder;
+        a.discountBps = b.feeBps;
+        a.repay = loan.debt;
+        (a.seized, a.toWinner, a.refund) =
+            HFMath.liquidationSplit(loan.collateral, price, a.repay, MAX_BONUS_BPS, a.discountBps);
+
+        (bool pulled, bytes memory reason) = _tryPullToken(debtAsset, a.winner, a.repay);
+        if (!pulled) {
+            b.status = BidStatus.Failed;
+            emit RescueBidFailed(roundId, a.winner, index, a.discountBps, reason);
+            _nextLiquidationWinner(roundId, rd);
+            return false;
+        }
+
+        (uint256 netRefund, uint256 protocolFee) = _takeProtocolFee(FeeKind.BorrowerRefund, a.refund);
+        uint256 loanId = rd.loanId;
+        _applyLiquidation(rd, loan, a.repay, a.seized);
+        emit LiquidationSettled(
+            roundId, loanId, a.winner, a.discountBps, a.repay, a.seized, netRefund, protocolFee
+        );
+        _pushToken(collateralAsset, a.winner, a.toWinner);
+        if (netRefund != 0) _pushToken(collateralAsset, loan.borrower, netRefund);
+        if (protocolFee != 0) _pushToken(collateralAsset, feeRecipient, protocolFee);
+        return true;
+    }
+
+    /// @dev After a failed liquidation winner: the next best valid bid wins (no consent window, so it is
+    ///      tried in the same transaction), or NO_WINNER, which opens the backstop.
+    function _nextLiquidationWinner(uint256 roundId, Round storage rd) private {
+        (bool found, uint8 next) = _bestBid(roundId, rd);
+        if (!found) {
+            rd.winner = NO_WINNER;
+            return;
+        }
+        rd.winner = next;
+        Bid storage nb = _bids[roundId][next];
+        emit WinnerSelected(roundId, nb.bidder, next, nb.feeBps, rd.consentEnd);
+    }
+
+    /// @dev Effects of a liquidation, before any token moves: the whole debt is repaid, `seized` leaves
+    ///      the loan, the round settles and the mandate unlocks.
+    function _applyLiquidation(Round storage rd, Loan storage loan, uint256 repay, uint256 seized) private {
+        loan.collateral -= seized; // liquidationSplit caps seized at the loan's collateral
+        loan.debt = 0;
+        loan.openRoundId = 0;
+        rd.state = RoundState.Settled;
+        unchecked {
+            totalCollateral -= seized; // totalCollateral ≥ loan collateral ≥ seized
+            totalDebt -= repay; // totalDebt ≥ loan debt == repay
+        }
     }
 
     // ---------------------------------------------------------------------

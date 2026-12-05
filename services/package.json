@@ -10,6 +10,9 @@
     "start": "node -e \"console.log('services: not implemented yet (task 7.4)')\""
   },
   "dependencies": {
-    "@soft-landing/core": "workspace:*"
+    "@hashgraph/hedera-agent-kit": "4.2.0",
+    "@hiero-ledger/sdk": "2.91.0",
+    "@soft-landing/core": "workspace:*",
+    "viem": "2.58.10"
   }
 }

@@ -5,3 +5,4 @@ export * from './mandateGuard.js';
 export * from './seal.js';
 export * from './hfMath.js';
 export * from './hcs.js';
+export * from './decisionRecord.js';

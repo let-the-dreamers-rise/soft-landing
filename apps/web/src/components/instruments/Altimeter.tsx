@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import { useEffect, useState, type ReactNode } from 'react';
+import { SimulatedBadge } from '@/components/SimulatedBadge';
 import { SimulatedLabel } from '@/components/SimulatedLabel';
 import { formatHf, hfZone, LIQUIDATION_LINE, RESCUE_LINE, scaleFraction, truncateTo, type HfZone } from './format';
 import { RollingNumber } from './RollingNumber';
@@ -14,8 +15,8 @@ export interface AltimeterProps {
   /** Current Health_Factor (1.0 = liquidation). Pass Infinity for a loan with no debt. */
   hf: number;
   /**
-   * Shows the SimulatedLabel beside the readout (Requirement 21.1). `true` uses the default
-   * "Simulated price" text; a string replaces it, for example "Crash simulation".
+   * Labels the readout as simulated (Requirements 2.5, 21.1). `true` shows the "Simulated price"
+   * SimulatedBadge; a string shows a SimulatedLabel with that text instead.
    */
   simulated?: boolean | string;
   /** Hover and screen-reader text for the SimulatedLabel. */
@@ -177,9 +178,8 @@ export function Altimeter({
             <span className={styles.chipDot} aria-hidden="true" />
             {copy.chip}
           </span>
-          {simulated ? (
-            <SimulatedLabel detail={simulatedDetail}>{typeof simulated === 'string' ? simulated : undefined}</SimulatedLabel>
-          ) : null}
+          {simulated === true ? <SimulatedBadge subject="hf" detail={simulatedDetail} /> : null}
+          {typeof simulated === 'string' && simulated ? <SimulatedLabel detail={simulatedDetail}>{simulated}</SimulatedLabel> : null}
         </div>
         <p className={styles.detail}>{copy.detail(rescueText, liqText)}</p>
 

@@ -63,6 +63,8 @@ export interface LoanSnapshot {
   ltWad?: bigint;
   /** True when the price comes from the SimulatedFeed; the UI and speech label it (Req 2.5, 21.1). */
   priceSimulated?: boolean;
+  /** True while the SimulatedFeed runs Crash_Simulation_Mode; the UI shows "Crash simulation" (Req 2.6). */
+  crashSimulation?: boolean;
   /**
    * Discount assumed for the Borrower_Refund estimate under the sealed
    * Liquidation_Auction fallback, in bps. Defaults to {@link DEFAULT_FALLBACK_DISCOUNT_BPS}.

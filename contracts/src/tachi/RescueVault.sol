@@ -18,8 +18,9 @@ interface IVaultToken {
 /// @dev Tachi rules this contract is built for: Cancun EVM, at most 1,000,000 gas per transaction including
 ///      deployment, no native value transfers inside contracts (so only ERC-20 balances move). Every loop is
 ///      bounded (at most 4 destinations, 8 ring entries), so every function has a fixed worst-case gas cost. The
-///      layout (fixed-size destination array, one packed word per ring entry) keeps the bytecode small enough to
-///      deploy under the cap even without the optimizer.
+///      layout (fixed-size destination array, one packed word per ring entry) keeps the bytecode small. Build with
+///      the optimizer on (foundry.toml: optimizer = true, 200 runs): the deploy then measures about 935,000 gas
+///      in test_Gas_Deployment. Without the optimizer it is about 1,720,000 and does not fit.
 ///
 ///      The 24-hour limit is a sliding window, not a calendar day. A fixed window that resets at a boundary would let
 ///      the agent move the full limit just before the reset and the full limit again just after it: twice the limit
@@ -166,7 +167,7 @@ contract RescueVault {
             vaultBalance[msg.sender] = balance - amount;
         }
         emit Withdrawn(msg.sender, amount);
-        if (!token.transfer(msg.sender, amount)) revert TransferFailed();
+        _send(msg.sender, amount);
     }
 
     /// @notice Sets or replaces `borrower`'s mandate. Only `borrower` may call this.
@@ -288,7 +289,12 @@ contract RescueVault {
         emit ActionExecuted(borrower, actionType, amount, destination, moved, reasonHash);
 
         // Interaction.
-        if (!token.transfer(destination, amount)) revert TransferFailed();
+        _send(destination, amount);
+    }
+
+    /// @dev The one place the vault sends tokens out (withdraw and both agent actions share it).
+    function _send(address to, uint256 amount) private {
+        if (!token.transfer(to, amount)) revert TransferFailed();
     }
 
     /// @dev Sums the ring entries still inside the window and returns the slot the next move will use, which is

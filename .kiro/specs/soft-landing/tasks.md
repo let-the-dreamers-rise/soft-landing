@@ -48,12 +48,12 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - Store all mandate fields on open; reject Target_HF ≤ 1.05 and Max_Rescue_Fee ≥ Max_Bonus
     - Borrower-only `updateMandate`; Top_Up_Reserve deposit and delegate `topUp` within per-command limit and remaining reserve, revert otherwise
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 11.9_
-  - [ ] 3.4 Implement rescue rounds, commit and reveal
+  - [x] 3.4 Implement rescue rounds, commit and reveal
     - `openRescueRound` when 1 ≤ HF < 1.05, one open round per loan; record roundId, endTime (now + 30 s), drand round `= ceil((end − 1692803367) / 3) + 1`, and a snapshot of Max_Rescue_Fee and Target_HF
     - `commit(roundId, hash)` before end, max 16 bids, record bidder, hash, timestamp, order
     - Permissionless `reveal(roundId, bidder, bps, salt)` during the 60 s Reveal_Window; check `keccak256(abi.encode(roundId, bidder, bps, salt))`; unrevealed bids excluded and recorded
     - _Requirements: 3.6, 4.1, 4.2, 4.3, 4.4, 7.1, 7.2, 7.3, 7.4, 7.5, 7.8_
-  - [ ] 3.5 Implement winner selection and settlement
+  - [x] 3.5 Implement winner selection and settlement
     - `finalize` after reveal end: lowest fee ≤ snapshot max, ties to earliest commitment
     - `accept` by Borrower or Agent_Delegate within the 30 s Consent_Window; auto-accept by anyone after it when allowed and HF ≤ Auto_Accept_HF
     - Settlement pulls `r` tUSD from the winner, sends collateral out, reverts if HF after < Target_HF; on failed transfer, advance to the next-lowest valid bid; close with no settlement otherwise
@@ -61,11 +61,11 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.9, 8.10, 8.11, 8.12_
 
 - [ ] 4. Foundry tests and deploy script
-  - [ ] 4.1 Fuzz tests for settlement invariants (fee ≤ max, HF after ≥ target, collateral removed == collateral received)
+  - [x] 4.1 Fuzz tests for settlement invariants (fee ≤ max, HF after ≥ target, collateral removed == collateral received)
     - _Requirements: 8.6, 8.7, 8.8_
-  - [ ] 4.2 Fuzz test commit-reveal: same payload accepted, any changed field rejected
+  - [x] 4.2 Fuzz test commit-reveal: same payload accepted, any changed field rejected
     - _Requirements: 7.4, 7.5, 7.6_
-  - [ ] 4.3 Tests for winner selection: minimum fee wins, earliest commitment wins ties, unrevealed and over-max bids excluded
+  - [x] 4.3 Tests for winner selection: minimum fee wins, earliest commitment wins ties, unrevealed and over-max bids excluded
     - _Requirements: 8.1, 8.2, 7.8_
   - [ ]* 4.4 Unit tests for reverts: borrow below min HF, bad mandate, non-borrower update, open round outside band, duplicate round, late commit
     - _Requirements: 1.2, 1.4, 3.2, 3.3, 3.5, 4.2, 4.3, 7.2_
@@ -124,11 +124,11 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 14.1, 14.4, 21.2, 21.3_
   - [ ] 9.2 Data hooks: viem pool polling (≤ 2 s) and mirror-node bid stream
     - _Requirements: 12.2, 12.3, 10.6_
-  - [ ] 9.3 Altimeter: HF as altitude, bands at 1.05 and 1.0, transform/opacity-only animation
+  - [x] 9.3 Altimeter: HF as altitude, bands at 1.05 and 1.0, transform/opacity-only animation
     - _Requirements: 12.1, 12.2, 14.3_
-  - [ ] 9.4 Bid feed: ciphertext prefix + HashScan link, countdown, Peek_Button with "Too early" message, browser decrypt at zero, invalid bids with reason, agent account links
+  - [x] 9.4 Bid feed: ciphertext prefix + HashScan link, countdown, Peek_Button with "Too early" message, browser decrypt at zero, invalid bids with reason, agent account links
     - _Requirements: 5.5, 12.3, 12.4, 12.5, 12.6, 12.7_
-  - [ ] 9.5 Saved_Counter: roll-up from 0, settlement HashScan link, "estimate" label
+  - [x] 9.5 Saved_Counter: roll-up from 0, settlement HashScan link, "estimate" label
     - _Requirements: 12.8, 12.9_
   - [ ] 9.6 Labels: "Simulated price" beside every simulated price and HF, "Crash simulation" during crashes
     - _Requirements: 2.5, 2.6, 21.1_
@@ -136,17 +136,17 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 14.2_
 
 - [ ] 10. Call screen, voice agent, and judge mode
-  - [ ] 10.1 Call_Screen: Mayday subscription (≤ 3 s), ringtone and vibration after a prior tap, "your agent", HF, seconds left, accept/decline, resume control
+  - [x] 10.1 Call_Screen: Mayday subscription (≤ 3 s), ringtone and vibration after a prior tap, "your agent", HF, seconds left, accept/decline, resume control
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
-  - [ ] 10.2 Voice loop: Web Speech recognition and synthesis, text input fallback, intent dispatch, live-data answers for risk, do-nothing, bids, and reveal
+  - [x] 10.2 Voice loop: Web Speech recognition and synthesis, text input fallback, intent dispatch, live-data answers for risk, do-nothing, bids, and reveal
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.8_
   - [ ] 10.3 `/api/llm`: Claude via the Anthropic Messages API, ANTHROPIC_API_KEY server-side, 4 s timeout, deterministic template fallback, phrasing only
     - _Requirements: 10.7, 11.10_
-  - [ ] 10.4 Fund-moving flow: read-back, confirm-or-cancel, mandateGuard, delegate tx, spoken result with HashScan link, failure reason, wallet signing request when over limit
+  - [x] 10.4 Fund-moving flow: read-back, confirm-or-cancel, mandateGuard, delegate tx, spoken result with HashScan link, failure reason, wallet signing request when over limit
     - _Requirements: 11.5, 11.6, 11.7, 11.8, 11.11, 11.12_
   - [ ] 10.5 Judge mode: `/api/judge` creates a test loan with a session delegate, "Crash my loan (simulation)" button, 3 loans per 24 h and daily budget limit, "Recorded replay" fallback
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 21.1_
-  - [ ]* 10.6 Unit tests for the voice state machine (confirm executes, anything else cancels, unknown asks to repeat)
+  - [x]* 10.6 Unit tests for the voice state machine (confirm executes, anything else cancels, unknown asks to repeat)
     - _Requirements: 11.4, 11.5, 11.6_
 
 - [ ] 11. Liquidation fallback [P1]
@@ -194,7 +194,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
 
   - [ ] 13.4 docs/STARTUP.md: problem with sourced numbers, customers, business model, competition, go-to-market, roadmap to mainnet, founder story
     - _Requirements: 23.1_
-  - [ ] 13.5 Comparison of current systems: README table and a Cockpit_UI section titled What today's liquidations fail to do, with a source for every row
+  - [x] 13.5 Comparison of current systems: README table and a Cockpit_UI section titled What today's liquidations fail to do, with a source for every row
     - _Requirements: 23.3, 23.4_
   - [ ] 13.6 README economic model: revenue sources, cost sources, pricing, External_Revenue rule, Agent_Ledger topic id, Project_Account list; live Cockpit_UI URL and the Sepolia fleet names
     - _Requirements: 18.9, 20.11_
@@ -204,7 +204,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 22.7_
 
 - [ ] 14. External counterparties [P1]
-  - [ ] 14.1 `TestTokenFaucet.sol`: public claim of test collateral with a per-account limit per 24 h and a descriptive revert; add to the deploy script and `deployments/testnet.json`
+  - [x] 14.1 `TestTokenFaucet.sol`: public claim of test collateral with a per-account limit per 24 h and a descriptive revert; add to the deploy script and `deployments/testnet.json`
     - _Requirements: 24.2, 24.3_
   - [ ] 14.2 Judge_Mode "Use my own wallet": connect a wallet on chain 296, Hedera Portal faucet link, claim from the faucet, open a Loan with the visitor as Borrower and a session Agent_Delegate, same crash control
     - _Requirements: 24.1, 24.2, 24.4_

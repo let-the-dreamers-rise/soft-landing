@@ -102,7 +102,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 11.8_
   - [x] 6.11 `hcs.ts`: HCS submit via `@hiero-ledger/sdk`, mirror-node poller (~1 s), chunk reassembly, mark bids with consensus timestamp after endTime invalid
     - _Requirements: 4.6, 6.8, 12.3_
-  - [ ] 6.12 `pool.ts`: viem client for chain 296, ABI from forge `out/`, typed read/write helpers, addresses from `deployments/testnet.json`
+  - [x] 6.12 `pool.ts`: viem client for chain 296, ABI from forge `out/`, typed read/write helpers, addresses from `deployments/testnet.json`
     - _Requirements: 1.6, 1.5_
 
 - [ ] 7. Services and rescuer agents (`services/`)

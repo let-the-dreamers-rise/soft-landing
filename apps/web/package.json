@@ -1,0 +1,9 @@
+{
+  "name": "@soft-landing/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Cockpit UI and call screen (Next.js App Router, scaffolded in task 9.1)",
+  "scripts": {
+    "dev": "node -e \"console.log('web: Next.js app not scaffolded yet (task 9.1)')\""
+  }
+}

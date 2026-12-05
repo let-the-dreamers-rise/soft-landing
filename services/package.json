@@ -1,0 +1,15 @@
+{
+  "name": "@soft-landing/services",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Watcher, settler, and rescuer/liquidator agents in one Node process",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node -e \"console.log('services: not implemented yet (task 7.4)')\""
+  },
+  "dependencies": {
+    "@soft-landing/core": "workspace:*"
+  }
+}

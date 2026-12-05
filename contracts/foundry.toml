@@ -1,0 +1,10 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+
+# Hedera testnet via the hashio JSON-RPC relay (chain id 296). Set HEDERA_RPC_URL in .env.
+[rpc_endpoints]
+hedera_testnet = "${HEDERA_RPC_URL}"
+
+# See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options

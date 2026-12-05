@@ -1,0 +1,9 @@
+{
+  "name": "@soft-landing/contracts",
+  "private": true,
+  "description": "Foundry project: LendingPool, feeds, test tokens (Hedera testnet, chain 296)",
+  "scripts": {
+    "build": "forge build",
+    "test": "forge test"
+  }
+}

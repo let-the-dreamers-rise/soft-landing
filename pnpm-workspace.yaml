@@ -1,0 +1,5 @@
+packages:
+  - "contracts"
+  - "packages/core"
+  - "services"
+  - "apps/web"

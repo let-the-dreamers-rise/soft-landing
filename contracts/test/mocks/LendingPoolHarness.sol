@@ -15,7 +15,8 @@ contract LendingPoolHarness is LendingPool {
         return _takeProtocolFee(kind, amount);
     }
 
-    /// @notice Stands in for the rescue-round code (task 3.4) so tests can lock a mandate.
+    /// @notice Sets Loan.openRoundId directly so mandate-lock tests do not need a full round.
+    ///         LendingPoolRounds.t.sol covers the real openRescueRound path.
     function setOpenRoundId(uint256 loanId, uint256 roundId) external {
         _loan(loanId).openRoundId = roundId;
     }

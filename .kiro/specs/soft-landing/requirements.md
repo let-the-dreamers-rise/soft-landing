@@ -61,7 +61,7 @@ Soft Landing enters three sponsors, the maximum the event rules allow: Hedera (S
 - **Backstop_Liquidation**: A standard liquidation at Max_Bonus that any account may execute.
 - **Savings**: For a Rescue_Settlement, the estimated loss under liquidation at Max_Bonus minus the rescue fee paid. For a Liquidation_Auction, the Borrower_Refund.
 - **Watcher**: The off-chain service that monitors Loans and calls the Lending_Pool to open Rescue_Rounds and Liquidation_Auctions.
-- **Voice_Agent**: The borrower-facing agent in the mobile web app that holds two-way conversations using browser speech recognition, a free-tier LLM, and browser speech synthesis.
+- **Voice_Agent**: The borrower-facing agent in the mobile web app that holds two-way conversations using browser speech recognition, Claude (Anthropic Messages API), and browser speech synthesis.
 - **Call_Screen**: The full-screen incoming-call interface the Voice_Agent shows when Mayday opens.
 - **Intent**: A structured command derived from a Borrower utterance, with a type (ask_risk, ask_do_nothing, ask_bids, add_collateral, land_it, confirm, cancel, unknown) and typed parameters.
 - **Intent_Parser**: The component that turns a Borrower utterance into an Intent.

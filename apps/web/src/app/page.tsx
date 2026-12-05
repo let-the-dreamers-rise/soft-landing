@@ -1,16 +1,10 @@
 import type { CSSProperties } from 'react';
 import { Slot } from '@/components/Slot';
+import { ComparisonSection } from '@/components/comparison/ComparisonSection';
 import styles from './page.module.css';
 
 // Source for every Dec 3 figure on this page (Requirement 22.1).
 const DEC3_SOURCE = 'https://blockster.com/sentora-defi-liquidations-171-million-cryptography-warning';
-
-const COMPARISON_CRITERIA = [
-  'Who keeps the liquidation value',
-  'Is the borrower warned',
-  'Does the borrower consent',
-  'Is unused bonus refunded',
-];
 
 export default function Home() {
   return (
@@ -129,29 +123,7 @@ export default function Home() {
         </ul>
       </Slot>
 
-      <section id="compare" className={styles.compare} aria-labelledby="compare-title">
-        <header className={styles.compareHead}>
-          <p className="label">
-            <span className={styles.compareIndex}>03</span> Why it matters
-          </p>
-          <h2 id="compare-title" className={styles.compareTitle}>
-            What today&rsquo;s liquidations fail to do
-          </h2>
-        </header>
-        <Slot
-          index="03"
-          eyebrow="Comparison"
-          title="Five designs, four questions"
-          description="Fixed-bonus liquidations (Aave, Bonzo), Morpho pre-liquidations, Chainlink SVR, Euler Dutch auctions and Soft Landing, each row with a source."
-          status="Sourced table coming"
-        >
-          <ul className={styles.criteria}>
-            {COMPARISON_CRITERIA.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
-        </Slot>
-      </section>
+      <ComparisonSection />
     </div>
   );
 }

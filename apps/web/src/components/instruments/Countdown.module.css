@@ -1,0 +1,152 @@
+.root {
+  --size: clamp(6.25rem, 5.25rem + 2.4vw, 7.75rem);
+  --tone: var(--text);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.root[data-phase='warn'] {
+  --tone: var(--amber);
+}
+
+.root[data-phase='zero'] {
+  --tone: var(--safe);
+}
+
+.root[data-phase='idle'] {
+  --tone: var(--text-faint);
+}
+
+.ring {
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  flex: none;
+}
+
+.ticks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tick {
+  stroke: var(--tone);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.14;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.tick[data-major='true'] {
+  stroke-width: 1.8;
+}
+
+.tick[data-lit='true'] {
+  opacity: 0.9;
+}
+
+.root[data-phase='idle'] .tick {
+  opacity: 0.22;
+}
+
+/* Zero: the spent ring relights clockwise in the safe colour, one sweep of about 0.35 s. */
+.root[data-phase='zero'] .tick {
+  opacity: 0.9;
+  transition: opacity var(--dur-fast) var(--ease-out) calc(var(--i, 0) * 6ms);
+}
+
+.sweep {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.root[data-phase='idle'] .sweep,
+.root[data-phase='zero'] .sweep {
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.sweepDot {
+  position: absolute;
+  top: 5.5%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: 0 0 10px 1px var(--tone);
+  transform: translate(-50%, -50%);
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+}
+
+.secs {
+  display: inline-block;
+  min-width: 1.3em;
+  font-family: var(--font-display);
+  font-size: calc(var(--size) * 0.34);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--tone);
+}
+
+.unit {
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.round {
+  font-size: var(--text-2xs);
+  line-height: 1.2;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.round a {
+  display: inline-flex;
+  gap: 0.35rem;
+  text-decoration: none;
+  border-bottom: 1px dashed var(--line-bright);
+  padding-bottom: 1px;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.round a:hover {
+  opacity: 0.8;
+}
+
+.roundLabel {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* The dimming ticks still show progress; the rotating marker is motion, so it goes. */
+@media (prefers-reduced-motion: reduce) {
+  .sweep {
+    display: none;
+  }
+}

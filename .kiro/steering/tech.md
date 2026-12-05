@@ -6,3 +6,4 @@
 - x402 data purchases: @x402/hedera with the Blocky402 testnet facilitator.
 - UI: Next.js on Vercel's free tier.
 - Funding: Hedera Portal faucet, 100 HBAR a day.
+- LLM: Claude via the Anthropic Messages API (Ash has API credits). Key in ANTHROPIC_API_KEY, model id in ANTHROPIC_MODEL (default a fast Haiku-class model from the Anthropic docs), server-side only. Used for voice replies (phrasing only) and rescuer fee decisions (clamped to Fee_Bounds). Each call logs token usage x price as a cost on the Agent_Ledger.

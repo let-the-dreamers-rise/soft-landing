@@ -140,7 +140,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
   - [ ] 10.2 Voice loop: Web Speech recognition and synthesis, text input fallback, intent dispatch, live-data answers for risk, do-nothing, bids, and reveal
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.8_
-  - [ ] 10.3 `/api/llm`: Groq or Gemini, server-side key, 4 s timeout, deterministic template fallback, phrasing only
+  - [ ] 10.3 `/api/llm`: Claude via the Anthropic Messages API, ANTHROPIC_API_KEY server-side, 4 s timeout, deterministic template fallback, phrasing only
     - _Requirements: 10.7, 11.10_
   - [ ] 10.4 Fund-moving flow: read-back, confirm-or-cancel, mandateGuard, delegate tx, spoken result with HashScan link, failure reason, wallet signing request when over limit
     - _Requirements: 11.5, 11.6, 11.7, 11.8, 11.11, 11.12_

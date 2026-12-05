@@ -1,0 +1,42 @@
+/* Drum counter. Sizes are in em so the number scales with whatever font-size its parent sets. */
+.number {
+  --digit-w: 0.6em;
+  --cell-h: 1em;
+  display: inline-flex;
+  align-items: flex-start;
+  height: var(--cell-h);
+  line-height: var(--cell-h);
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+  contain: layout paint;
+}
+
+.window {
+  position: relative;
+  display: inline-block;
+  width: var(--digit-w);
+  height: var(--cell-h);
+  overflow: hidden;
+  /* Soft drum edges: a digit rolling through the window fades at the rim instead of being cut. */
+  mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+}
+
+.strip {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.cell {
+  display: block;
+  height: var(--cell-h);
+  line-height: var(--cell-h);
+  text-align: center;
+}
+
+.sep {
+  display: inline-block;
+  width: 0.28em;
+  text-align: center;
+}

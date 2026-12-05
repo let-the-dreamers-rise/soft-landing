@@ -278,44 +278,6 @@
   width: 64%;
 }
 
-/* ---------- Comparison ---------- */
-.compare {
-  display: grid;
-  gap: var(--space-6);
-}
-
-.compareHead {
-  display: grid;
-  gap: var(--space-4);
-}
-
-.compareIndex {
-  color: var(--text-dim);
-}
-
-.compareTitle {
-  max-width: 14em;
-  font-size: var(--text-2xl);
-  line-height: 1.02;
-}
-
-.criteria {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.criteria li {
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-sm);
-  color: var(--text-dim);
-}
-
 /* ---------- Desktop ---------- */
 @media (min-width: 48rem) {
   .readouts {

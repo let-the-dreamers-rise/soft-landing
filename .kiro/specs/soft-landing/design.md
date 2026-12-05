@@ -18,7 +18,7 @@ The hero flow is a phone call: Mayday rings the borrower's phone, a voice agent 
 | Bid transport | HCS topic via `@hiero-ledger/sdk`, read via mirror node REST polled about every 1 s | Consensus timestamps fix order; public data enables permissionless reveal. |
 | On-chain integrity | keccak256 commitment per bidder per round, permissionless reveal | The contract cannot verify tlock decryption, so commitments stop a dishonest settler from hiding or altering bids. |
 | Math | WAD (1e18) fixed point; fees and bonuses in bps | Standard, auditable, fuzzable. |
-| Voice | Web Speech API, deterministic grammar parser, LLM (Groq or Gemini free tier) for phrasing only | A misheard word or LLM output can never set a fund-moving amount. |
+| Voice | Web Speech API, deterministic grammar parser, LLM (Claude, Anthropic Messages API) for phrasing only | A misheard word or LLM output can never set a fund-moving amount. |
 | UI | Next.js App Router on Vercel free tier, viem reads via hashio, Fontshare Clash Display + Satoshi, Framer Motion / CSS transforms | Steering; transform/opacity-only animation for 60 fps. |
 | Agents | `@hashgraph/hedera-agent-kit` V4, custom tools extending `BaseTool` from `@hashgraph/hedera-agent-kit/plugins` | Steering. |
 | x402 | `@x402/hedera` with Blocky402 testnet facilitator `https://api.testnet.blocky402.com` | Steering (P3). |
@@ -79,7 +79,7 @@ flowchart LR
     Guard[Intent_Parser + Mandate_Guard]
   end
   subgraph Vercel["Vercel functions"]
-    LLM[/api/llm<br/>Groq or Gemini, 4 s timeout/]
+    LLM[/api/llm<br/>Claude, 4 s timeout/]
     Judge[/api/judge<br/>project testnet key/]
   end
   subgraph Services["services (one Node process)"]

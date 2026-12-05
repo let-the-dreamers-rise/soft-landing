@@ -1,0 +1,180 @@
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.shake {
+  flex: none;
+  will-change: transform;
+}
+
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 2.75rem;
+  padding: 0 1.125rem 0 0.875rem;
+  border: 1px solid var(--line-bright);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)), var(--bg-raised);
+  box-shadow: var(--shadow-raised);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  isolation: isolate;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+/* Red rim that flashes on a failed peek (opacity only) */
+.button::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: var(--glow-danger);
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+.root[data-status='locked'] .button::after,
+.root[data-status='error'] .button::after {
+  opacity: 1;
+}
+
+.root[data-status='opened'] .button::after {
+  box-shadow: var(--glow-safe);
+  opacity: 1;
+}
+
+.button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.button[aria-busy='true'] {
+  cursor: progress;
+}
+
+.lock {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: rgba(168, 190, 214, 0.1);
+  color: var(--text);
+  transform-origin: 50% 70%;
+}
+
+.root[data-status='locked'] .lock {
+  color: var(--red);
+  animation: clamp 460ms var(--ease-snap) both;
+}
+
+.root[data-status='opened'] .lock {
+  color: var(--safe);
+}
+
+.root[data-status='trying'] .lock {
+  animation: breathe 0.9s var(--ease-in-out) infinite;
+}
+
+@keyframes clamp {
+  0% {
+    transform: scale(1.25) rotate(-12deg);
+  }
+  45% {
+    transform: scale(0.92) rotate(6deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.lockIcon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.text {
+  display: inline-grid;
+  justify-items: start;
+}
+
+.labelIdle,
+.labelBusy {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.labelBusy {
+  opacity: 0;
+  transform: translate3d(0, 0.35em, 0);
+}
+
+.root[data-status='trying'] .labelIdle {
+  opacity: 0;
+  transform: translate3d(0, -0.35em, 0);
+}
+
+.root[data-status='trying'] .labelBusy {
+  opacity: 1;
+  transform: none;
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: calc(2 * 1.4em);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+.root[data-status='locked'] .message,
+.root[data-status='error'] .message {
+  color: var(--amber);
+}
+
+.root[data-status='opened'] .message {
+  color: var(--safe);
+}
+
+.messageText:not(:empty) {
+  animation: messageIn 320ms var(--ease-out) both;
+}
+
+@keyframes messageIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-0.35rem, 0, 0);
+  }
+}

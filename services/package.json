@@ -7,9 +7,10 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "spike": "tsx src/spike.ts",
+    "bootstrap": "tsx scripts/bootstrap-testnet.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "start": "node -e \"console.log('services: not implemented yet (task 7.4)')\""
+    "start": "tsx src/index.ts"
   },
   "dependencies": {
     "@hashgraph/hedera-agent-kit": "4.2.0",

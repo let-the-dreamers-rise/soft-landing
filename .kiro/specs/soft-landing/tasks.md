@@ -113,7 +113,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
   - [x] 7.3 Agent Kit V4 tools (`BaseTool`) for seal-and-post, commit, approve; three rescuers with distinct accounts and documented strategies (for example undercutter, fixed margin, volatility-priced)
     - Approve tUSD for the repay needed to reach Target_HF; post one Sealed_Bid and one commitment before end
     - _Requirements: 5.1, 5.2, 5.3, 5.4_
-  - [ ] 7.4 `services/index.ts`: one process (`pnpm services`) wiring watcher, settler, and agents
+  - [x] 7.4 `services/index.ts`: one process (`pnpm services`) wiring watcher, settler, and agents
     - _Requirements: 5.1_
   - [x]* 7.5 Integration test for the settler with a fixture drand client and recorded HCS messages
     - _Requirements: 7.7, 6.8_

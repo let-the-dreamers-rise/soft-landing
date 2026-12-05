@@ -12,14 +12,25 @@ import type { LlmFn } from './strategy.js';
 
 export const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
 export const ANTHROPIC_VERSION = '2023-06-01';
-/** Fast Haiku-class default; override with ANTHROPIC_MODEL. */
-export const DEFAULT_MODEL = 'claude-3-5-haiku-latest';
-/** Fee decisions are one short JSON object. */
-export const MAX_OUTPUT_TOKENS = 200;
+/**
+ * Fastest current model (Anthropic models overview, platform.claude.com/docs/en/about-claude/models/overview);
+ * override with ANTHROPIC_MODEL. Claude Haiku 3.5 is retired.
+ */
+export const DEFAULT_MODEL = 'claude-haiku-5-5';
+/** Haiku 5.5 thinks adaptively by default; low effort keeps a one-object answer inside the 4 s budget. */
+export const EFFORT = 'low';
+/** Fee decisions are one short JSON object; the rest is headroom for a short thinking block, which counts toward max_tokens. */
+export const MAX_OUTPUT_TOKENS = 512;
 
-/** US dollars per million tokens. Defaults are Claude Haiku 3.5 list prices; override for another model. */
+/** US dollars per million tokens. Defaults are Claude Haiku 5.5 base prices (.10 in, .50 out); override with ANTHROPIC_PRICE_IN_PER_MTOK / ANTHROPIC_PRICE_OUT_PER_MTOK. */
 export type Pricing = { inputUsdPerMTok: number; outputUsdPerMTok: number };
-export const DEFAULT_PRICING: Pricing = { inputUsdPerMTok: 0.8, outputUsdPerMTok: 4 };
+export const DEFAULT_PRICING: Pricing = { inputUsdPerMTok: 0.1, outputUsdPerMTok: 0.5 };
+
+/** Pricing from env, falling back to {@link DEFAULT_PRICING}. */
+export function pricingFromEnv(env: Record<string, string | undefined> = process.env): Pricing {
+  const n = (v: string | undefined, d: number) => (v !== undefined && v.trim() !== '' && Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : d);
+  return { inputUsdPerMTok: n(env['ANTHROPIC_PRICE_IN_PER_MTOK'], DEFAULT_PRICING.inputUsdPerMTok), outputUsdPerMTok: n(env['ANTHROPIC_PRICE_OUT_PER_MTOK'], DEFAULT_PRICING.outputUsdPerMTok) };
+}
 
 /** Cost in millionths of a dollar, rounded up to a whole micro-dollar. USD per MTok equals micro-USD per token. */
 export function tokenCostFor(inputTokens: number, outputTokens: number, pricing: Pricing = DEFAULT_PRICING): TokenCost {
@@ -55,7 +66,7 @@ export function createAnthropicLlm(options: AnthropicOptions = {}): LlmFn | unde
     const response = await doFetch(ANTHROPIC_URL, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': ANTHROPIC_VERSION },
-      body: JSON.stringify({ model, max_tokens: MAX_OUTPUT_TOKENS, system, messages: [{ role: 'user', content: user }] }),
+      body: JSON.stringify({ model, max_tokens: MAX_OUTPUT_TOKENS, output_config: { effort: EFFORT }, system, messages: [{ role: 'user', content: user }] }),
       signal,
     });
     if (!response.ok) throw new Error(`Anthropic API returned HTTP ${response.status}`);
@@ -64,7 +75,7 @@ export function createAnthropicLlm(options: AnthropicOptions = {}): LlmFn | unde
     return {
       text,
       model,
-      tokenCost: tokenCostFor(body.usage?.input_tokens ?? 0, body.usage?.output_tokens ?? 0, options.pricing),
+      tokenCost: tokenCostFor(body.usage?.input_tokens ?? 0, body.usage?.output_tokens ?? 0, options.pricing ?? pricingFromEnv()),
     };
   };
 }

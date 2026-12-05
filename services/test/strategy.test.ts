@@ -10,7 +10,7 @@ import {
   type LlmFn,
 } from '../src/agents/strategy.js';
 import { DEFAULT_STRATEGIES } from '../src/agents/types.js';
-import { createAnthropicLlm, tokenCostFor } from '../src/agents/llm.js';
+import { DEFAULT_MODEL, createAnthropicLlm, pricingFromEnv, tokenCostFor } from '../src/agents/llm.js';
 
 const strategy = DEFAULT_STRATEGIES[0]!;
 const inputs: DecisionInputs = { hf: (103n * WAD) / 100n, price: 60_000n * WAD, debt: 40_000n * WAD, maxFeeBps: 200, volatility: 0.6 };
@@ -117,6 +117,12 @@ describe('Anthropic client', () => {
     const r = await llm({ system: 's', user: 'u' }, new AbortController().signal);
     expect(sent['model']).toBe('claude-test');
     expect(r.tokenCost).toEqual(tokenCostFor(1000, 100));
-    expect(r.tokenCost.costUsdMicros).toBe(1200);
+    expect(r.tokenCost.costUsdMicros).toBe(150); // Haiku 5.5: 1000 x 0.10 + 100 x 0.50 micro-USD
+    expect(sent['output_config']).toEqual({ effort: 'low' });
+    expect(sent).not.toHaveProperty('temperature');
+  });
+  it('defaults to claude-haiku-5-5 and reads prices from env', async () => {
+    expect(DEFAULT_MODEL).toBe('claude-haiku-5-5');
+    expect(pricingFromEnv({ ANTHROPIC_PRICE_IN_PER_MTOK: '2', ANTHROPIC_PRICE_OUT_PER_MTOK: 'x' })).toEqual({ inputUsdPerMTok: 2, outputUsdPerMTok: 0.5 });
   });
 });

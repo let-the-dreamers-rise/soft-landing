@@ -92,6 +92,36 @@ describe('Agent Kit tools', () => {
   });
 });
 
+describe('end to end with a fake pool: liquidation with two liquidators', () => {
+  it('both liquidators bid on a liquidation Mayday and the settler settles the lowest discount', async () => {
+    const pool = new FakePool(undefined, END - 30);
+    const bus = new MemoryBus({ now: () => pool.now });
+    const drand = fixtureChainClient();
+    pool.addLoan(10n ** 18n, 50_000n * WAD); // HF 0.96
+    const events: BidderEvent[] = [];
+    const pending: Promise<void>[] = [];
+    LIQUIDATOR_STRATEGIES.forEach((strategy, i) => {
+      const a = new BidderAgent({ name: strategy.id, role: 'liquidator', accountId: `0.0.${3001 + i}`, bidder: keys[i]!, strategy, pool: pool.as(keys[i]!) as never, bus, toolDeps: { drand }, now: () => pool.now, onEvent: (e) => events.push(e) });
+      bus.subscribe((m) => void pending.push(a.onMessage(m)));
+    });
+    const settlerEvents: SettlerEvent[] = [];
+    const settler = new Settler({ pool: pool as never, bus, drand, now: () => pool.now, backstop: true, onEvent: (e) => settlerEvents.push(e) });
+    bus.subscribe((m) => settler.onMessage(m));
+    await new Watcher({ pool: pool as never, bus }).tick();
+    await Promise.all(pending);
+    expect(events.filter((e) => e.kind === 'bid_posted')).toHaveLength(2);
+    // Liquidators approve the whole debt.
+    expect([...pool.approvals.values()]).toEqual([50_000n * WAD, 50_000n * WAD]);
+    for (const t of [END + 1, END + 60]) {
+      pool.now = t;
+      await settler.tick();
+    }
+    expect(settlerEvents.find((e) => e.kind === 'settled')).toMatchObject({ how: 'settleLiquidation' });
+    const r = pool.rounds.get(1n)!;
+    expect(r.bids[r.winner]!.feeBps).toBe(Math.min(...r.bids.map((b) => b.feeBps)));
+  });
+});
+
 describe('end to end with a fake pool: watcher, three rescuers, settler', () => {
   it('opens, bids sealed, reveals at zero, picks the lowest fee', async () => {
     const pool = new FakePool(undefined, END - 30);

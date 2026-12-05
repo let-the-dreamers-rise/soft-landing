@@ -158,7 +158,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 15.1, 15.3, 15.4, 15.5, 16.1, 16.2_
   - [x] 11.2 Foundry tests: refund â‰¥ 0, refund formula, conservation of seized collateral
     - _Requirements: 15.6, 15.7_
-  - [ ] 11.3 Services: watcher opens liquidations, settler settles them or runs the backstop, two Liquidator_Agents with distinct accounts and strategies
+  - [x] 11.3 Services: watcher opens liquidations, settler settles them or runs the backstop, two Liquidator_Agents with distinct accounts and strategies
     - _Requirements: 15.2, 15.3, 16.1_
   - [ ] 11.4 UI and voice: Saved_Counter and Voice_Agent report the Borrower_Refund
     - _Requirements: 15.8_

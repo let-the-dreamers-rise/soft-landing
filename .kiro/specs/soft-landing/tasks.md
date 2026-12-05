@@ -134,7 +134,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 5.5, 12.3, 12.4, 12.5, 12.6, 12.7_
   - [x] 9.5 Saved_Counter: roll-up from 0, settlement HashScan link, "estimate" label
     - _Requirements: 12.8, 12.9_
-  - [ ] 9.6 Labels: "Simulated price" beside every simulated price and HF, "Crash simulation" during crashes
+  - [x] 9.6 Labels: "Simulated price" beside every simulated price and HF, "Crash simulation" during crashes
     - _Requirements: 2.5, 2.6, 21.1_
   - [ ]* 9.7 Playwright check at 360 px and 1440 px: no horizontal scroll or overlap
     - _Requirements: 14.2_

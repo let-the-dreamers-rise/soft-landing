@@ -108,14 +108,14 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
 - [ ] 7. Services and rescuer agents (`services/`)
   - [x] 7.1 `watcher.ts`: poll loans, open a round within 10 s of HF < 1.05, publish Mayday {roundId, loanId, endTime, drandRound} to Bid_Topic
     - _Requirements: 4.5, 4.6_
-  - [ ] 7.2 `settler.ts`: after end, fetch the beacon, decrypt Bid_Topic bids, drop late bids, reveal each, finalize, run auto-accept when allowed
+  - [x] 7.2 `settler.ts`: after end, fetch the beacon, decrypt Bid_Topic bids, drop late bids, reveal each, finalize, run auto-accept when allowed
     - _Requirements: 6.8, 7.7, 8.4, 8.11_
   - [ ] 7.3 Agent Kit V4 tools (`BaseTool`) for seal-and-post, commit, approve; three rescuers with distinct accounts and documented strategies (for example undercutter, fixed margin, volatility-priced)
     - Approve tUSD for the repay needed to reach Target_HF; post one Sealed_Bid and one commitment before end
     - _Requirements: 5.1, 5.2, 5.3, 5.4_
   - [ ] 7.4 `services/index.ts`: one process (`pnpm services`) wiring watcher, settler, and agents
     - _Requirements: 5.1_
-  - [ ]* 7.5 Integration test for the settler with a fixture drand client and recorded HCS messages
+  - [x]* 7.5 Integration test for the settler with a fixture drand client and recorded HCS messages
     - _Requirements: 7.7, 6.8_
   - [ ] 7.6 `scripts/e2e-rescue.ts`: open a loan, start a crash, wait for settlement, print HashScan links
     - _Requirements: 4.5, 8.3, 8.12_

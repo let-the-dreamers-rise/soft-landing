@@ -24,3 +24,6 @@ broadcast/
 # OS / editor
 .DS_Store
 Thumbs.db
+
+.k10grep.cjs
+kiro-run.*

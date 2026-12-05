@@ -112,7 +112,7 @@ In this order; each step unblocks the next.
 1. **Hedera Portal testnet account** (100 free HBAR a day): put `OPERATOR_ID`, `OPERATOR_KEY` and an ECDSA `EVM_PRIVATE_KEY` in `.env`. Re-run `pnpm --filter @soft-landing/services spike` and paste its HashScan links into SPIKE.md.
 2. **Deploy** with step 1 above (about 36 HBAR at most), then `agents:setup` (25 HBAR to the agents). That needs two faucet days, or run `agents:setup` with `AGENT_START_HBAR=3`.
 3. Set `HBAR_USD_MICROS` (current HBAR price in micro-USD, labelled an estimate), and `ANTHROPIC_API_KEY`.
-4. **Run `pnpm e2e` once** and keep the HashScan links: they are the first real proof for the README and the video.
+4. **Run `pnpm e2e` once** (set `E2E_BORROWER_KEY` and `E2E_DELEGATE_KEY`, two ECDSA testnet keys with about 5 HBAR each for gas) and keep the HashScan links: they are the first real proof for the README and the video.
 5. **Sepolia**: a wallet with faucet ETH, register `ENS_ROOT` by hand, set `SEPOLIA_PRIVATE_KEY`, run `ens:fleet`.
 6. **Tachi Signet**: two keys with signet sats, run the `tachi` script.
 7. **Vercel** for `apps/web` with the `NEXT_PUBLIC_*` values from the deployment files, and an always-on free host for `pnpm services` and `pnpm quote-api`.

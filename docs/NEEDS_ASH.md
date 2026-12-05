@@ -66,3 +66,11 @@ No secrets were available in this worktree (no `.env`), so nothing was written o
 5. **Web env on Vercel**: `NEXT_PUBLIC_LEDGER_TOPIC_ID`, `NEXT_PUBLIC_DECISION_TOPIC_ID`, `NEXT_PUBLIC_ENS_ROOT`, `NEXT_PUBLIC_IDENTITY_REGISTRY` (all public ids).
 6. **Navigation**: `/agents` and `/crash` exist but no header link was added, because the header belongs to the UI run. Link them from the cockpit when merging.
 7. **Wiring**: the services entry point (task 7.4, another run) should call `runRescuerRound()` from `services/src/agents/index.ts` on each Mayday and start `startDataDesk()`.
+
+## From the winner benchmark run (Dec 6)
+
+- **Outreach for external users.** Post the message in [docs/PITCH.md](PITCH.md#outreach-for-real-external-users) once the quote API and the live URL are up. Hedera's rubric gives 35% to Success and Validation, and Most Profitable Agent counts only revenue from accounts we do not control. Today that count is zero.
+- **Hero GIF.** After recording, cut 6 to 8 seconds (bids decrypt, "land it", Saved counter) to `docs/media/hero.gif` and replace the placeholder at the top of the README.
+- **Carrier call, yes or no.** The phone "rings" through the web app (ringtone and vibration, full screen from the home screen via the new manifest). A real incoming carrier call would be closer to Tap2ETH's physical moment, but telephony APIs need an account and their free trials have terms; the spend-nothing rule says ask you first. Default: no carrier call.
+- **License.** The repo is now MIT. If you prefer Apache-2.0 (adds a patent grant) or a source-available license for the startup, swap `LICENSE` before the repo goes public.
+- **Submission text.** [docs/PITCH.md](PITCH.md) has the description, how-it's-made and partner notes. Fill each `<�>` with a real link and delete any sentence whose proof is not live.

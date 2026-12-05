@@ -1,0 +1,59 @@
+# CI: the same checks a judge can run locally with `pnpm verify`.
+# Testnet-only project. CI needs no secrets: live checks (LIVE_X402, LIVE_TACHI) stay off.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    name: Foundry (forge test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+      - name: Build with sizes (LendingPool must stay under 24,576 bytes)
+        run: forge build --sizes
+      - name: Unit, fuzz and invariant tests
+        run: forge test -vv
+
+  typescript:
+    name: Vitest and Next.js build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build core (web and services import its dist)
+        run: pnpm --filter @soft-landing/core build
+      - name: Core tests
+        run: pnpm --filter @soft-landing/core test
+      - name: Services tests
+        run: pnpm --filter @soft-landing/services test
+      - name: Web tests
+        run: pnpm --filter @soft-landing/web test
+      - name: Web production build
+        run: pnpm --filter @soft-landing/web build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'

@@ -2,6 +2,15 @@
 
 **When your loan is about to be liquidated, AI agents bid to rescue it, and you say yes on a phone call.**
 
+[![CI](https://img.shields.io/badge/CI-forge%20test%20%C2%B7%20vitest%20%C2%B7%20next%20build-39e1c6?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/tests-219%20Foundry%20%2B%20303%20Vitest-39e1c6)](#run-it)
+[![Network](https://img.shields.io/badge/network-Hedera%20testnet%20(296)-8259ef)](https://hashscan.io/testnet)
+[![Bitcoin](https://img.shields.io/badge/Tachi-Bitcoin%20Signet-f7931a)](#tachi-guarded-rescue-vault-on-bitcoin)
+[![License: MIT](https://img.shields.io/badge/license-MIT-9aa6b4)](LICENSE)
+
+<!-- HERO GIF: replace with docs/media/hero.gif, a 6 to 8 s loop of the real take (bids decrypt at zero, "land it", Saved counter rolls up). Cut it from the demo video; see docs/DEMO_SCRIPT.md, "After recording". -->
+> **Hero GIF goes here** (`docs/media/hero.gif`, cut from the demo video once Ash records it). Until then, the same sequence runs on labelled demo data at [`/lab/instruments`](apps/web/src/app/lab/instruments/HeroSequenceLab.tsx) and [`/lab/call`](apps/web/src/app/lab/call/CallLab.tsx).
+
 On Dec 3, 2026, **$171M of DeFi loans were liquidated in two hours**, $92.1M of it in a single Morpho cbBTC/USDC market on Base ([Blockster, citing Sentora](https://blockster.com/sentora-defi-liquidations-171-million-cryptography-warning)). At that market's 4.38% liquidation penalty ([Coinbase Help](https://help.coinbase.com/en-gb/coinbase/trading-and-funding/loan/collateral)), roughly **$3.9M to $4.0M of borrowers' collateral went to liquidators** (our estimate; the arithmetic is in [docs/STARTUP.md](docs/STARTUP.md#what-that-cost-borrowers-estimate)). None of those borrowers got a warning, a choice, or the unused part of the bonus back.
 
 Soft Landing is a loan-rescue market on Hedera testnet:
@@ -11,14 +20,38 @@ Soft Landing is a loan-rescue market on Hedera testnet:
 3. The borrower's phone rings. Their voice agent explains the risk. They say **"land it"**, and the cheapest bid inside their on-chain mandate repays part of the debt.
 4. If the rescue fails and the loan drops below 1, a **sealed liquidation auction** runs, and the unused part of the liquidation bonus is **refunded to the borrower**.
 
+## Judge it in 60 seconds
+
+| Seconds | Do this | You will see |
+|---|---|---|
+| 0 to 15 | Watch the first minute of the **demo video** (pending: Ash records it, [script](docs/DEMO_SCRIPT.md)) | The phone rings, sealed bids land as ciphertext, Peek fails, bids decrypt at zero, "land it", the Saved counter and its HashScan link |
+| 15 to 30 | Open the **live cockpit** (pending deploy), or run `pnpm install && pnpm quickstart` and open [localhost:3000/lab/instruments](http://localhost:3000/lab/instruments) | The hero sequence on labelled demo data |
+| 30 to 45 | Open the **HashScan** links in [Deployed addresses](#deployed-addresses) (pending deploy) | Sealed bids on the Bid_Topic, commitments and the settlement on the pool, every agent's revenue and costs on the Agent_Ledger |
+| 45 to 60 | Read the [comparison](#what-todays-liquidations-fail-to-do) and the [trust assumptions](#trust-assumptions) | Why Aave, Bonzo, Morpho, Chainlink SVR and Euler each leave the borrower out, and what you have to trust here |
+
+Then, if you have two minutes: open [`/judge/wallet`](apps/web/src/app/judge/wallet/page.tsx) with any EVM wallet on chain 296, claim test tBTC, open a loan as the borrower, and crash it. Our agents bid to rescue **your** loan, and the fee they earn is real external revenue.
+
+## Sponsor tracks at a glance
+
+| Track | What does the work | Proof |
+|---|---|---|
+| **Hedera: Smartest DeFi Agent** | Rescuer agents (Hedera Agent Kit) decide a fee from live pool data, clamp it to hard bounds, bid sealed, and repay debt in the settlement. On-chain mandate plus spoken read-back and confirm. tlock-sealed Decision_Records on HCS | [details](#hedera-smartest-defi-agent) · settlement tx **pending** |
+| **Hedera: Most Profitable Agent** | Each agent has its own account; it earns rescue fees and x402 quote sales (Blocky402) and pays gas, HCS, data and inference. Agent_Ledger on HCS separates External from Builder-funded revenue | [details](#hedera-most-profitable-agent) · ledger topic **pending** |
+| **ENS** | Rescuers live under a `rescuers.<root>.eth` subtree on Sepolia with ENSIP-26 records; the watcher and voice agent discover them at runtime | [details](#ens-best-integration-of-ai-agents-with-ensv2) · names **pending** |
+| **Tachi** | `RescueVault` on Bitcoin Signet: the Vault_Agent tops up collateral on Mayday, inside seven on-chain guards; one allowed and one rejected action | [details](#tachi-best-agentic-app-on-bitcoin) · Tachiscan **pending** |
+
+Every **pending** is a deploy output. It is filled with a real link or the row is removed; it is never shown as proof.
+
 | | |
 |---|---|
 | Live cockpit | **Pending deploy** (Vercel). Will be listed here. |
 | Demo video (2 to 4 min, Ash's own voice) | **Pending: Ash records it** ([script](docs/DEMO_SCRIPT.md)) |
 | Contracts and topics | [Deployed addresses](#deployed-addresses) |
+| Pitch, submission text, judge Q&A | [docs/PITCH.md](docs/PITCH.md) |
+| How we compare with past winners | [docs/WINNER_BENCHMARK.md](docs/WINNER_BENCHMARK.md) |
 | Spec and AI use | [.kiro/specs/soft-landing](.kiro/specs/soft-landing), [docs/AI_USE.md](docs/AI_USE.md) |
 | Startup plan | [docs/STARTUP.md](docs/STARTUP.md) |
-| Security | [docs/SECURITY.md](docs/SECURITY.md) |
+| Security, contributing, license | [docs/SECURITY.md](docs/SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), [MIT](LICENSE) |
 
 Everything runs on **Hedera testnet (chain 296)**, Tachi Bitcoin Signet and Ethereum Sepolia. No token here has real value.
 
@@ -26,6 +59,8 @@ Everything runs on **Hedera testnet (chain 296)**, Tachi Bitcoin Signet and Ethe
 
 ## Contents
 
+- [Judge it in 60 seconds](#judge-it-in-60-seconds)
+- [Sponsor tracks at a glance](#sponsor-tracks-at-a-glance)
 - [How it works](#how-it-works)
 - [What today's liquidations fail to do](#what-todays-liquidations-fail-to-do)
 - [Sponsor tracks](#sponsor-tracks)
@@ -293,14 +328,26 @@ Filled from `deployments/testnet.json` and `deployments/tachi-signet.json` by th
 
 ## Run it
 
+**One command** (Node 22, pnpm 9; no keys needed) shows the hero sequence on labelled demo data:
+
 ```bash
-pnpm install
+pnpm install && pnpm quickstart   # then open http://localhost:3000/lab/instruments and /lab/call
+```
+
+**Check everything** the way CI does ([.github/workflows/ci.yml](.github/workflows/ci.yml); needs Foundry too):
+
+```bash
+pnpm verify                   # builds core, runs forge test and every Vitest suite, builds the web app
+```
+
+On Dec 6 that is 219 Foundry tests and 303 Vitest tests (core 163, services 45, web 95). On the `kiro/ext` branch the full Foundry suite needs the one-function fix in [docs/NEEDS_MERGE.md](docs/NEEDS_MERGE.md) (stack too deep in a liquidation fuzz test); until then run `forge test --no-match-path test/LendingPoolLiquidation.t.sol` (198 tests pass).
+
+**Run the live pieces** (testnet keys in `.env`):
+
+```bash
 cp .env.example .env          # testnet keys only; see comments in the file
 forge build --root contracts
 pnpm --filter @soft-landing/core build
-
-pnpm test                     # TypeScript suites (core, services, web)
-cd contracts && forge test    # Foundry: unit, fuzz and invariant tests
 
 pnpm web                      # cockpit on http://localhost:3000
 pnpm services                 # watcher, settler and agents

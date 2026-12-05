@@ -1,0 +1,10 @@
+Ash's rule (Dec 6): Soft Landing must be better than previous ETHGlobal winners in EVERYTHING: idea, technical depth, sponsor integration, demo wow, UI, repo quality, docs, video script, real usage. Aim for overall Finalist plus Hedera (both tracks), ENS and Tachi prizes.
+
+Inputs: docs/research/*.md (past winners research, deep winner analysis, competitors, final prize text, sponsor session notes, our pick). Also fetch the live ETHGlobal showcase pages of the winners named there (Hedera, ENS, Uniswap prize winners and Finalists of recent events, e.g. cashmeifyoucan, Vouch, Ward, Slopstock, and every Agentic/AI finalist you can find) and read their repos and READMEs where public.
+
+Do this, skipping nothing:
+1. Write docs/WINNER_BENCHMARK.md: a table of at least 10 past winners (event, prize, what they built, their wow moment, TRL, repo quality, how they used the sponsor), then a row-by-row score of Soft Landing vs each on: originality, technicality, practicality, usability, WOW, sponsor depth (Hedera rubric: execution, success, integration, validation, innovation, feasibility, pitch), demo, UI, README/docs, tests. Be brutally honest.
+2. For every row where we are not clearly better, list the concrete gap and the fix.
+3. Implement every fix you can in this worktree (branch kiro/ext): README (hero GIF placeholder, architecture diagram in mermaid, one-command quickstart, judge path in 60 s, sponsor-track mapping), docs/DEMO_SCRIPT.md (the hero is the real phone call: phone rings, live conversation, "land it", sealed bids decrypt, "$X returned to you", HashScan links, all inside the first 60 s), pitch/startup docs, repo hygiene (LICENSE, CONTRIBUTING, CI workflow running forge test + vitest + next build, badges), and any UI polish in apps/web that does not collide with other runs (keep edits small). Add fixes that need other runs' code to docs/NEEDS_MERGE.md.
+4. Re-score after fixes and write the final verdict: would a judge who has seen 2,000 entries pick this as the winner? If not, what exactly is still missing.
+Rules: small commits, testnet only, never spend money, never push, never delete outside this folder.

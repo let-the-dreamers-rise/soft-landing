@@ -10,6 +10,8 @@
     "build": "pnpm -r --if-present run build",
     "test": "pnpm -r --if-present run test",
     "typecheck": "pnpm -r --if-present run typecheck",
+    "quickstart": "pnpm --filter @soft-landing/core build && pnpm web",
+    "verify": "pnpm --filter @soft-landing/core build && pnpm test && pnpm --filter @soft-landing/web build",
     "services": "pnpm --filter @soft-landing/services run start",
     "web": "pnpm --filter @soft-landing/web run dev",
     "e2e": "pnpm --filter @soft-landing/services run e2e",

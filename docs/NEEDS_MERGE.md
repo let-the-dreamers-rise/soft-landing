@@ -1,5 +1,19 @@
 # Needs merge
 
+## Status after the merge into main (Dec 6, 04:00 IST)
+
+| Item | Status |
+|---|---|
+| 1. Foundry suite compiles | Done on main: the helper fix landed; `forge test` runs 14 suites, 228 of 228 pass (identity registry tests included). |
+| 2. Landing page shows the product | Done by the UI run: `/` mounts the live cockpit and the call screen; with no deployment configured it says so and links to the labelled demo and the replay. |
+| 3. Deploy | Blocked on keys (docs/NEEDS_ASH.md). `forge script Deploy` passes its simulation against hashio. |
+| 4. Agents, watcher, settler | Done on main (tasks 7.x, 11.3). The settler reveals on its first tick after the beacon. `accept` is only possible after the 60 s Reveal_Window (contract rule), so "land it" comes about 90 s after the Mayday. The demo script should cut across that wait or show the reveal at zero, which happens at 30 s. |
+| 5. Ledger schema | Done: `hcs.ts` accepts `payer` and `revenueKind` and reads the quote API's `flag` as an alias; the quote API now writes `revenueKind` through the shared encoder. |
+| 6. Dec 3 replay | Done by the agents run (`/crash`, 4,147 Morpho liquidations, 92.08M USD). |
+| 7, 8. ENS fleet, identity | Code merged and wired into `pnpm services`; live records blocked on the Sepolia key and the Hedera EVM key. |
+| 9. HTS or Scheduled Transactions | Not done (optional). |
+| 10. Live CI badge | Waits for a public remote (Ash pushes; this run never pushes). |
+
 Fixes from [WINNER_BENCHMARK.md](WINNER_BENCHMARK.md) that need code owned by the other parallel runs. Each one says what to change, why it matters for judging, and how to check it. In priority order: the first five decide whether a judge sees a working product at all.
 
 ## 1. Make the full Foundry suite compile (G5)

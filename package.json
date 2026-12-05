@@ -11,7 +11,9 @@
     "test": "pnpm -r --if-present run test",
     "typecheck": "pnpm -r --if-present run typecheck",
     "services": "pnpm --filter @soft-landing/services run start",
-    "web": "pnpm --filter @soft-landing/web run dev"
+    "web": "pnpm --filter @soft-landing/web run dev",
+    "quote-api": "pnpm --filter @soft-landing/services run quote",
+    "buy-quote": "node --experimental-strip-types --no-warnings --env-file-if-exists=.env scripts/buy-quote.ts"
   },
   "devDependencies": {
     "typescript": "^5.6.3"

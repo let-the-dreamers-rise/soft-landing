@@ -212,3 +212,11 @@
   transform-origin: left center;
   transition: transform 120ms linear;
 }
+
+.empty {
+  padding: var(--space-6) var(--space-5);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}

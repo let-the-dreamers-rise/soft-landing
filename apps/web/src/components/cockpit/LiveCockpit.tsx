@@ -255,27 +255,30 @@ export function LiveCockpit() {
         <div className={styles.left}>
           <JudgePanel session={session} loanId={loanId} view={view} />
           <MarketStrip price={view?.price ?? null} labels={labels} />
-          <Altimeter
-            hf={hf}
-            simulated={labels.simulatedPrice ? true : undefined}
-            caption={
-              view
-                ? `${(Number(view.collateral / 10n ** 14n) / 1e4).toLocaleString('en-US')} tBTC collateral · ${wadToNumber(view.debt).toLocaleString('en-US', { maximumFractionDigits: 0 })} tUSD debt · LT 0.80`
-                : loanId
-                  ? 'Reading the loan from the pool…'
-                  : 'Start judge mode to get a loan'
-            }
-          />
+          {view ? (
+            <Altimeter
+              hf={hf}
+              simulated={labels.simulatedPrice ? true : undefined}
+              caption={`${(Number(view.collateral / 10n ** 14n) / 1e4).toLocaleString('en-US')} tBTC collateral · ${wadToNumber(view.debt).toLocaleString('en-US', { maximumFractionDigits: 0 })} tUSD debt · LT 0.80`}
+            />
+          ) : (
+            <p className={styles.empty}>
+              {loanId ? `Reading loan #${loanId} from the pool on Hedera testnet…` : 'No loan yet. Get a test loan to see its health factor as altitude.'}
+            </p>
+          )}
           <CallAlertsToggle />
-          <SavedCounter
-            amount={saved?.amount ?? 0}
-            settled={saved !== null}
-            estimate
-            unit="tUSD"
-            txUrl={saved ? txUrl(saved.txHash) : undefined}
-            txId={saved?.txHash}
-            caption="Estimate: the 10% fixed bonus a standard liquidation would take on this debt, minus the rescue fee paid."
-          />
+          {view ? (
+            <SavedCounter
+              amount={saved?.amount ?? 0}
+              settled={saved !== null}
+              estimate
+              prefix=""
+              unit="tUSD"
+              txUrl={saved ? txUrl(saved.txHash) : undefined}
+              txId={saved?.txHash}
+              caption="Estimate: the 10% fixed bonus a standard liquidation would take on this debt, minus the rescue fee paid."
+            />
+          ) : null}
           {saved && frames.length > 1 ? (
             <button type="button" className={styles.ghost} onClick={download}>
               Download this run as a recorded replay

@@ -118,6 +118,7 @@ export function ReplayPlayer() {
             amount={rec.settlement?.savedTusd ?? 0}
             settled={done && rec.settlement !== null}
             estimate
+            prefix=""
             unit="tUSD"
             txUrl={rec.settlement?.url}
             txId={rec.settlement?.txHash}

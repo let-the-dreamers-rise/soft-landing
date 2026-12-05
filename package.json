@@ -11,6 +11,7 @@
     "test": "pnpm -r --if-present run test",
     "typecheck": "pnpm -r --if-present run typecheck",
     "services": "pnpm --filter @soft-landing/services run start",
+    "phone": "pnpm --filter @soft-landing/core run build && pnpm --filter @soft-landing/services run phone",
     "web": "pnpm --filter @soft-landing/web run dev"
   },
   "devDependencies": {

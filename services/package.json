@@ -3,16 +3,28 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Watcher, settler, and rescuer/liquidator agents in one Node process",
+  "description": "Watcher, settler, rescuer/liquidator agents and the phone-call agent (Twilio ConversationRelay)",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "phone": "tsc -p tsconfig.json && node --env-file-if-exists=../.env dist/phone/main.js",
+    "phone:topic": "tsc -p tsconfig.json && node --env-file-if-exists=../.env dist/phone/createTopic.js",
+    "phone:keygen": "tsc -p tsconfig.json && node dist/phone/keygen.js",
     "start": "node -e \"console.log('services: not implemented yet (task 7.4)')\""
   },
   "dependencies": {
     "@hashgraph/hedera-agent-kit": "4.2.0",
     "@hiero-ledger/sdk": "2.91.0",
     "@soft-landing/core": "workspace:*",
-    "viem": "2.58.10"
+    "viem": "2.58.10",
+    "ws": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "22",
+    "@types/ws": "8.18.2",
+    "fast-check": "^4.11.0",
+    "twilio": "6.4.0",
+    "vitest": "5.1.2"
   }
 }

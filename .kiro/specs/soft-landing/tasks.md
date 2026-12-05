@@ -110,7 +110,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 4.5, 4.6_
   - [x] 7.2 `settler.ts`: after end, fetch the beacon, decrypt Bid_Topic bids, drop late bids, reveal each, finalize, run auto-accept when allowed
     - _Requirements: 6.8, 7.7, 8.4, 8.11_
-  - [ ] 7.3 Agent Kit V4 tools (`BaseTool`) for seal-and-post, commit, approve; three rescuers with distinct accounts and documented strategies (for example undercutter, fixed margin, volatility-priced)
+  - [x] 7.3 Agent Kit V4 tools (`BaseTool`) for seal-and-post, commit, approve; three rescuers with distinct accounts and documented strategies (for example undercutter, fixed margin, volatility-priced)
     - Approve tUSD for the repay needed to reach Target_HF; post one Sealed_Bid and one commitment before end
     - _Requirements: 5.1, 5.2, 5.3, 5.4_
   - [ ] 7.4 `services/index.ts`: one process (`pnpm services`) wiring watcher, settler, and agents

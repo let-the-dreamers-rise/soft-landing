@@ -1,0 +1,148 @@
+import { describe, expect, it } from 'vitest';
+import { WAD, QUICKNET, decodeBid, fixtureChainClient, openBid, type SealedBidMessage } from '@soft-landing/core';
+import { privateKeyToAccount } from 'viem/accounts';
+import { MemoryBus } from '../src/bus.js';
+import {
+  BidderAgent,
+  LIQUIDATOR_STRATEGIES,
+  RESCUER_STRATEGIES,
+  depthPriced,
+  fixedMargin,
+  realisedMove,
+  undercutter,
+  urgency,
+  volatilityPriced,
+  type BidContext,
+  type BidderEvent,
+} from '../src/agents/bidder.js';
+import { createTools, runTool, softLandingPlugin } from '../src/agents/tools.js';
+import { Settler, type SettlerEvent } from '../src/settler.js';
+import { Watcher } from '../src/watcher.js';
+import { FakePool } from './fakePool.js';
+
+// drand quicknet round 1,000,000 has a pinned fixture beacon; start so the round ends exactly then.
+const END = QUICKNET.genesisTime + (1_000_000 - 1) * QUICKNET.period;
+const keys = [1, 2, 3, 4, 5].map((i) => privateKeyToAccount(`0x${i.toString(16).padStart(64, '0')}`).address);
+
+function ctx(over: Partial<BidContext> = {}): BidContext {
+  return {
+    role: 'rescuer',
+    roundId: 1n,
+    loanId: 1n,
+    loan: {} as never,
+    round: {} as never,
+    hf: (103n * WAD) / 100n,
+    priceWad: 60_000n * WAD,
+    maxBps: 500,
+    secondsLeft: 25,
+    priceHistory: [],
+    ...over,
+  };
+}
+
+describe('strategies', () => {
+  it('are distinct and documented', () => {
+    const all = [...RESCUER_STRATEGIES, ...LIQUIDATOR_STRATEGIES];
+    expect(new Set(all.map((s) => s.id)).size).toBe(5);
+    for (const s of all) expect(s.description.length).toBeGreaterThan(20);
+  });
+  it('never exceed the cap', async () => {
+    for (const maxBps of [0, 10, 25, 80, 500, 1000]) {
+      for (const s of [...RESCUER_STRATEGIES, ...LIQUIDATOR_STRATEGIES]) {
+        const d = await s.decide(ctx({ maxBps, hf: (95n * WAD) / 100n, priceHistory: [100n, 150n, 60n] }));
+        if (d.bid) expect(d.bps).toBeLessThanOrEqual(maxBps);
+      }
+    }
+  });
+  it('behave as documented', async () => {
+    expect(await undercutter.decide(ctx())).toMatchObject({ bid: true, bps: 125 });
+    expect(await undercutter.decide(ctx({ maxBps: 10 }))).toMatchObject({ bid: false });
+    expect(await fixedMargin.decide(ctx({ hf: (105n * WAD) / 100n }))).toMatchObject({ bps: 60 });
+    expect(await fixedMargin.decide(ctx({ hf: WAD }))).toMatchObject({ bps: 100 });
+    expect(await volatilityPriced.decide(ctx())).toMatchObject({ bps: 30 });
+    expect(await depthPriced.decide(ctx({ hf: (98n * WAD) / 100n, maxBps: 1000 }))).toMatchObject({ bps: 250 });
+    expect(urgency((105n * WAD) / 100n)).toBe(0);
+    expect(urgency(WAD)).toBe(1);
+    expect(realisedMove([100n, 110n])).toBeCloseTo(0.1);
+  });
+});
+
+describe('Agent Kit tools', () => {
+  it('expose kit metadata and register as a plugin', () => {
+    const pool = new FakePool();
+    const plugin = softLandingPlugin({ pool: pool as never, bidder: keys[0]!, bus: new MemoryBus() });
+    const tools = plugin.tools({});
+    expect(tools.map((t) => t.method)).toEqual(['soft_landing_approve_repay', 'soft_landing_seal_and_post_bid', 'soft_landing_commit_bid']);
+    for (const t of tools) expect(t.parameters).toBeDefined();
+  });
+  it('return raw.status ERROR through the kit pipeline on bad params or a revert', async () => {
+    const pool = new FakePool();
+    const t = createTools({ pool: pool as never, bidder: keys[0]!, bus: new MemoryBus() });
+    const bad = await t.commit.execute({} as never, {}, { roundId: '-1', commitment: '0x' });
+    expect(bad.raw.status).toBe('ERROR');
+    await expect(runTool(t.commit, {} as never, {}, { roundId: '9', commitment: `0x${'00'.repeat(32)}` })).rejects.toThrow();
+  });
+  it('seal-and-post produces a ciphertext that opens to the agent\u2019s payload', async () => {
+    const bus = new MemoryBus();
+    const t = createTools({ pool: new FakePool() as never, bidder: keys[0]!, bus, drand: fixtureChainClient() });
+    const raw = await runTool<{ salt: string }>(t.seal, {} as never, {}, { kind: 'rescue', roundId: '7', bps: 42, drandRound: 1_000_000 });
+    const msg = bus.messages[0]!.message as SealedBidMessage;
+    const d = decodeBid(await openBid(msg.ct, fixtureChainClient()));
+    expect(d.ok && d.bid).toMatchObject({ roundId: 7n, bps: 42, bidder: keys[0], salt: raw.salt });
+  });
+});
+
+describe('end to end with a fake pool: watcher, three rescuers, settler', () => {
+  it('opens, bids sealed, reveals at zero, picks the lowest fee', async () => {
+    const pool = new FakePool(undefined, END - 30);
+    const bus = new MemoryBus({ now: () => pool.now });
+    const drand = fixtureChainClient();
+    pool.addLoan(10n ** 18n, 46_000n * WAD, { maxRescueFeeBps: 500 });
+
+    const events: BidderEvent[] = [];
+    const agents = RESCUER_STRATEGIES.map(
+      (strategy, i) =>
+        new BidderAgent({
+          name: strategy.id,
+          role: 'rescuer',
+          accountId: `0.0.${1001 + i}`,
+          bidder: keys[i]!,
+          strategy,
+          pool: pool.as(keys[i]!) as never,
+          bus,
+          toolDeps: { drand },
+          now: () => pool.now,
+          onEvent: (e) => events.push(e),
+        }),
+    );
+    // A liquidator must ignore a rescue Mayday.
+    const liq = new BidderAgent({ name: 'liq', role: 'liquidator', accountId: '0.0.2001', bidder: keys[3]!, strategy: LIQUIDATOR_STRATEGIES[0]!, pool: pool.as(keys[3]!) as never, bus, now: () => pool.now, onEvent: (e) => events.push(e) });
+    const settlerEvents: SettlerEvent[] = [];
+    const settler = new Settler({ pool: pool as never, bus, drand, now: () => pool.now, onEvent: (e) => settlerEvents.push(e) });
+    bus.subscribe((m) => settler.onMessage(m));
+
+    const pending: Promise<void>[] = [];
+    for (const a of [...agents, liq]) bus.subscribe((m) => void pending.push(a.onMessage(m)));
+    await new Watcher({ pool: pool as never, bus }).tick();
+    await Promise.all(pending);
+
+    const posted = events.filter((e) => e.kind === 'bid_posted');
+    expect(posted, JSON.stringify(events.filter((e) => e.kind !== 'decided'), (_k, v) => (typeof v === 'bigint' ? v.toString() : v))).toHaveLength(3);
+    expect(events.some((e) => e.agent === 'liq')).toBe(false);
+    expect(pool.rounds.get(1n)!.bids).toHaveLength(3);
+    expect(pool.approvals.size).toBe(3);
+    // Ciphertext only, nothing readable on the topic before the end.
+    const sealed = bus.messages.filter((m) => m.message.type === 'bid');
+    for (const m of sealed) expect(JSON.stringify(m.message)).not.toMatch(/"bps"/);
+
+    for (const t of [END + 1, END + 61]) {
+      pool.now = t;
+      await settler.tick();
+    }
+    expect(settlerEvents.filter((e) => e.kind === 'revealed')).toHaveLength(3);
+    const r = pool.rounds.get(1n)!;
+    const fees = r.bids.map((b) => b.feeBps);
+    expect(r.bids[r.winner]!.feeBps).toBe(Math.min(...fees));
+    expect(r.bids[r.winner]!.bidder).toBe(keys[2]); // volatility-priced at 30 bps beats 60 and 125
+  });
+});

@@ -18,7 +18,7 @@ type FakeRound = Round & { bids: PoolBid[] };
 
 export class FakePool {
   now: number;
-  price = 60_000n * WAD;
+  priceWad = 60_000n * WAD;
   loans = new Map<bigint, Loan>();
   rounds = new Map<bigint, FakeRound>();
   calls: { fn: string; args: unknown[]; from: Address }[] = [];
@@ -70,7 +70,7 @@ export class FakePool {
   hf(loanId: bigint): bigint {
     const l = this.loans.get(loanId)!;
     if (l.debt === 0n) return 2n ** 255n;
-    return (l.collateral * this.price * 8n) / 10n / l.debt;
+    return (l.collateral * this.priceWad * 8n) / 10n / l.debt;
   }
 
   // ---- reads ----
@@ -103,8 +103,8 @@ export class FakePool {
     if (this.now < r.consentEnd) return 'Consent' as const;
     return 'Settling' as const;
   }
-  async price_() {
-    return this.price;
+  async price() {
+    return this.priceWad;
   }
   async repayQuote(loanId: bigint, _feeBps: number) {
     return (this.loans.get(loanId)!.debt * 3n) / 10n;

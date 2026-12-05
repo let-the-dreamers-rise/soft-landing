@@ -43,6 +43,10 @@ When the run was interrupted, it was resumed with:
 
 **TODO (Ash):** add the prompts for the other three parallel runs here when their branches are merged, and any spec-editing prompts you gave in the IDE.
 
+### 4. Winner benchmark run (Kiro CLI, `kiro/ext`, Dec 6)
+
+The prompt is committed verbatim at [`docs/winner-benchmark-prompt.md`](winner-benchmark-prompt.md). In short: benchmark Soft Landing against at least 10 past winners from the research in `docs/research/` and their live showcase pages, score it honestly, fix every gap this worktree can (README, demo script, pitch, repo hygiene, small UI polish), list the rest in `NEEDS_MERGE.md`, and re-score. Output: [`WINNER_BENCHMARK.md`](WINNER_BENCHMARK.md), [`PITCH.md`](PITCH.md), [`NEEDS_MERGE.md`](NEEDS_MERGE.md), the rewritten [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md), `LICENSE`, `CONTRIBUTING.md`, the CI workflow, and the web app's OG card, icons, manifest and 404 page.
+
 ## Checking the AI's work
 
 - Contracts: Foundry unit, fuzz and invariant tests (`cd contracts && forge test`).

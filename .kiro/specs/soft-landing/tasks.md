@@ -126,7 +126,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
   - Status: `pnpm e2e:local` (anvil chain 296, real drand) completes a rescue and a liquidation. The testnet run is blocked on the operator, agent and EVM keys (docs/NEEDS_ASH.md).
   - `scripts/e2e-rescue.ts` completes a real rescue on Hedera testnet. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 9. Cockpit UI (`apps/web`)
+- [x] 9. Cockpit UI (`apps/web`)
   - [x] 9.1 Next.js App Router scaffold: Fontshare Clash Display + Satoshi, design tokens, layout, persistent "Testnet: no real funds" indicator, wrong-network write block
     - _Requirements: 14.1, 14.4, 21.2, 21.3_
   - [x] 9.2 Data hooks: viem pool polling (├óΓÇ░┬ñ 2 s) and mirror-node bid stream
@@ -142,7 +142,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
   - [x]* 9.7 Playwright check at 360 px and 1440 px: no horizontal scroll or overlap
     - _Requirements: 14.2_
 
-- [ ] 10. Call screen, voice agent, and judge mode
+- [x] 10. Call screen, voice agent, and judge mode
   - [x] 10.1 Call_Screen: Mayday subscription (├óΓÇ░┬ñ 3 s), ringtone and vibration after a prior tap, "your agent", HF, seconds left, accept/decline, resume control
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
   - [x] 10.2 Voice loop: Web Speech recognition and synthesis, text input fallback, intent dispatch, live-data answers for risk, do-nothing, bids, and reveal

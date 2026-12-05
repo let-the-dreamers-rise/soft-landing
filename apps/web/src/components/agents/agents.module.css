@@ -1,0 +1,462 @@
+/* Agent economy: fleet, leaderboard, decision audit, evolution. Animations use transform and opacity only. */
+
+.board {
+  display: grid;
+  gap: var(--section-gap);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.sectionHead {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 52rem;
+}
+
+.sectionTitle {
+  font-size: var(--text-2xl);
+  letter-spacing: var(--tracking-display);
+}
+
+.lede {
+  color: var(--text-dim);
+  font-size: var(--text-lg);
+  line-height: var(--leading-body);
+}
+
+.lede a,
+.link,
+.facts a,
+.table a,
+.events a {
+  color: var(--safe);
+  text-decoration-color: var(--safe-line);
+}
+
+.empty {
+  padding: var(--space-5);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  color: var(--text-dim);
+  list-style: none;
+}
+
+.empty code,
+.lede code {
+  font-size: 0.9em;
+  color: var(--text);
+}
+
+.cached {
+  justify-self: start;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--danger-line);
+  border-radius: var(--radius-pill);
+  background: var(--danger-wash);
+  color: var(--amber);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.invalid {
+  color: var(--amber);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Fleet ---------- */
+.fleet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agentCard {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 55%),
+    var(--panel-solid);
+  box-shadow: var(--shadow-panel);
+  animation: rise var(--dur-slow) var(--ease-out) both;
+}
+
+.agentCard[data-role='liquidator'] {
+  border-color: var(--danger-line);
+}
+
+.ens {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.ens:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--safe-line);
+}
+
+.ensLabel {
+  display: block;
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+}
+
+.ensParent {
+  display: block;
+  font-family: var(--font-text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-dim);
+}
+
+.strategy {
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3) var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+
+.facts dd {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Leaderboard ---------- */
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-panel);
+  -webkit-overflow-scrolling: touch;
+}
+
+.table {
+  width: 100%;
+  min-width: 44rem;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table thead th {
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table tbody th {
+  font-weight: 600;
+}
+
+.num {
+  text-align: right !important;
+}
+
+.table td[data-sign='pos'] {
+  color: var(--safe);
+  font-weight: 700;
+}
+
+.table td[data-sign='neg'] {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.builder {
+  color: var(--text-dim);
+}
+
+.builderTag {
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--sim-line);
+  border-radius: var(--radius-pill);
+  background: var(--sim-wash);
+  color: var(--sim);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+}
+
+.ledgerLink {
+  margin-right: var(--space-2);
+}
+
+/* ---------- Decision panel ---------- */
+.panel {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-panel);
+}
+
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.panelTitle {
+  margin-top: var(--space-2);
+  font-size: var(--text-xl);
+}
+
+.unlock {
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}
+
+.unlockValue {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.decisionList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.decision {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--panel-solid);
+}
+
+.decision[data-state='open'] {
+  border-color: var(--safe-line);
+}
+
+.decision[data-state='invalid'] {
+  border-color: var(--danger-line);
+}
+
+.decisionHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.agentName {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.cipher {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--text-xs);
+  color: var(--text-faint);
+  overflow-wrap: anywhere;
+  animation: pulse 2.4s var(--ease-in-out) infinite;
+}
+
+.opened {
+  display: grid;
+  gap: var(--space-3);
+  animation: rise var(--dur-base) var(--ease-out) both;
+}
+
+.verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+.fee {
+  color: var(--safe);
+}
+
+.noBid {
+  color: var(--text-dim);
+}
+
+.source {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-bright);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-text);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.source[data-source='llm_clamped'] {
+  border-color: var(--danger-line);
+  color: var(--amber);
+}
+
+.source[data-source='llm'] {
+  border-color: var(--safe-line);
+  color: var(--safe);
+}
+
+.rationale {
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Events ---------- */
+.events {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.events li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+.events li[data-event='prune'] .eventKind {
+  color: var(--red);
+}
+
+.events li[data-event='spawn'] .eventKind {
+  color: var(--safe);
+}
+
+.eventKind {
+  font-weight: 700;
+}
+
+@media (max-width: 30rem) {
+  .facts,
+  .inputs {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Phone: the leaderboard becomes one card per agent, net profit first. */
+@media (max-width: 40rem) {
+  .tableWrap {
+    overflow: visible;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .table {
+    min-width: 0;
+  }
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .table,
+  .table tbody,
+  .table tr,
+  .table th,
+  .table td {
+    display: block;
+  }
+  .table tbody {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .table tr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    background: var(--panel-solid);
+  }
+  .table tr > * {
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+  .table tbody th {
+    overflow-wrap: anywhere;
+  }
+  .table td[data-label] {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .table td[data-label]::before {
+    content: attr(data-label);
+    font-size: var(--text-2xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+  .table td[data-label='Net profit'] {
+    font-size: var(--text-lg);
+  }
+}
+
+.rank {
+  color: var(--text-faint);
+}

@@ -56,7 +56,7 @@ export function CallLab() {
   const clockKey = `${clock.phase}:${clock.sealedCount}:${clock.started}`;
   // Recompute only when something the agent can see changes, not every tick.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const snapshot = useMemo(() => demoSnapshot(demo, Date.now()), [demo, clockKey]);
+  const snapshot = useMemo(() => demoSnapshot(demo, now), [demo, clockKey]);
 
   // The demo publishes its Mayday through the same MaydaySource interface the HCS poller implements.
   const maydaySource = useMemo(() => createManualMaydaySource(), []);

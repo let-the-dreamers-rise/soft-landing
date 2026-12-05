@@ -28,9 +28,50 @@ export const MAX_FACT_CHARS = 320;
 
 export const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
 export const ANTHROPIC_VERSION = '2023-06-01';
-export const ANTHROPIC_DEFAULT_MODEL = 'claude-3-5-haiku-latest';
-/** A spoken reply is at most 55 words; 160 tokens leaves headroom without paying for rambling. */
-export const ANTHROPIC_MAX_TOKENS = 160;
+/**
+ * Fastest current Claude model (Anthropic models overview, checked Dec 2026; Claude Haiku 3.5 is
+ * retired). Haiku 5.5 rejects temperature/top_p/top_k and runs adaptive thinking by default, so the
+ * request sets a low effort and leaves room in max_tokens for a short thinking block.
+ */
+export const ANTHROPIC_DEFAULT_MODEL = 'claude-haiku-5-5';
+/** A spoken reply is at most 55 words (about 90 tokens); the rest is headroom for adaptive thinking. */
+export const ANTHROPIC_MAX_TOKENS = 512;
+export const ANTHROPIC_EFFORT = 'low';
+
+/**
+ * USD per million tokens, input and output, for the cost written to the Agent_Ledger.
+ * Defaults are Claude Haiku 5.5 base prices; override with ANTHROPIC_PRICE_IN_PER_MTOK and
+ * ANTHROPIC_PRICE_OUT_PER_MTOK when ANTHROPIC_MODEL points at another model.
+ */
+export const DEFAULT_PRICE_IN_PER_MTOK = 0.1;
+export const DEFAULT_PRICE_OUT_PER_MTOK = 0.5;
+
+/**
+ * Cost of one call in the Agent_Ledger accounting unit: tUSD smallest unit (18 decimals, 1 tUSD
+ * counted as 1 USD). Integer maths on micro-dollars so the ledger value is exact and reproducible.
+ */
+export function llmCostWei(usage: LlmUsage, priceInPerMTok: number, priceOutPerMTok: number): bigint {
+  // price per token in 1e-12 USD (pico-dollars): USD/MTok * 1e6
+  const picoIn = BigInt(Math.round(priceInPerMTok * 1e6));
+  const picoOut = BigInt(Math.round(priceOutPerMTok * 1e6));
+  const pico = BigInt(usage.input_tokens) * picoIn + BigInt(usage.output_tokens) * picoOut;
+  return pico * 10n ** 6n; // 1e-12 USD -> 1e-18 tUSD
+}
+
+function envPrice(name: string, fallback: number): number {
+  const v = Number(process.env[name]);
+  return Number.isFinite(v) && v >= 0 && process.env[name]?.trim() ? v : fallback;
+}
+
+/** What one Claude call cost, handed to the ledger logger. */
+export interface LlmCostEvent {
+  model: string;
+  topic: PhraseTopic;
+  usage: LlmUsage;
+  costWei: bigint;
+  /** Anthropic message id, used as the ledger txRef. */
+  messageId: string | null;
+}
 
 const SYSTEM_PROMPT = [
   "You are the borrower's loan agent, speaking live on a phone call about their loan on Hedera testnet.",
@@ -104,7 +145,7 @@ export function resetRateLimit(): void {
 // Validation
 // ---------------------------------------------------------------------------
 
-// eslint-disable-next-line no-control-regex
+ 
 const CONTROL_CHARS = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
 
 function parseBody(raw: string): Body | null {
@@ -147,6 +188,7 @@ class ClaudeError extends Error {
   constructor(
     message: string,
     readonly usage: LlmUsage = NO_USAGE,
+    readonly messageId: string | null = null,
   ) {
     super(message);
   }
@@ -164,7 +206,7 @@ async function callClaude(
   model: string,
   body: Body,
   signal: AbortSignal,
-): Promise<{ text: string; usage: LlmUsage }> {
+): Promise<{ text: string; usage: LlmUsage; messageId: string | null }> {
   const res = await fetchImpl(ANTHROPIC_URL, {
     method: 'POST',
     headers: {
@@ -175,21 +217,28 @@ async function callClaude(
     body: JSON.stringify({
       model,
       max_tokens: ANTHROPIC_MAX_TOKENS,
-      temperature: 0.5,
+      output_config: { effort: ANTHROPIC_EFFORT },
       system: SYSTEM_PROMPT,
       messages: [{ role: 'user', content: userPrompt(body) }],
     }),
     signal,
   });
   if (!res.ok) throw new ClaudeError(`anthropic_${res.status}`);
-  const json = (await res.json()) as { content?: { type?: unknown; text?: unknown }[]; usage?: unknown };
+  const json = (await res.json()) as {
+    id?: unknown;
+    content?: { type?: unknown; text?: unknown }[];
+    usage?: unknown;
+    stop_reason?: unknown;
+  };
   const usage = readUsage(json.usage);
+  const messageId = typeof json.id === 'string' ? json.id : null;
+  if (json.stop_reason === 'refusal') throw new ClaudeError('anthropic_refusal', usage, messageId);
   const text = (json.content ?? [])
     .filter((c) => c?.type === 'text' && typeof c.text === 'string')
     .map((c) => c.text as string)
     .join('');
-  if (!text) throw new ClaudeError('anthropic_no_text', usage);
-  return { text, usage };
+  if (!text) throw new ClaudeError('anthropic_no_text', usage, messageId);
+  return { text, usage, messageId };
 }
 
 // ---------------------------------------------------------------------------
@@ -210,11 +259,29 @@ export interface LlmHandlerOptions {
   fetchImpl?: typeof fetch;
   /** Timeout for the Anthropic call, ms. Defaults to {@link LLM_TIMEOUT_MS}. */
   timeoutMs?: number;
+  /**
+   * Called once per Claude call that billed tokens, with the cost in the ledger unit. The route
+   * posts it to the Agent_Ledger. Must not throw; it is not awaited by the reply.
+   */
+  onCost?: (event: LlmCostEvent) => void;
 }
 
 /** Builds the POST /api/llm handler. Env vars are read per request so a redeploy is not needed to rotate keys. */
 export function createLlmHandler(options: LlmHandlerOptions = {}): (req: Request) => Promise<Response> {
   const timeoutMs = options.timeoutMs ?? LLM_TIMEOUT_MS;
+  const reportCost = (model: string, topic: PhraseTopic, usage: LlmUsage, messageId: string | null) => {
+    if (usage.input_tokens + usage.output_tokens === 0) return;
+    const costWei = llmCostWei(
+      usage,
+      envPrice('ANTHROPIC_PRICE_IN_PER_MTOK', DEFAULT_PRICE_IN_PER_MTOK),
+      envPrice('ANTHROPIC_PRICE_OUT_PER_MTOK', DEFAULT_PRICE_OUT_PER_MTOK),
+    );
+    try {
+      options.onCost?.({ model, topic, usage, costWei, messageId });
+    } catch {
+      // Cost logging never breaks a reply.
+    }
+  };
   return async function handle(req: Request): Promise<Response> {
     const declared = Number(req.headers.get('content-length') ?? '0');
     if (declared > MAX_BODY_CHARS * 4) return json({ error: 'body_too_large' }, 413);
@@ -239,14 +306,16 @@ export function createLlmHandler(options: LlmHandlerOptions = {}): (req: Request
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const { text, usage } = await callClaude(fetchImpl, key, model, body, controller.signal);
+      const { text, usage, messageId } = await callClaude(fetchImpl, key, model, body, controller.signal);
+      reportCost(model, body.intentType, usage, messageId);
       const check = checkPhrasing(text, body.facts);
       if (!check.ok) return template(body, check.reason, usage);
       if (!keepsAllNumbers(check.text, body.facts)) return template(body, 'dropped_number', usage);
       const reply: LlmReply = { text: check.text, source: 'llm', model, usage };
       return json(reply);
     } catch (err) {
-      const reason = controller.signal.aborted ? 'timeout' : 'provider_error';
+      const reason = controller.signal.aborted ? 'timeout' : (err as Error)?.message === 'anthropic_refusal' ? 'refusal' : 'provider_error';
+      if (err instanceof ClaudeError) reportCost(model, body.intentType, err.usage, err.messageId);
       if (process.env.NODE_ENV !== 'test') {
         console.warn(`[api/llm] anthropic ${reason}: ${(err as Error)?.message ?? String(err)}`);
       }

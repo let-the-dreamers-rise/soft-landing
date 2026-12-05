@@ -1,0 +1,222 @@
+.cockpit {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.head {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-heading);
+}
+
+.lede {
+  max-width: 40rem;
+  color: var(--text-dim);
+}
+
+.warn {
+  color: var(--amber);
+  font-size: var(--text-sm);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.left {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.feed {
+  min-width: 0;
+}
+
+@media (min-width: 64rem) {
+  .grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-6);
+  }
+}
+
+/* ---------- Judge panel ---------- */
+.judge {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-panel);
+  min-width: 0;
+}
+
+.judgeHead {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.judgeNote {
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}
+
+.row,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.primary,
+.danger,
+.secondary,
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: 700;
+  font-size: var(--text-sm);
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+.primary:active,
+.danger:active,
+.secondary:active,
+.ghost:active {
+  transform: scale(0.97);
+}
+
+.primary {
+  border: 0;
+  background: var(--safe);
+  color: #021612;
+}
+
+.danger {
+  border: 0;
+  background: var(--danger-grad);
+  color: #160600;
+}
+
+.secondary {
+  border: 1px solid var(--line-strong);
+  background: var(--bg-raised);
+  color: var(--text);
+}
+
+.ghost {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text-dim);
+}
+
+.primary:disabled,
+.danger:disabled,
+.ghost:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.notice {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+
+.notice:empty {
+  display: none;
+}
+
+.notice[data-tone='fail'] {
+  color: var(--amber);
+}
+
+.notice a {
+  color: var(--text);
+}
+
+.txs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  list-style: none;
+  padding: 0;
+}
+
+/* ---------- Market strip ---------- */
+.market {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.marketRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+}
+
+.marketPrice {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+
+/* ---------- Replay ---------- */
+.replayBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.progress {
+  position: relative;
+  flex: 1 1 12rem;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--line-strong);
+  overflow: hidden;
+}
+
+.progress > span {
+  position: absolute;
+  inset: 0;
+  background: var(--sim);
+  transform-origin: left center;
+  transition: transform 120ms linear;
+}
+
+.empty {
+  padding: var(--space-6) var(--space-5);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}

@@ -39,33 +39,33 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
 
 - [ ] 3. LendingPool contract
   - [x] 3.1 Implement `lib/HFMath.sol` (WAD fixed point, bps)
-    - `HF = CÂ·pÂ·LT / D`
-    - Rescue repay `r = (TÂ·D âˆ’ CÂ·pÂ·LT) / (T âˆ’ (1+f)Â·LT)`, rounded up
-    - Collateral out `= rÂ·(1+f) / p`, rounded down
+    - `HF = C├é┬╖p├é┬╖LT / D`
+    - Rescue repay `r = (T├é┬╖D ├ó╦åΓÇÖ C├é┬╖p├é┬╖LT) / (T ├ó╦åΓÇÖ (1+f)├é┬╖LT)`, rounded up
+    - Collateral out `= r├é┬╖(1+f) / p`, rounded down
     - _Requirements: 1.5, 8.5_
   - [x] 3.2 Implement loans in `LendingPool.sol`
     - Open (deposit + borrow + mandate), repay, withdraw; minimum opening HF 1.20; revert with descriptive errors
     - `block.chainid == 296` check on writes (tests use `vm.chainId(296)`)
-    - Constructor check `LT Ã— (1 + Max_Bonus) < 1`; LT 0.80, Max_Bonus 1000 bps
+    - Constructor check `LT ├âΓÇö (1 + Max_Bonus) < 1`; LT 0.80, Max_Bonus 1000 bps
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6_
   - [x] 3.3 Implement the Rescue_Mandate
-    - Store all mandate fields on open; reject Target_HF â‰¤ 1.05 and Max_Rescue_Fee â‰¥ Max_Bonus
+    - Store all mandate fields on open; reject Target_HF ├óΓÇ░┬ñ 1.05 and Max_Rescue_Fee ├óΓÇ░┬Ñ Max_Bonus
     - Borrower-only `updateMandate`; Top_Up_Reserve deposit and delegate `topUp` within per-command limit and remaining reserve, revert otherwise
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 11.9_
   - [x] 3.4 Implement rescue rounds, commit and reveal
-    - `openRescueRound` when 1 â‰¤ HF < 1.05, one open round per loan; record roundId, endTime (now + 30 s), drand round `= ceil((end âˆ’ 1692803367) / 3) + 1`, and a snapshot of Max_Rescue_Fee and Target_HF
+    - `openRescueRound` when 1 ├óΓÇ░┬ñ HF < 1.05, one open round per loan; record roundId, endTime (now + 30 s), drand round `= ceil((end ├ó╦åΓÇÖ 1692803367) / 3) + 1`, and a snapshot of Max_Rescue_Fee and Target_HF
     - `commit(roundId, hash)` before end, max 16 bids, record bidder, hash, timestamp, order
     - Permissionless `reveal(roundId, bidder, bps, salt)` during the 60 s Reveal_Window; check `keccak256(abi.encode(roundId, bidder, bps, salt))`; unrevealed bids excluded and recorded
     - _Requirements: 3.6, 4.1, 4.2, 4.3, 4.4, 7.1, 7.2, 7.3, 7.4, 7.5, 7.8_
   - [x] 3.5 Implement winner selection and settlement
-    - `finalize` after reveal end: lowest fee â‰¤ snapshot max, ties to earliest commitment
-    - `accept` by Borrower or Agent_Delegate within the 30 s Consent_Window; auto-accept by anyone after it when allowed and HF â‰¤ Auto_Accept_HF
+    - `finalize` after reveal end: lowest fee ├óΓÇ░┬ñ snapshot max, ties to earliest commitment
+    - `accept` by Borrower or Agent_Delegate within the 30 s Consent_Window; auto-accept by anyone after it when allowed and HF ├óΓÇ░┬ñ Auto_Accept_HF
     - Settlement pulls `r` tUSD from the winner, sends collateral out, reverts if HF after < Target_HF; on failed transfer, advance to the next-lowest valid bid; close with no settlement otherwise
     - Emit `RescueSettled(roundId, winner, fee, repay, collateralOut)`
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.9, 8.10, 8.11, 8.12_
 
 - [ ] 4. Foundry tests and deploy script
-  - [x] 4.1 Fuzz tests for settlement invariants (fee â‰¤ max, HF after â‰¥ target, collateral removed == collateral received)
+  - [x] 4.1 Fuzz tests for settlement invariants (fee ├óΓÇ░┬ñ max, HF after ├óΓÇ░┬Ñ target, collateral removed == collateral received)
     - _Requirements: 8.6, 8.7, 8.8_
   - [x] 4.2 Fuzz test commit-reveal: same payload accepted, any changed field rejected
     - _Requirements: 7.4, 7.5, 7.6_
@@ -126,7 +126,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
 - [ ] 9. Cockpit UI (`apps/web`)
   - [x] 9.1 Next.js App Router scaffold: Fontshare Clash Display + Satoshi, design tokens, layout, persistent "Testnet: no real funds" indicator, wrong-network write block
     - _Requirements: 14.1, 14.4, 21.2, 21.3_
-  - [ ] 9.2 Data hooks: viem pool polling (â‰¤ 2 s) and mirror-node bid stream
+  - [x] 9.2 Data hooks: viem pool polling (├óΓÇ░┬ñ 2 s) and mirror-node bid stream
     - _Requirements: 12.2, 12.3, 10.6_
   - [x] 9.3 Altimeter: HF as altitude, bands at 1.05 and 1.0, transform/opacity-only animation
     - _Requirements: 12.1, 12.2, 14.3_
@@ -134,29 +134,29 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 5.5, 12.3, 12.4, 12.5, 12.6, 12.7_
   - [x] 9.5 Saved_Counter: roll-up from 0, settlement HashScan link, "estimate" label
     - _Requirements: 12.8, 12.9_
-  - [ ] 9.6 Labels: "Simulated price" beside every simulated price and HF, "Crash simulation" during crashes
+  - [x] 9.6 Labels: "Simulated price" beside every simulated price and HF, "Crash simulation" during crashes
     - _Requirements: 2.5, 2.6, 21.1_
-  - [ ]* 9.7 Playwright check at 360 px and 1440 px: no horizontal scroll or overlap
+  - [x]* 9.7 Playwright check at 360 px and 1440 px: no horizontal scroll or overlap
     - _Requirements: 14.2_
 
 - [ ] 10. Call screen, voice agent, and judge mode
-  - [x] 10.1 Call_Screen: Mayday subscription (â‰¤ 3 s), ringtone and vibration after a prior tap, "your agent", HF, seconds left, accept/decline, resume control
+  - [x] 10.1 Call_Screen: Mayday subscription (├óΓÇ░┬ñ 3 s), ringtone and vibration after a prior tap, "your agent", HF, seconds left, accept/decline, resume control
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
   - [x] 10.2 Voice loop: Web Speech recognition and synthesis, text input fallback, intent dispatch, live-data answers for risk, do-nothing, bids, and reveal
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.8_
-  - [ ] 10.3 `/api/llm`: Claude via the Anthropic Messages API, ANTHROPIC_API_KEY server-side, 4 s timeout, deterministic template fallback, phrasing only
+  - [x] 10.3 `/api/llm`: Claude via the Anthropic Messages API, ANTHROPIC_API_KEY server-side, 4 s timeout, deterministic template fallback, phrasing only
     - _Requirements: 10.7, 11.10_
   - [x] 10.4 Fund-moving flow: read-back, confirm-or-cancel, mandateGuard, delegate tx, spoken result with HashScan link, failure reason, wallet signing request when over limit
     - _Requirements: 11.5, 11.6, 11.7, 11.8, 11.11, 11.12_
-  - [ ] 10.5 Judge mode: `/api/judge` creates a test loan with a session delegate, "Crash my loan (simulation)" button, 3 loans per 24 h and daily budget limit, "Recorded replay" fallback
+  - [x] 10.5 Judge mode: `/api/judge` creates a test loan with a session delegate, "Crash my loan (simulation)" button, 3 loans per 24 h and daily budget limit, "Recorded replay" fallback
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 21.1_
   - [x]* 10.6 Unit tests for the voice state machine (confirm executes, anything else cancels, unknown asks to repeat)
     - _Requirements: 11.4, 11.5, 11.6_
 
 - [ ] 11. Liquidation fallback [P1]
-  - [x] 11.1 LendingPool: `openLiquidation` when HF < 1 and no rescue pending; reuse commit/reveal; lowest discount â‰¤ Max_Bonus with earliest tie; settle with Borrower_Refund in the same tx; backstop at Max_Bonus with refund 0 and backstop event
+  - [x] 11.1 LendingPool: `openLiquidation` when HF < 1 and no rescue pending; reuse commit/reveal; lowest discount ├óΓÇ░┬ñ Max_Bonus with earliest tie; settle with Borrower_Refund in the same tx; backstop at Max_Bonus with refund 0 and backstop event
     - _Requirements: 15.1, 15.3, 15.4, 15.5, 16.1, 16.2_
-  - [x] 11.2 Foundry tests: refund â‰¥ 0, refund formula, conservation of seized collateral
+  - [x] 11.2 Foundry tests: refund ├óΓÇ░┬Ñ 0, refund formula, conservation of seized collateral
     - _Requirements: 15.6, 15.7_
   - [x] 11.3 Services: watcher opens liquidations, settler settles them or runs the backstop, two Liquidator_Agents with distinct accounts and strategies
     - _Requirements: 15.2, 15.3, 16.1_

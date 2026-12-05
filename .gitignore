@@ -29,3 +29,4 @@ Thumbs.db
 kiro-run*
 
 deployments/local.json
+deployments/.ens-cache-*.json

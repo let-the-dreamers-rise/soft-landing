@@ -146,13 +146,65 @@ export type DecisionMessage = {
 };
 
 /** Every message type Soft Landing writes to HCS. */
-export type HcsMessage = MaydayMessage | SealedBidMessage | LedgerMessage | DecisionMessage;
+export type HcsMessage = MaydayMessage | SealedBidMessage | LedgerMessage | DecisionMessage | CallMessage;
+
+/** What happened on a phone call (Requirement 27.16). */
+export type CallEventKind =
+  | 'placed'
+  | 'ringing'
+  | 'answered'
+  | 'heard'
+  | 'said'
+  | 'action'
+  | 'refused'
+  | 'recording'
+  | 'ended'
+  | 'error';
+
+export const CALL_EVENT_KINDS: readonly CallEventKind[] = Object.freeze([
+  'placed',
+  'ringing',
+  'answered',
+  'heard',
+  'said',
+  'action',
+  'refused',
+  'recording',
+  'ended',
+  'error',
+]);
+
+/**
+ * One Call_Event posted by the Phone_Call_Service to the Call_Topic.
+ *
+ * - `callId`: the Twilio Call SID (`CA…`), or a local id before Twilio returns one.
+ * - `seq`: order of the event within the call, from 0.
+ * - `text`: what was heard or said, or a short status note. Phone numbers are never included:
+ *   the validator rejects `+` followed by 6 or more digits and any run of 10 or more digits.
+ * - `intent`: the Intent type parsed from a `heard` utterance, else null.
+ * - `txId`: the Hedera transaction hash or id for an `action`, or the Twilio recording SID for a
+ *   `recording`, else null.
+ * - `at`: event time, unix milliseconds.
+ */
+export type CallMessage = {
+  type: 'call';
+  v: 1;
+  callId: string;
+  loanId: DecimalString;
+  seq: number;
+  event: CallEventKind;
+  dir: 'outbound' | 'inbound';
+  text: string;
+  intent: string | null;
+  txId: string | null;
+  at: number;
+};
 
 /** The `type` discriminator of an {@link HcsMessage}. */
 export type HcsMessageType = HcsMessage['type'];
 
 /** All message type discriminators. */
-export const HCS_MESSAGE_TYPES: readonly HcsMessageType[] = Object.freeze(['mayday', 'bid', 'ledger', 'decision']);
+export const HCS_MESSAGE_TYPES: readonly HcsMessageType[] = Object.freeze(['mayday', 'bid', 'ledger', 'decision', 'call']);
 
 /** Result of {@link validateHcsMessage} and {@link decodeHcsMessage}. Never thrown. */
 export type ValidateResult = { ok: true; message: HcsMessage } | { ok: false; error: string };
@@ -173,7 +225,19 @@ const KEYS: Readonly<Record<HcsMessageType, readonly string[]>> = {
   bid: ['type', 'v', 'roundId', 'bidder', 'ct'],
   ledger: ['type', 'v', 'agent', 'action', 'revenue', 'costs', 'txRef'],
   decision: ['type', 'v', 'agent', 'roundId', 'inputs', 'feeBps', 'rationale'],
+  call: ['type', 'v', 'callId', 'loanId', 'seq', 'event', 'dir', 'text', 'intent', 'txId', 'at'],
 };
+
+const CALL_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+const INTENT_NAME_RE = /^[a-z_]{1,32}$/;
+export const MAX_CALL_TEXT = 600;
+/** A phone number or anything that looks like one: never allowed in a Call_Event's text. */
+const PHONE_LIKE_RE = /\+\s*\d[\d\s-]{5,}|\d{10,}/;
+
+/** True if `text` contains something that looks like a phone number. */
+export function looksLikePhoneNumber(text: string): boolean {
+  return PHONE_LIKE_RE.test(text);
+}
 
 function isRecord(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -290,6 +354,25 @@ export function validateHcsMessage(x: unknown): ValidateResult {
       }
       if (!isBoundedString(rationale, MAX_RATIONALE, 0)) return invalid(`decision: rationale must be a string of at most ${MAX_RATIONALE} characters`);
       return { ok: true, message: { type: 'decision', v: 1, agent, roundId, inputs, feeBps, rationale } };
+    }
+    case 'call': {
+      const { callId, loanId, seq, event, dir, text, intent, txId, at } = x;
+      if (typeof callId !== 'string' || !CALL_ID_RE.test(callId)) return invalid(`call: callId must match ${CALL_ID_RE.source}`);
+      if (!isDecimal(loanId)) return invalid('call: loanId must be a uint256 decimal string');
+      if (!isSafeUint(seq)) return invalid('call: seq must be a non-negative safe integer');
+      if (typeof event !== 'string' || !(CALL_EVENT_KINDS as readonly string[]).includes(event)) {
+        return invalid(`call: event must be one of ${CALL_EVENT_KINDS.join(', ')}`);
+      }
+      if (dir !== 'outbound' && dir !== 'inbound') return invalid('call: dir must be "outbound" or "inbound"');
+      if (!isBoundedString(text, MAX_CALL_TEXT, 0)) return invalid(`call: text must be a string of at most ${MAX_CALL_TEXT} characters`);
+      if (looksLikePhoneNumber(text)) return invalid('call: text must not contain a phone number');
+      if (intent !== null && (typeof intent !== 'string' || !INTENT_NAME_RE.test(intent))) return invalid('call: intent must be an Intent type or null');
+      if (txId !== null && !isBoundedString(txId, MAX_TX_REF)) return invalid(`call: txId must be null or a string of at most ${MAX_TX_REF} characters`);
+      if (!isSafeUint(at)) return invalid('call: at must be a non-negative safe integer (unix ms)');
+      return {
+        ok: true,
+        message: { type: 'call', v: 1, callId, loanId, seq, event: event as CallEventKind, dir, text, intent, txId, at },
+      };
     }
   }
 }

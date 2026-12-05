@@ -28,6 +28,9 @@ export default defineConfig({
       NEXT_PUBLIC_FEED_ADDRESS: '0x00000000000000000000000000000000000f33d0',
       NEXT_PUBLIC_BID_TOPIC_ID: '0.0.4242',
       NEXT_PUBLIC_DEMO_LOAN_ID: '',
+      // Phone call panel (Req 27.17): the Call_Topic is served by route interception in the tests.
+      NEXT_PUBLIC_PHONE_CALLS: '1',
+      NEXT_PUBLIC_CALL_TOPIC_ID: '0.0.4343',
     },
   },
 });

@@ -44,6 +44,12 @@
   min-width: 0;
 }
 
+.right {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
 @media (min-width: 64rem) {
   .grid {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);

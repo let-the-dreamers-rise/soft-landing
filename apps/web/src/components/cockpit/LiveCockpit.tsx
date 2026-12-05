@@ -22,7 +22,9 @@ import { createLiveExecutor, txUrl } from '@/lib/live/executor';
 import { getJudgeSession, getServerJudgeSession, subscribeJudgeSession } from '@/lib/live/judgeSession';
 import { delegateSender, walletSender } from '@/lib/live/signers';
 import { appendFrame, RECORDING_VERSION, type RecordedFrame, type Recording } from '@/lib/replay/recording';
+import { phoneFeedConfig, usePhoneCall } from '@/lib/phone/usePhoneCall';
 import { JudgePanel } from './JudgePanel';
+import { PhoneCallPanel } from './PhoneCallPanel';
 import { MarketStrip, marketLabels } from './MarketStrip';
 import styles from './Cockpit.module.css';
 
@@ -160,6 +162,12 @@ export function LiveCockpit() {
     });
   }, [dep, loanId, session, readSnapshot, shownRoundId]);
 
+  // The real phone call (Req 27.17): transcript from the Call_Topic and the phone service's stream.
+  const phoneCfg = useMemo(() => phoneFeedConfig(dep?.mirrorUrl ?? 'https://testnet.mirrornode.hedera.com'), [dep]);
+  const phoneLoan = Boolean(session?.phoneAgent && session.loanId === loanId);
+  const phoneCall = usePhoneCall(phoneCfg, loanId);
+  const showPhone = phoneLoan || phoneCfg.callTopicId !== null || phoneCfg.eventsUrl !== null;
+
   // Recording for the Recorded replay.
   const [frames, setFrames] = useState<RecordedFrame[]>([]);
   const startedAt = useRef<number | null>(null);
@@ -285,20 +293,26 @@ export function LiveCockpit() {
             </button>
           ) : null}
         </div>
-        <BidFeed
-          className={styles.feed}
-          bids={bids}
-          endTime={endSec === null ? null : endSec * 1000}
-          drandRound={shownRound?.drandRound ?? mayday?.call.drandRound}
-          onPeek={onPeek}
-          onRoundEnd={() => setRevealTick((n) => n + 1)}
-          topicId={dep.bidTopicId}
-          topicUrl={`${HASHSCAN_TESTNET_URL}/topic/${dep.bidTopicId}`}
-          minSlots={3}
-        />
+        <div className={styles.right}>
+          {showPhone ? (
+            <PhoneCallPanel call={phoneCall.call} sources={phoneCall.sources} error={phoneCall.error} callTopicId={phoneCfg.callTopicId} phoneLoan={phoneLoan} />
+          ) : null}
+          <BidFeed
+            className={styles.feed}
+            bids={bids}
+            endTime={endSec === null ? null : endSec * 1000}
+            drandRound={shownRound?.drandRound ?? mayday?.call.drandRound}
+            onPeek={onPeek}
+            onRoundEnd={() => setRevealTick((n) => n + 1)}
+            topicId={dep.bidTopicId}
+            topicUrl={`${HASHSCAN_TESTNET_URL}/topic/${dep.bidTopicId}`}
+            minSlots={3}
+          />
+        </div>
       </div>
 
-      {executor ? <CallScreen maydaySource={maydaySource} snapshot={snapshot} readSnapshot={readSnapshot} executor={executor} /> : null}
+      {/* A phone loan's agent talks on the real phone, so the browser call screen stays quiet. */}
+      {executor && !phoneLoan ? <CallScreen maydaySource={maydaySource} snapshot={snapshot} readSnapshot={readSnapshot} executor={executor} /> : null}
     </section>
   );
 }

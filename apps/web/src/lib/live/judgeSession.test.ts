@@ -23,4 +23,11 @@ describe('judge session', () => {
     expect(parseSession(JSON.stringify({ ...good, delegateKey: '0x12' }))).toBeNull();
     expect(parseSession(JSON.stringify({ ...good, delegateAddress: 'bob' }))).toBeNull();
   });
+
+  it('a phone loan has no session key and is marked phoneAgent (Req 27)', () => {
+    const s = parseSession(JSON.stringify({ ...good, delegateKey: null, phoneAgent: true }));
+    expect(s).toMatchObject({ loanId: '42', delegateKey: null, phoneAgent: true });
+    expect(parseSession(JSON.stringify({ ...good, delegateKey: null }))).toBeNull();
+    expect(parseSession(JSON.stringify(good))?.phoneAgent).toBe(false);
+  });
 });

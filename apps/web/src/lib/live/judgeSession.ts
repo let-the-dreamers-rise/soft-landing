@@ -12,7 +12,10 @@ export interface JudgeTx {
 export interface JudgeSession {
   loanId: string;
   delegateAddress: `0x${string}`;
-  delegateKey: `0x${string}`;
+  /** Null for a phone loan: the Phone_Agent is the delegate and its key stays on the phone server (Req 27). */
+  delegateKey: `0x${string}` | null;
+  /** True when the Phone_Agent is the loan's delegate: the agent calls the Borrower's phone. */
+  phoneAgent?: boolean;
   createdAt: number;
   txs: JudgeTx[];
 }
@@ -28,14 +31,14 @@ export function parseSession(raw: string | null): JudgeSession | null {
     if (
       typeof v.loanId === 'string' &&
       /^\d{1,18}$/.test(v.loanId) &&
-      typeof v.delegateKey === 'string' &&
-      /^0x[0-9a-fA-F]{64}$/.test(v.delegateKey) &&
+      ((typeof v.delegateKey === 'string' && /^0x[0-9a-fA-F]{64}$/.test(v.delegateKey)) || (v.phoneAgent === true && v.delegateKey === null)) &&
       typeof v.delegateAddress === 'string' &&
       /^0x[0-9a-fA-F]{40}$/.test(v.delegateAddress)
     ) {
       return {
         loanId: v.loanId,
-        delegateKey: v.delegateKey as `0x${string}`,
+        delegateKey: v.phoneAgent === true ? null : (v.delegateKey as `0x${string}`),
+        phoneAgent: v.phoneAgent === true,
         delegateAddress: v.delegateAddress as `0x${string}`,
         createdAt: typeof v.createdAt === 'number' ? v.createdAt : 0,
         txs: Array.isArray(v.txs) ? v.txs.filter((t): t is JudgeTx => typeof t?.hash === 'string' && typeof t?.label === 'string' && typeof t?.url === 'string') : [],

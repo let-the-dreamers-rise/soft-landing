@@ -24,12 +24,12 @@ export const hederaTestnet: Chain = defineChain({
 
 const writeAbi = parseAbi(['function topUp(uint256 loanId, uint256 amt)', 'function accept(uint256 roundId) returns (bool settled)']);
 
-/** "rescuer 3 f a 9" reads better on a call than a hex address. */
+/** "Rescuer ending 3 f a 9" reads better on a call than a hex address. */
 export function spokenAgentName(names: Map<string, string>, address: string): string {
   const known = names.get(address.toLowerCase());
   if (known) return known;
   const tail = address.slice(-4).toLowerCase().split('').join(' ');
-  return /^0x[0-9a-f]{40}$/i.test(address) ? `the rescuer ending ${tail}` : shortAddress(address);
+  return /^0x[0-9a-f]{40}$/i.test(address) ? `Rescuer ending ${tail}` : shortAddress(address);
 }
 
 export interface LiveChain {

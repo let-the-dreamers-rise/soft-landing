@@ -321,9 +321,9 @@ export class CallSession {
       .then((result) =>
         this.run(async () => {
           if (result.ok) {
-            this.emit('action', `Did: ${actionText(effect)}.`, { intent: effect.intent.type, txId: result.txId });
+            this.emit('action', `Done on Hedera testnet: ${actionText(effect)}.`, { intent: effect.intent.type, txId: result.txId });
           } else {
-            this.emit('refused', `Not done: ${actionText(effect)}: ${result.reason}`, { intent: effect.intent.type });
+            this.emit('refused', `Not done (${actionText(effect)}): ${result.reason}.`, { intent: effect.intent.type });
           }
           const r = phoneResult(this.state, result);
           this.state = r.state;

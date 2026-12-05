@@ -17,6 +17,9 @@ importers:
       '@soft-landing/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@tachibtc/tachi-sdk-ts':
+        specifier: 0.3.0
+        version: 0.3.0
       framer-motion:
         specifier: ^15.0.1
         version: 15.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

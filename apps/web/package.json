@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@soft-landing/core": "workspace:*",
+    "@tachibtc/tachi-sdk-ts": "0.3.0",
     "framer-motion": "^15.0.1",
     "next": "^16.5.0",
     "react": "^19.3.1",

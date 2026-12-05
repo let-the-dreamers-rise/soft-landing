@@ -238,7 +238,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 26.2, 26.7, 26.8_
   - [ ] 16.3 Deploy and Vault_Agent via `@tachibtc/tachi-sdk-ts` (gas in signet sats): the agent watches Hedera Mayday and price, proposes an action with a reason to the Decision_Topic, submits one allowed and one out-of-mandate action; write addresses and tx links to `deployments/tachi-signet.json`
     - _Requirements: 26.5, 26.9, 26.11_
-  - [ ] 16.4 Cockpit_UI vault panel: Vault_Mandate, latest allowed and rejected actions with Tachiscan links, "Test tBTC on Tachi Signet" label, writes only on Tachi_Signet
+  - [x] 16.4 Cockpit_UI vault panel: Vault_Mandate, latest allowed and rejected actions with Tachiscan links, "Test tBTC on Tachi Signet" label, writes only on Tachi_Signet
     - _Requirements: 26.10, 21.1_
   - [ ] 16.5 README Tachi section (autonomous actions, where Tachi is used, what is mocked or off-chain, off-chain link to the Lending_Pool) and `docs/SECURITY.md` (key custody, spending controls, trusted services, known limitations)
     - _Requirements: 26.11, 26.12, 26.13_

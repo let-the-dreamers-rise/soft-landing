@@ -1,0 +1,79 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+button.chip:hover,
+a.chip:hover {
+  transform: translateY(-1px);
+}
+
+button.chip:active {
+  transform: scale(0.98);
+}
+
+.chip:disabled {
+  opacity: 0.6;
+  cursor: progress;
+  transform: none;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.chip[data-tone='primary'] {
+  border-color: transparent;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.chip[data-tone='safe'] {
+  border-color: var(--safe-line);
+  background: var(--safe-wash);
+  color: var(--safe);
+}
+
+.chip[data-tone='safe'] .dot {
+  box-shadow: 0 0 8px var(--safe);
+}
+
+.chip[data-tone='danger'] {
+  border-color: var(--danger-line);
+  background: var(--danger-wash);
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.chip[data-tone='danger'] .dot {
+  box-shadow: 0 0 8px var(--amber);
+  animation: pulse 1.6s var(--ease-in-out) infinite;
+}
+
+.chip[data-tone='muted'] {
+  color: var(--text-faint);
+  cursor: default;
+}
+
+.chip[data-tone='muted'] .dot {
+  animation: pulse 1.2s var(--ease-in-out) infinite;
+}

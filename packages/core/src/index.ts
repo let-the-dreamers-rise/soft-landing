@@ -1,2 +1,7 @@
-// Public entry point for @soft-landing/core. Modules are added in task 6.
-export {};
+// Public entry point for @soft-landing/core.
+export * from './bidCodec.js';
+export * from './intent.js';
+export * from './mandateGuard.js';
+export * from './seal.js';
+export * from './hfMath.js';
+export * from './hcs.js';

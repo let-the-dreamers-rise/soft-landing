@@ -1,0 +1,30 @@
+.footer {
+  margin-top: var(--section-gap);
+  border-top: 1px solid var(--line);
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding-block: var(--space-6);
+}
+
+.line {
+  max-width: 40rem;
+  font-size: var(--text-sm);
+  color: var(--text-faint);
+}
+
+.links a {
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.links a:hover {
+  opacity: 0.75;
+}

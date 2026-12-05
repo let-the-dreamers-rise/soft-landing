@@ -1,0 +1,363 @@
+.home {
+  display: grid;
+  gap: var(--section-gap);
+  padding-top: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 1.2rem + 3vw, 4rem);
+}
+
+.heroCopy {
+  display: contents;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-dim);
+  margin-bottom: calc(-1 * var(--space-3));
+}
+
+.eyebrowDot {
+  width: 22px;
+  height: 1px;
+  background: var(--danger-grad);
+}
+
+.headline {
+  font-size: var(--text-hero);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  max-width: 15.5em;
+}
+
+/* Line mask reveal: each line slides up from behind its own clip edge. */
+.line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.lineInner {
+  display: block;
+  animation: lineUp var(--dur-epic) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 120ms + 60ms);
+}
+
+@keyframes lineUp {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.danger {
+  background: var(--danger-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.safe {
+  color: var(--safe);
+  text-shadow: 0 0 32px rgba(57, 225, 198, 0.35);
+}
+
+.lede {
+  max-width: 36rem;
+  font-size: var(--text-lg);
+  color: var(--text-dim);
+}
+
+/* ---------- Dec 3 stat ---------- */
+.stat {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  padding-left: clamp(1rem, 0.6rem + 1.4vw, 1.75rem);
+  border-left: 1px solid var(--danger-line);
+}
+
+.statLine {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.statValue {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+  font-family: var(--font-display);
+  font-size: var(--text-stat);
+  font-weight: 600;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.statValueInner {
+  display: inline-block;
+  background: var(--danger-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: lineUp var(--dur-epic) var(--ease-out) both;
+  animation-delay: 520ms;
+}
+
+.statText {
+  display: block;
+  max-width: 26ch;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  line-height: var(--leading-snug);
+  letter-spacing: 0;
+  word-spacing: 0.04em;
+  color: var(--text);
+}
+
+.readouts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.readout {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.readout dd {
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+}
+
+.readoutValue {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.source {
+  font-size: var(--text-xs);
+  color: var(--text-faint);
+}
+
+.source a {
+  color: var(--text-dim);
+  text-decoration-color: var(--line-bright);
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.source a:hover {
+  opacity: 0.75;
+}
+
+/* ---------- Altimeter slot (empty state) ---------- */
+.altimeterSlot {
+  animation-delay: 360ms;
+}
+
+.tape {
+  position: relative;
+  height: clamp(14rem, 10rem + 12vw, 20rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, var(--safe-wash) 0%, transparent 34%, transparent 66%, var(--danger-wash) 100%);
+  overflow: hidden;
+}
+
+.tapeScale {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background:
+    repeating-linear-gradient(180deg, var(--line-bright) 0 1px, transparent 1px 60px) 0 0 / 28px 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--line-strong) 0 1px, transparent 1px 12px) 0 0 / 14px 100% no-repeat;
+}
+
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--at);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-left: 2.25rem;
+  padding-right: var(--space-4);
+}
+
+.bandLine {
+  flex: 1;
+  height: 0;
+  border-top: 1px dashed var(--amber);
+  opacity: 0.7;
+}
+
+.band[data-band='liquidation'] .bandLine {
+  border-top-style: solid;
+  border-top-color: var(--red);
+}
+
+.bandLabel {
+  flex: none;
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.band[data-band='liquidation'] .bandLabel {
+  color: var(--red);
+}
+
+.emptyNote {
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--text-faint);
+}
+
+/* ---------- Bid feed slot (empty state) ---------- */
+.wide {
+  width: 100%;
+}
+
+.bidRows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bidRow {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 4.5rem;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.bidRow:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.bidAgent,
+.bidCipher,
+.bidFee {
+  display: block;
+  height: 0.625rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-pill);
+}
+
+.bidAgent {
+  width: 2rem;
+  height: 2rem;
+}
+
+.bidRow:nth-child(2) .bidCipher {
+  width: 82%;
+}
+
+.bidRow:nth-child(3) .bidCipher {
+  width: 64%;
+}
+
+/* ---------- Comparison ---------- */
+.compare {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.compareHead {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.compareIndex {
+  color: var(--text-dim);
+}
+
+.compareTitle {
+  max-width: 14em;
+  font-size: var(--text-2xl);
+  line-height: 1.02;
+}
+
+.criteria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.criteria li {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+}
+
+/* ---------- Desktop ---------- */
+@media (min-width: 48rem) {
+  .readouts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 1rem + 3vw, 5rem);
+  }
+
+  .eyebrow,
+  .headline {
+    grid-column: 1 / -1;
+  }
+
+  /* The Dec 3 stat sits directly under the headline; the lede introduces the instrument beside it. */
+  .stat {
+    grid-column: 1;
+    grid-row: 3 / span 2;
+  }
+
+  .lede {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: end;
+  }
+
+  .altimeterSlot {
+    grid-column: 2;
+    grid-row: 4;
+  }
+
+  .readouts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 80rem) {
+  .readouts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

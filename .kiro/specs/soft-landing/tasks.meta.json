@@ -42,6 +42,11 @@
         "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
         "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
         "timestamp": 1796468068380
+      },
+      {
+        "executionId": "0e46c733-c87a-420b-b2f6-460801637345",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796471330499
       }
     ],
     "2.3 Implement `PythAdapter.sol` only if `SPIKE.md` shows Pyth reachable for free": [
@@ -56,6 +61,11 @@
         "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
         "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
         "timestamp": 1796468068586
+      },
+      {
+        "executionId": "0e46c733-c87a-420b-b2f6-460801637345",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796471331160
       }
     ],
     "3.2 Implement loans in `LendingPool.sol`": [
@@ -126,6 +136,11 @@
         "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
         "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
         "timestamp": 1796468069616
+      },
+      {
+        "executionId": "0e46c733-c87a-420b-b2f6-460801637345",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796471332884
       }
     ],
     "6.2 fast-check test: codec round-trip and rejection of malformed bytes": [
@@ -133,6 +148,11 @@
         "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
         "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
         "timestamp": 1796468069701
+      },
+      {
+        "executionId": "0e46c733-c87a-420b-b2f6-460801637345",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796471345451
       }
     ],
     "6.3 `seal.ts`: tlock-js quicknet seal/unseal, `roundForTime`, typed \"drand round not yet published\" error": [
@@ -154,6 +174,11 @@
         "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
         "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
         "timestamp": 1796468069975
+      },
+      {
+        "executionId": "0e46c733-c87a-420b-b2f6-460801637345",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796471334022
       }
     ],
     "6.8 fast-check test: print-then-parse round-trip; missing or non-numeric amount gives unknown": [
@@ -161,6 +186,11 @@
         "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
         "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
         "timestamp": 1796468070073
+      },
+      {
+        "executionId": "0e46c733-c87a-420b-b2f6-460801637345",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796471345772
       }
     ],
     "6.9 `mandateGuard.ts`: check a confirmed Fund_Moving_Intent against the on-chain mandate (per-command limit, remaining reserve, delegate, round state)": [
@@ -168,6 +198,11 @@
         "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
         "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
         "timestamp": 1796468070173
+      },
+      {
+        "executionId": "0e46c733-c87a-420b-b2f6-460801637345",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796471335057
       }
     ],
     "6.10 fast-check test: mandateGuard blocks every amount over either limit and allows every amount within both": [
@@ -175,6 +210,11 @@
         "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
         "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
         "timestamp": 1796468070257
+      },
+      {
+        "executionId": "0e46c733-c87a-420b-b2f6-460801637345",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796471346388
       }
     ],
     "6.11 `hcs.ts`: HCS submit via `@hiero-ledger/sdk`, mirror-node poller (~1 s), chunk reassembly, mark bids with consensus timestamp after endTime invalid": [
@@ -361,4 +401,17 @@
     ],
     "14. Final checkpoint": [
       {
-  
+        "executionId": "0b3aceed-7277-439b-bdea-86d2ef08e8a3",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796468073517
+      }
+    ],
+    "2.4 Unit tests for `SimulatedFeed`: owner-only updates, interpolation endpoints and midpoint, hold after duration": [
+      {
+        "executionId": "0e46c733-c87a-420b-b2f6-460801637345",
+        "chatSessionId": "sess_2d75a9be-8b21-4e61-81be-95cebc518c41",
+        "timestamp": 1796471346890
+      }
+    ]
+  }
+}

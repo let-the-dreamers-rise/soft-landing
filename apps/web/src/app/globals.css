@@ -1,0 +1,321 @@
+/*
+ * Soft Landing design system: a cockpit at night.
+ * Near-black instrument panel, one warm signal for danger (amber to red),
+ * one calm signal for safe (cyan). Fine grid, generous spacing, large type.
+ * Fonts: Fontshare Clash Display (display) and Satoshi (text), loaded in layout.tsx.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* ---------- Colour ---------- */
+  --bg: #05070a;
+  --bg-raised: #0a0e13;
+  --panel: rgba(14, 19, 26, 0.72);
+  --panel-solid: #0c1117;
+  --line: rgba(168, 190, 214, 0.08);
+  --line-strong: rgba(168, 190, 214, 0.16);
+  --line-bright: rgba(168, 190, 214, 0.28);
+  --grid: rgba(168, 190, 214, 0.045);
+  --grid-major: rgba(168, 190, 214, 0.075);
+
+  --text: #e9eef4;
+  --text-dim: #9aa6b4;
+  --text-faint: #7d8896; /* still >= 4.5:1 on --bg for small labels */
+
+  /* Danger: one warm signal, amber into red */
+  --amber: #ffb224;
+  --red: #ff4b2b;
+  --danger: var(--red);
+  --danger-grad: linear-gradient(100deg, var(--amber) 0%, #ff7a26 45%, var(--red) 100%);
+  --danger-wash: rgba(255, 120, 38, 0.1);
+  --danger-line: rgba(255, 140, 50, 0.35);
+
+  /* Safe: one calm signal */
+  --safe: #39e1c6;
+  --safe-wash: rgba(57, 225, 198, 0.1);
+  --safe-line: rgba(57, 225, 198, 0.35);
+
+  /* Simulated / labelled data */
+  --sim: #b9a7ff;
+  --sim-wash: rgba(185, 167, 255, 0.1);
+  --sim-line: rgba(185, 167, 255, 0.35);
+
+  --focus: var(--safe);
+
+  /* ---------- Type ---------- */
+  --font-display: 'Clash Display', ui-sans-serif, system-ui, sans-serif;
+  --font-text: 'Satoshi', ui-sans-serif, system-ui, sans-serif;
+
+  --text-2xs: 0.6875rem; /* 11px instrument labels */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-xl: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --text-2xl: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
+  --text-stat: clamp(3.5rem, 2rem + 6.4vw, 7.5rem);
+  --text-hero: clamp(2.5rem, 1.35rem + 5.1vw, 5.75rem);
+
+  --leading-tight: 0.96;
+  --leading-snug: 1.2;
+  --leading-body: 1.55;
+  /* Clash Display is set tight already; heavier negative tracking closes word gaps. */
+  --tracking-display: -0.018em;
+  --tracking-heading: -0.004em;
+  --tracking-label: 0.14em;
+
+  /* ---------- Spacing (4 px base) ---------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --gutter: clamp(1rem, 0.4rem + 2.6vw, 3rem);
+  --section-gap: clamp(4rem, 2.5rem + 6vw, 9rem);
+  --container: 82rem; /* 1312 px content inside a 1440 px viewport */
+
+  /* ---------- Radii ---------- */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* ---------- Shadows and glows ---------- */
+  --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 0 rgba(0, 0, 0, 0.6),
+    0 24px 60px -24px rgba(0, 0, 0, 0.75);
+  --shadow-raised: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px -12px rgba(0, 0, 0, 0.8);
+  --glow-danger: 0 0 0 1px var(--danger-line), 0 0 28px -6px rgba(255, 110, 40, 0.45);
+  --glow-safe: 0 0 0 1px var(--safe-line), 0 0 28px -6px rgba(57, 225, 198, 0.45);
+
+  /* ---------- Motion (transform and opacity only) ---------- */
+  --dur-instant: 90ms;
+  --dur-fast: 160ms;
+  --dur-base: 280ms;
+  --dur-slow: 640ms;
+  --dur-epic: 1100ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1.25);
+
+  /* ---------- Layers ---------- */
+  --z-backdrop: 0;
+  --z-content: 1;
+  --z-header: 50;
+  --z-overlay: 100;
+
+  --header-h: calc(2rem + 4rem);
+}
+
+/* ---------- Reset ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + var(--space-4));
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+  font-feature-settings: 'ss01', 'kern';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+dl,
+dd,
+blockquote {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: var(--tracking-heading);
+  word-spacing: 0.04em;
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-xs);
+}
+
+::selection {
+  background: rgba(57, 225, 198, 0.28);
+  color: var(--text);
+}
+
+/* ---------- Backdrop: fine instrument grid with two signal glows ---------- */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-backdrop);
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at 12% -10%, rgba(255, 120, 38, 0.09), transparent 60%),
+    radial-gradient(50rem 36rem at 95% 30%, rgba(57, 225, 198, 0.06), transparent 65%),
+    linear-gradient(var(--grid-major) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 24px 24px;
+  mask-image: radial-gradient(120% 90% at 50% 0%, #000 35%, transparent 85%);
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 35%, transparent 85%);
+}
+
+.page {
+  position: relative;
+  z-index: var(--z-content);
+}
+
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Instrument label: small caps-style tracking used across panels */
+.label {
+  font-family: var(--font-text);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: var(--z-overlay);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* ---------- Entrance motion ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.75rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.rise {
+  animation: rise var(--dur-slow) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

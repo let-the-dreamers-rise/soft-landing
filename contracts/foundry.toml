@@ -2,6 +2,8 @@
 src = "src"
 out = "out"
 libs = ["lib"]
+# Cancun: needed for Tachi; the Hedera EVM supports Cancun opcodes.
+evm_version = "cancun"
 
 # Hedera testnet via the hashio JSON-RPC relay (chain id 296). Set HEDERA_RPC_URL in .env.
 [rpc_endpoints]

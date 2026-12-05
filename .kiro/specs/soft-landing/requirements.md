@@ -12,14 +12,17 @@ Real-world motivation: on Dec 3, 2026, BTC fell more than 11% and about $171M of
 
 Each requirement carries a priority tag that reflects deadline risk:
 
-- **[P0]** Rescue auction, sealed bids, phone-call voice agent, altimeter hero. Must ship.
-- **[P1]** Liquidation fallback with borrower refund.
-- **[P2]** Opening hook with real Dec 3 crash data.
-- **[P3]** Agent profit-and-loss leaderboard, x402 data purchases, ENS agent names.
+- **[P0]** Rescue auction, sealed bids, phone-call voice agent, altimeter hero, labelling, docs, startup readiness. Must ship.
+- **[P1]** Sponsor-track qualifiers. Must ship before submission: liquidation fallback with borrower refund (Req 15, 16), agent profit-and-loss ledger (Req 18), x402 data purchases (Req 19), ENS agent fleet (Req 20), external counterparties (Req 24), agent identity and decision audit (Req 25), Tachi guarded rescue vault (Req 26).
+- **[P2]** Opening hook with real Dec 3 crash data (Req 17).
+
+### Sponsor tracks
+
+Soft Landing enters three sponsors, the maximum the event rules allow: Hedera (Smartest DeFi Agent, Most Profitable Agent), ENS (Best Integration of AI Agents with ENSv2), and Tachi (Best Agentic App on Bitcoin). Requirement 22 maps each prize requirement to code, contracts, and transaction links.
 
 ### Constraints carried from steering
 
-- All writes happen on Hedera testnet (EVM chain id 296 via https://testnet.hashio.io/api) or Sepolia (ENS only). Mainnet data is read only. No real money is spent.
+- All writes happen on Hedera testnet (EVM chain id 296 via https://testnet.hashio.io/api), Sepolia (ENS only), or Tachi Bitcoin Signet (RescueVault only). Mainnet data is read only. No real money is spent.
 - Every simulated piece is labelled as simulated in the UI and the README. Sponsor technology is never faked.
 
 ## Glossary
@@ -69,10 +72,30 @@ Each requirement carries a priority tag that reflects deadline risk:
 - **Altimeter**: The Cockpit_UI instrument whose altitude represents a Loan's Health_Factor.
 - **Peek_Button**: A Cockpit_UI control that attempts to decrypt Sealed_Bids before the round ends.
 - **Saved_Counter**: The Cockpit_UI element that rolls up to the Savings amount after settlement.
-- **Judge_Mode**: A Cockpit_UI flow in which any visitor gets a test Loan on a Simulated_Feed market and can crash the price.
+- **Judge_Mode**: A Cockpit_UI flow in which any visitor gets a test Loan on a Simulated_Feed market, either funded by a Project_Account or opened from the visitor's own wallet, and can crash the price.
 - **Crash_Replay**: The opening Cockpit_UI section that shows real Dec 3, 2026 liquidation data read from public mainnet chain logs.
 - **Agent_Ledger**: The HCS topic on which each Rescuer_Agent and Liquidator_Agent logs revenue and costs.
 - **Leaderboard**: The Cockpit_UI view that ranks agents by net profit computed from the Agent_Ledger.
+- **Project_Account**: Any Hedera, Sepolia, or Tachi account controlled by the Soft Landing team, including the operator, the Judge_Mode funding account, the Watcher, the Settler, the Fleet_Manager, and every agent account. Each Project_Account is listed in the Repository.
+- **External_Revenue**: Agent revenue whose payer is not a Project_Account. A rescue fee counts as External_Revenue only when the Loan's Borrower is not a Project_Account.
+- **Builder_Funded_Revenue**: Agent revenue whose payer is a Project_Account.
+- **Test_Token_Faucet**: A public testnet contract from which any account may claim a capped amount of Collateral_Asset test tokens with no real value.
+- **Rescue_Quote**: An indicative fee in basis points and repay amount that a Rescuer_Agent offers for a Loan with no open Rescue_Round, with a validity period. A Rescue_Quote is not a Rescue_Bid.
+- **Rescue_Quote_API**: The HTTP endpoint through which each Rescuer_Agent sells Rescue_Quotes behind x402 payments.
+- **Agent_Identity**: An agent's on-chain identity on Hedera testnet, either an HCS-14 identifier or an entry in an ERC-8004 identity registry contract.
+- **Decision_Topic**: The HCS topic to which Rescuer_Agents post Decision_Records and the Fleet_Manager posts prune and spawn events.
+- **Decision_Record**: A Rescuer_Agent's record of one Rescue_Round decision: the round id, the inputs used, the chosen fee or a no-bid decision, the decision source (LLM or deterministic fallback), whether a fee bound clamped the LLM output, and a rationale of at most 280 characters.
+- **Fee_Bounds**: The documented minimum and maximum fee in basis points that a Rescuer_Agent's strategy allows.
+- **ENS_Root**: The Sepolia ENS name owned by the project, written <root>.eth.
+- **Agent_Fleet_Subtree**: The ENS names under ENS_Root that identify agents: rescuers.<root>.eth with one subname per Rescuer_Agent (<name>.rescuers.<root>.eth), and liquidators.<root>.eth with one subname per Liquidator_Agent.
+- **Fleet_Manager**: The off-chain service that spawns agents into and prunes agents from the Agent_Fleet_Subtree.
+- **Pruning_Window**: The period over which the Fleet_Manager measures an agent's net profit: the agent's 10 most recent Rescue_Rounds with a Decision_Record, configurable by the owner.
+- **Tachi_Signet**: The Tachi Bitcoin Signet EVM chain, chain id 0x54434849 (1413695561), Cancun rules, at most 1,000,000 gas per transaction, gas paid in signet sats, explorer signet.tachibtcscan.com.
+- **Vault_Collateral**: A test token on Tachi_Signet with no real value that stands in for BTC collateral.
+- **RescueVault**: The Solidity contract on Tachi_Signet that holds a Borrower's Vault_Collateral and executes agent actions only within the Borrower's Vault_Mandate.
+- **Vault_Mandate**: On-chain limits a Borrower sets in the RescueVault: the Vault_Agent account, the allowed action types (top_up, rebalance), the per-action amount limit, the cumulative amount limit per 24 hours, and the allowed destination accounts.
+- **Vault_Agent**: The off-chain agent that proposes and submits top_up and rebalance actions to the RescueVault.
+- **Tachiscan_Link**: A link to the signet.tachibtcscan.com page for a Tachi_Signet transaction, account, or contract.
 - **HashScan_Link**: A link to the HashScan testnet explorer page for a transaction, account, or HCS message.
 - **Repository**: The public source repository for Soft Landing, including the README and the .kiro specs.
 
@@ -312,7 +335,7 @@ Each requirement carries a priority tag that reflects deadline risk:
 4. THE Crash_Replay SHALL link at least five individual liquidation transactions to the matching block explorer.
 5. THE Crash_Replay SHALL access mainnet chains with read-only calls.
 
-### Requirement 18: Agent profit-and-loss ledger and leaderboard [P3]
+### Requirement 18: Agent profit-and-loss ledger and leaderboard [P1]
 
 **User Story:** As a judge for the Most Profitable Agent track, I want every agent's revenue and costs on a public ledger, so that profitability is verifiable.
 
@@ -321,8 +344,14 @@ Each requirement carries a priority tag that reflects deadline risk:
 1. WHEN a Rescuer_Agent or Liquidator_Agent completes a settlement, bid, or data purchase, the agent SHALL post a message to the Agent_Ledger containing the agent account, the action type, the revenue, the costs (gas, data fees, repaid capital), and a reference to the related transaction.
 2. THE Leaderboard SHALL rank agents by net profit computed only from Agent_Ledger messages.
 3. THE Leaderboard SHALL link each ranked agent's Agent_Ledger entries as HashScan_Links.
+4. THE Soft Landing system SHALL give each Rescuer_Agent its own Hedera testnet account that receives the Rescuer_Agent's revenue and pays the Rescuer_Agent's costs.
+5. WHEN a Rescuer_Agent uses an LLM inference or a paid data request, the Rescuer_Agent SHALL pay for the inference or data request from the Rescuer_Agent's own Hedera account and post the payment to the Agent_Ledger.
+6. WHEN an agent posts revenue to the Agent_Ledger, the agent SHALL include the payer account and a flag that marks the revenue as External_Revenue or Builder_Funded_Revenue.
+7. THE Leaderboard SHALL count only External_Revenue in the revenue used for ranking and SHALL display Builder_Funded_Revenue separately with a "Builder-funded" label.
+8. FOR ALL sets of Agent_Ledger messages, the Leaderboard net profit of an agent SHALL equal the sum of the agent's External_Revenue minus the sum of the agent's costs (model-based property).
+9. THE Repository README SHALL document the agents' economic model: revenue sources, cost sources, pricing, how External_Revenue is identified, the Agent_Ledger topic id, and the list of Project_Accounts.
 
-### Requirement 19: x402 data purchases [P3]
+### Requirement 19: x402 data purchases [P1]
 
 **User Story:** As an agent operator, I want agents to pay for market data per request, so that agent strategies show real agent-to-service payments.
 
@@ -331,16 +360,23 @@ Each requirement carries a priority tag that reflects deadline risk:
 1. WHERE a Rescuer_Agent or Liquidator_Agent strategy uses paid data, the agent SHALL buy the data with @x402/hedera through the Blocky402 testnet facilitator.
 2. WHEN an x402 payment completes, the agent SHALL record the payment amount and transaction reference in the Agent_Ledger.
 
-### Requirement 20: ENS agent names [P3]
+### Requirement 20: ENS agent fleet on ENSv2 [P1]
 
-**User Story:** As a judge, I want each agent to have a readable, verifiable ENS name, so that agents have a public identity.
+**User Story:** As a judge for the ENS track, I want the agent fleet to live as an ENS subtree that the system discovers and evolves, so that ENS carries agent identity and discovery rather than decoration.
 
 #### Acceptance Criteria
 
-1. THE Soft Landing system SHALL register an ENS name on Sepolia for each Rescuer_Agent and Liquidator_Agent.
-2. THE Soft Landing system SHALL set the ENSIP-26 agent-context text record on each agent's ENS name, describing the agent's strategy and linking the agent's Hedera account and Agent_Ledger.
-3. WHERE an agent is registered in an on-chain agent registry, THE Soft Landing system SHALL set the ENSIP-25 agent-registration text record on the agent's ENS name.
-4. THE Cockpit_UI SHALL display each agent's ENS name wherever the agent appears, resolved from Sepolia.
+1. THE Soft Landing system SHALL register on Sepolia the Agent_Fleet_Subtree under ENS_Root, with one resolving subname for each active Rescuer_Agent under rescuers.<root>.eth and one for each active Liquidator_Agent under liquidators.<root>.eth.
+2. THE Soft Landing system SHALL set the ENSIP-26 agent-context text record on each agent's ENS name, describing the agent's strategy and linking the agent's Hedera account, the Agent_Ledger, the Decision_Topic, and the agent's Rescue_Quote_API endpoint.
+3. THE Soft Landing system SHALL set the ENSIP-25 agent-registration text record on each agent's ENS name, pointing to the agent's Agent_Identity entry on Hedera testnet.
+4. THE Soft Landing system SHALL set the ENSIP-31 payment-preference records on each agent's ENS name, stating the asset and the chain on which the agent accepts payment.
+5. THE Cockpit_UI SHALL display each agent's ENS name wherever the agent appears, resolved from Sepolia.
+6. WHEN the Watcher or the Voice_Agent needs the set of active Rescuer_Agents, THE Watcher or THE Voice_Agent SHALL obtain the set by resolving the Agent_Fleet_Subtree on Sepolia, and the agent accounts and endpoints SHALL come from ENS records rather than configuration constants.
+7. IF Sepolia resolution of the Agent_Fleet_Subtree fails, THEN THE Watcher and THE Voice_Agent SHALL use the last successfully resolved set and THE Cockpit_UI SHALL label the set "Cached ENS data" with the resolution time.
+8. WHEN a Rescuer_Agent's net profit over the Pruning_Window is below zero, THE Fleet_Manager SHALL remove the Rescuer_Agent's subname from the Agent_Fleet_Subtree and register a replacement Rescuer_Agent with a new subname and a changed strategy.
+9. WHEN the Fleet_Manager prunes or spawns an agent, THE Fleet_Manager SHALL post the event, the agent's net profit over the Pruning_Window, and the Sepolia transaction reference to the Decision_Topic.
+10. FOR ALL sets of Agent_Ledger messages, the Fleet_Manager SHALL select for pruning exactly the Rescuer_Agents whose net profit over the Pruning_Window is below zero (model-based property).
+11. THE Repository README SHALL link the live Cockpit_UI production URL and list the Sepolia ENS names of the Agent_Fleet_Subtree.
 
 ### Requirement 21: Labelling and testnet safety [P0]
 
@@ -349,7 +385,7 @@ Each requirement carries a priority tag that reflects deadline risk:
 #### Acceptance Criteria
 
 1. THE Cockpit_UI SHALL label every simulated component (Simulated_Feed prices, Crash_Simulation_Mode, recorded replays) as simulated wherever the component appears.
-2. IF a connected wallet is on a network other than Hedera testnet chain id 296, THEN THE Cockpit_UI SHALL block write actions and prompt the user to switch to Hedera testnet.
+2. IF a connected wallet is on a network other than Hedera testnet chain id 296 when the user starts a Lending_Pool write action, THEN THE Cockpit_UI SHALL block the write action and prompt the user to switch to Hedera testnet.
 3. THE Cockpit_UI SHALL display a persistent "Testnet: no real funds" indicator.
 
 ### Requirement 22: Documentation [P0]
@@ -363,3 +399,70 @@ Each requirement carries a priority tag that reflects deadline risk:
 3. THE Repository README SHALL credit prior art: Morpho pre-liquidations, Chainlink SVR, and Euler Dutch-auction liquidations.
 4. THE Repository SHALL contain the .kiro specs and an AI-use log of the prompts used during the build.
 5. THE Repository README SHALL link a demo video of 2 to 4 minutes at normal speed, narrated in Ash's own voice, in which the in-app Voice_Agent voice appears only as a product feature.
+6. THE Repository SHALL link only demo videos of at most 4 minutes at normal speed, including any sponsor-track video, so that every video meets both the 2 to 4 minute event rule and the 5 minute sponsor limit.
+7. THE Repository README SHALL contain a "Sponsor tracks" section that maps each prize requirement of Hedera Smartest DeFi Agent, Hedera Most Profitable Agent, ENS Best Integration of AI Agents with ENSv2, and Tachi Best Agentic App on Bitcoin to the code paths, the deployed contract addresses and topic ids, and the HashScan_Links, Sepolia links, or Tachiscan_Links that show the requirement met.
+
+### Requirement 23: Startup readiness and comparison with current systems [P0]
+
+**User Story:** As a judge and as an investor, I want to see what today's liquidation systems fail to do and how Soft Landing could become a business, so that I can judge it as a startup.
+
+#### Acceptance Criteria
+
+1. THE Repository SHALL contain docs/STARTUP.md describing the problem with sourced numbers, the customers, the business model, the competition, the go-to-market plan, and the roadmap to mainnet.
+2. THE Lending_Pool SHALL support a configurable protocol fee on rescue fees and Borrower_Refunds, set by the owner and capped, and SHALL emit an event whenever the fee is charged.
+3. THE Repository README SHALL include a comparison table of fixed-bonus liquidation (Aave, Bonzo), Morpho pre-liquidations, Chainlink SVR, Euler Dutch-auction liquidations, and Soft Landing, covering who keeps the liquidation value, whether the borrower is warned, whether the borrower consents, and whether unused bonus is refunded, with a source for every row.
+4. THE Cockpit_UI SHALL show the same comparison in a section titled "What today's liquidations fail to do".
+
+### Requirement 24: External counterparties [P1]
+
+**User Story:** As a judge for the Most Profitable Agent track, I want agents to earn from accounts the builder does not control, so that agent revenue is real market revenue.
+
+#### Acceptance Criteria
+
+1. WHERE a visitor chooses "Use my own wallet" in Judge_Mode, THE Cockpit_UI SHALL let the visitor open a Loan on a Simulated_Feed market from the visitor's own Hedera testnet account, with that account recorded as the Borrower.
+2. WHERE a visitor chooses "Use my own wallet" in Judge_Mode, THE Cockpit_UI SHALL show a link to the Hedera Portal faucet for testnet HBAR and a control to claim Collateral_Asset test tokens from the Test_Token_Faucet.
+3. IF an account requests more than the Test_Token_Faucet's per-account claim limit within 24 hours, THEN THE Test_Token_Faucet SHALL revert the claim with a descriptive error.
+4. WHEN a Rescue_Settlement executes for a Loan whose Borrower is not a Project_Account, the winning Rescuer_Agent SHALL post the rescue fee to the Agent_Ledger as External_Revenue with the Borrower account as payer.
+5. THE Soft Landing system SHALL run a Rescue_Quote_API for each Rescuer_Agent that sells Rescue_Quotes through @x402/hedera with the Blocky402 testnet facilitator, with payment settled to the Rescuer_Agent's own Hedera account.
+6. WHEN a Rescue_Quote_API request carries no valid x402 payment, THE Rescue_Quote_API SHALL respond with HTTP status 402 and the x402 payment requirements, and SHALL return no Rescue_Quote.
+7. WHEN a Rescue_Quote_API request carries an x402 payment that the Blocky402 facilitator verifies and settles, THE Rescue_Quote_API SHALL return the Rescue_Quote within 5 seconds.
+8. IF a Rescue_Quote_API request names a Loan with an open Rescue_Round, THEN THE Rescue_Quote_API SHALL decline the request with HTTP status 409 before requesting payment, so that no quote can leak a Sealed_Bid.
+9. WHEN a Rescue_Quote payment settles, the Rescuer_Agent SHALL post the payer account, the amount, the transaction reference, and the External_Revenue or Builder_Funded_Revenue flag to the Agent_Ledger.
+10. THE Repository README SHALL document how another agent calls the Rescue_Quote_API, with the endpoint, the price, and a working example client.
+
+### Requirement 25: Agent identity and decision audit [P1]
+
+**User Story:** As a judge for the Smartest DeFi Agent track, I want each agent to have an on-chain identity and a public, tamper-evident record of why it bid, so that I can verify how the agents decide.
+
+#### Acceptance Criteria
+
+1. THE Soft Landing system SHALL give each Rescuer_Agent and Liquidator_Agent an Agent_Identity on Hedera testnet that records the agent's Hedera account, the agent's ENS name, and the agent's Rescue_Quote_API endpoint where the agent has one.
+2. THE Cockpit_UI SHALL link each agent's Agent_Identity as a HashScan_Link wherever the agent appears.
+3. WHEN a Rescuer_Agent decides to bid or not to bid in a Rescue_Round, the Rescuer_Agent SHALL post one Decision_Record to the Decision_Topic with an HCS consensus timestamp before the round end time.
+4. WHILE a Rescue_Round's drand round is not yet published, the content of every Decision_Record for that round SHALL be unreadable to every party, including the Voice_Agent and the Settler.
+5. IF the LLM proposes a fee outside the Rescuer_Agent's Fee_Bounds, THEN the Rescuer_Agent SHALL use the nearest Fee_Bounds value and mark the Decision_Record as clamped.
+6. IF the Rescuer_Agent's LLM request fails or takes longer than 4 seconds, THEN the Rescuer_Agent SHALL decide with its deterministic fallback strategy and mark the Decision_Record's decision source as deterministic fallback.
+7. FOR ALL LLM outputs, including malformed outputs, the fee in the resulting Decision_Record and Rescue_Bid SHALL lie within the Rescuer_Agent's Fee_Bounds (invariant).
+8. FOR ALL valid Decision_Records, encoding then decoding SHALL produce a Decision_Record equal to the original (round-trip property).
+9. WHEN the round's drand beacon is published, THE Cockpit_UI SHALL display each Decision_Record for the round with the inputs, the chosen fee or no-bid decision, the decision source, the rationale, and a HashScan_Link to the HCS message.
+10. THE Repository README SHALL explain how the agents make decisions: the inputs, the LLM prompt, the Fee_Bounds guardrail, the deterministic fallback, and the Decision_Topic id.
+
+### Requirement 26: Tachi guarded rescue vault [P1]
+
+**User Story:** As a judge for the Tachi track, I want an agent to manage Bitcoin-side collateral only within limits a contract enforces, so that I can see guarded agentic DeFi on Bitcoin with one allowed and one rejected action.
+
+#### Acceptance Criteria
+
+1. THE RescueVault SHALL be deployed on Tachi_Signet and SHALL hold each Borrower's Vault_Collateral under a Vault_Mandate.
+2. THE RescueVault SHALL use at most 1,000,000 gas for every transaction, including deployment, under Cancun rules.
+3. WHEN the Borrower sets or updates a Vault_Mandate with a transaction signed by the Borrower account, THE RescueVault SHALL store the Vault_Mandate.
+4. IF an account other than the Borrower attempts to set or update the Borrower's Vault_Mandate, THEN THE RescueVault SHALL revert the transaction.
+5. WHEN the Vault_Agent observes a Mayday for the Borrower's Loan on Hedera testnet or a Collateral_Asset price drop of at least 5 percent within one hour, the Vault_Agent SHALL propose a top_up or rebalance action with an amount and a reason, and post the proposal to the Decision_Topic.
+6. WHEN the Vault_Agent submits a top_up or rebalance action that is within the Vault_Mandate, THE RescueVault SHALL execute the action and emit an event containing the action type, the amount, the destination, and the cumulative amount moved in the current 24-hour period.
+7. IF an action exceeds the per-action limit or the cumulative 24-hour limit, uses a disallowed action type or destination, or comes from an account other than the Vault_Agent, THEN THE RescueVault SHALL reject the action with an error naming the violated limit and leave all vault balances unchanged.
+8. FOR ALL sequences of RescueVault actions, the cumulative amount moved in any 24-hour period SHALL be at or below the cumulative limit, and the sum of vault balances and amounts transferred out SHALL equal the sum deposited (invariant).
+9. THE Vault_Agent SHALL deploy the RescueVault and submit every RescueVault transaction through @tachibtc/tachi-sdk-ts, with gas paid in signet sats.
+10. THE Cockpit_UI SHALL show the RescueVault's Vault_Mandate and the latest allowed and rejected actions with Tachiscan_Links, label the token "Test tBTC on Tachi Signet", and submit RescueVault writes only on Tachi_Signet.
+11. THE Repository README SHALL list the RescueVault address and at least one allowed and one rejected RescueVault transaction as Tachiscan_Links.
+12. THE Repository README SHALL contain a Tachi section stating what the Vault_Agent does autonomously, where Tachi_Signet is used, and what is mocked or off-chain, including that the link between the RescueVault and the Hedera Lending_Pool is made off-chain by the Vault_Agent.
+13. THE Repository SHALL contain docs/SECURITY.md covering key custody, spending controls, trusted services, and known limitations.

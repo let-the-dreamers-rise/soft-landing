@@ -148,7 +148,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 10.7, 11.10_
   - [x] 10.4 Fund-moving flow: read-back, confirm-or-cancel, mandateGuard, delegate tx, spoken result with HashScan link, failure reason, wallet signing request when over limit
     - _Requirements: 11.5, 11.6, 11.7, 11.8, 11.11, 11.12_
-  - [ ] 10.5 Judge mode: `/api/judge` creates a test loan with a session delegate, "Crash my loan (simulation)" button, 3 loans per 24 h and daily budget limit, "Recorded replay" fallback
+  - [x] 10.5 Judge mode: `/api/judge` creates a test loan with a session delegate, "Crash my loan (simulation)" button, 3 loans per 24 h and daily budget limit, "Recorded replay" fallback
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 21.1_
   - [x]* 10.6 Unit tests for the voice state machine (confirm executes, anything else cancels, unknown asks to repeat)
     - _Requirements: 11.4, 11.5, 11.6_

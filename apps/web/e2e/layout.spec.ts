@@ -107,6 +107,34 @@ test('cockpit: judge decline offers the recorded replay, layout holds', async ({
   await checkLayout(page);
 });
 
+test('cockpit: judge mode opens a loan, then offers "Crash my loan (simulation)"', async ({ page }) => {
+  await isolate(page);
+  await page.route('**/api/judge', async (r) => {
+    const body = r.request().postDataJSON() as { action: string };
+    if (body.action === 'create') {
+      return r.fulfill({
+        json: {
+          loanId: '42',
+          borrower: '0x000000000000000000000000000000000000beef',
+          delegate: { address: '0x00000000000000000000000000000000000000d1', privateKey: `0x${'11'.repeat(32)}` },
+          txs: [{ label: 'Open loan', hash: `0x${'01'.repeat(32)}`, url: `https://hashscan.io/testnet/transaction/0x${'01'.repeat(32)}` }],
+        },
+      });
+    }
+    return r.fulfill({ json: { loanId: '42', txs: [{ label: 'Start crash simulation', hash: `0x${'02'.repeat(32)}`, url: `https://hashscan.io/testnet/transaction/0x${'02'.repeat(32)}` }] } });
+  });
+  await page.goto('/#cockpit');
+  await page.getByRole('button', { name: 'Get a test loan' }).click();
+  await expect(page.getByText(/Loan #42 is open on Hedera testnet/)).toBeVisible();
+  await expect(page.getByRole('link', { name: /Open loan/ })).toHaveAttribute('href', /hashscan\.io\/testnet\/transaction\//);
+  expect(new URL(page.url()).searchParams.get('loan')).toBe('42');
+  const crash = page.getByRole('button', { name: 'Crash my loan (simulation)' });
+  await expect(crash).toBeVisible();
+  await crash.click();
+  await expect(page.getByText(/Crash simulation started/)).toBeVisible();
+  await checkLayout(page);
+});
+
 test('replay: plays with every label in place, layout holds', async ({ page }) => {
   await isolate(page);
   await page.goto('/replay');

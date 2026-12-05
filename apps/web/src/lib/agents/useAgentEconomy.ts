@@ -92,6 +92,34 @@ function useFleet(cfg: EconomyConfig): FleetSnapshot & { loaded: boolean } {
   return snap;
 }
 
+/**
+ * Names for bidder addresses from the ENS fleet (Requirement 20.6): the cockpit bid feed shows the
+ * full ENS name and the Voice_Agent says the subname label. Unknown addresses get null, so callers
+ * fall back to a short address. `cached` is true when the names come from the last good resolution.
+ */
+export function useEnsNames(): { ensName: (address: string) => string | null; label: (address: string) => string | null; cached: boolean } {
+  const cfg = useMemo(
+    () =>
+      readEconomyConfig({
+        NEXT_PUBLIC_LEDGER_TOPIC_ID: process.env.NEXT_PUBLIC_LEDGER_TOPIC_ID,
+        NEXT_PUBLIC_DECISION_TOPIC_ID: process.env.NEXT_PUBLIC_DECISION_TOPIC_ID,
+        NEXT_PUBLIC_ENS_ROOT: process.env.NEXT_PUBLIC_ENS_ROOT,
+        NEXT_PUBLIC_SEPOLIA_RPC_URL: process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL,
+        NEXT_PUBLIC_IDENTITY_REGISTRY: process.env.NEXT_PUBLIC_IDENTITY_REGISTRY,
+      }),
+    [],
+  );
+  const fleet = useFleet(cfg);
+  return useMemo(() => {
+    const byAddress = new Map(fleet.agents.filter((a) => a.evmAddress).map((a) => [a.evmAddress!.toLowerCase(), a]));
+    return {
+      ensName: (address: string) => byAddress.get(address.toLowerCase())?.ensName ?? null,
+      label: (address: string) => byAddress.get(address.toLowerCase())?.name ?? null,
+      cached: fleet.cached,
+    };
+  }, [fleet]);
+}
+
 export function useAgentEconomy() {
   const cfg = useMemo(
     () =>

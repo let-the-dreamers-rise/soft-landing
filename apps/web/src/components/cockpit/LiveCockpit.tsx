@@ -16,6 +16,7 @@ import { hederaTestnet, HASHSCAN_TESTNET_URL } from '@/lib/chain';
 import { resolveBids, latestMaydayForLoan } from '@/lib/data/bidStream';
 import { useBidStream, useLoan, useStreamMaydaySource } from '@/lib/data/hooks';
 import { POOL_MAX_BONUS_BPS, readLoanView, toLoanSnapshot, wadToNumber, type LoanView, type ReadClient, type RoundView } from '@/lib/data/poolReader';
+import { useEnsNames } from '@/lib/agents/useAgentEconomy';
 import { findLiquidationSettlement, findRescueSettlement, type LiquidationSettlement } from '@/lib/data/settlement';
 import { deploymentFromEnv } from '@/lib/deployment';
 import { createLiveExecutor, txUrl } from '@/lib/live/executor';
@@ -59,6 +60,10 @@ export function LiveCockpit() {
   const { view, error: poolError } = useLoan(dep, loanId);
   const { stream, error: streamError } = useBidStream(dep);
   const maydaySource = useStreamMaydaySource(stream, loanId);
+  // Agent names from the ENS fleet on Sepolia (Requirement 20.6); short addresses when unknown.
+  const names = useEnsNames();
+  const feedName = useCallback((a: string) => names.ensName(a) ?? `0x${a.slice(2, 6)}…${a.slice(-4)}`, [names]);
+  const voiceName = useCallback((a: string) => names.label(a) ?? `Rescuer ${a.slice(2, 6)}`, [names]);
 
   // Keep the last round we saw: the pool clears openRoundId once a round settles or closes.
   const [lastRound, setLastRound] = useState<{ round: RoundView; view: LoanView } | null>(null);
@@ -79,7 +84,7 @@ export function LiveCockpit() {
   useEffect(() => {
     let cancelled = false;
     let retry: ReturnType<typeof setTimeout> | undefined;
-    void resolveBids(records, { round: shownRound, endTimeSec: endSec, nowMs: Date.now() }).then((next) => {
+    void resolveBids(records, { round: shownRound, endTimeSec: endSec, nowMs: Date.now(), agentName: feedName }).then((next) => {
       if (cancelled) return;
       setBids(next);
       const ended = endSec !== null && Date.now() >= endSec * 1000;
@@ -89,7 +94,7 @@ export function LiveCockpit() {
       cancelled = true;
       if (retry) clearTimeout(retry);
     };
-  }, [records, shownRound, endSec, revealTick]);
+  }, [records, shownRound, endSec, revealTick, feedName]);
 
   const onPeek = useCallback(async () => {
     const first = records[0];
@@ -174,13 +179,13 @@ export function LiveCockpit() {
     () => (liquidation ? { roundId: liquidation.roundKey, discountBps: liquidation.discountBps, refund: liquidation.borrowerRefund, backstop: liquidation.backstop } : undefined),
     [liquidation],
   );
-  const snapshot = useMemo(() => (view ? { ...toLoanSnapshot(view, { sealedCount }), ...(liqSnapshot ? { liquidation: liqSnapshot } : {}) } : null), [view, sealedCount, liqSnapshot]);
+  const snapshot = useMemo(() => (view ? { ...toLoanSnapshot(view, { sealedCount, agentName: voiceName }), ...(liqSnapshot ? { liquidation: liqSnapshot } : {}) } : null), [view, sealedCount, liqSnapshot, voiceName]);
   const readSnapshot = useCallback(async () => {
     if (!dep || !client || !loanId) throw new Error('No loan');
     const fresh = await readLoanView(client, dep, loanId);
     const count = fresh.round ? (stream.bids.get(fresh.round.id)?.length ?? fresh.round.bidCount) : 0;
-    return { ...toLoanSnapshot(fresh, { sealedCount: count }), ...(liqSnapshot ? { liquidation: liqSnapshot } : {}) };
-  }, [dep, client, loanId, stream, liqSnapshot]);
+    return { ...toLoanSnapshot(fresh, { sealedCount: count, agentName: voiceName }), ...(liqSnapshot ? { liquidation: liqSnapshot } : {}) };
+  }, [dep, client, loanId, stream, liqSnapshot, voiceName]);
   const executor = useMemo(() => {
     if (!dep || !loanId) return null;
     const delegateKey = session && session.loanId === loanId ? session.delegateKey : null;

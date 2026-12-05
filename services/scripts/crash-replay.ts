@@ -11,6 +11,7 @@
  * Usage: pnpm --filter @soft-landing/services crash:replay
  * RPC overrides: BASE_RPC_URL, ETHEREUM_RPC_URL, ARBITRUM_RPC_URL.
  */
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createPublicClient, erc20Abi, http, parseAbi, type Address, type PublicClient } from 'viem';
 import { arbitrum, base, mainnet } from 'viem/chains';
@@ -134,8 +135,9 @@ async function token(client: PublicClient, chain: ChainKey, address: Address) {
 const blockTime = new Map<string, number>();
 async function timestampOf(client: PublicClient, chain: ChainKey, block: bigint, log?: { blockTimestamp?: unknown }): Promise<number> {
   const fromLog = log?.blockTimestamp;
-  if (typeof fromLog === 'bigint' || typeof fromLog === 'number') return Number(fromLog);
-  if (typeof fromLog === 'string' && /^0x[0-9a-f]+$/i.test(fromLog)) return Number(BigInt(fromLog));
+  // Some RPCs (arb1) leave blockTimestamp empty or zero; only trust a value inside the day.
+  const fromLogTs = typeof fromLog === 'bigint' || typeof fromLog === 'number' ? Number(fromLog) : typeof fromLog === 'string' && /^0x[0-9a-f]+$/i.test(fromLog) ? Number(BigInt(fromLog)) : NaN;
+  if (fromLogTs >= DAY_START && fromLogTs <= DAY_END) return fromLogTs;
   const key = `${chain}:${block}`;
   let t = blockTime.get(key);
   if (t === undefined) {
@@ -145,7 +147,19 @@ async function timestampOf(client: PublicClient, chain: ChainKey, block: bigint,
   return t;
 }
 
+const RAW_CACHE = resolve(REPO_ROOT, 'services/cache/crash-raw.json');
+
 async function main() {
+  if (process.argv.includes('--from-cache')) {
+    const cached = JSON.parse(readFileSync(RAW_CACHE, 'utf8')) as { ranges: Record<ChainKey, { from: string; to: string }>; all: Liquidation[] };
+    const ranges = Object.fromEntries(Object.entries(cached.ranges).map(([k, v]) => [k, { from: BigInt(v.from), to: BigInt(v.to) }])) as Record<ChainKey, { from: bigint; to: bigint }>;
+    // Repair timestamps a previous run could not read from the log.
+    for (const l of cached.all) {
+      if (l.timestamp < DAY_START || l.timestamp > DAY_END) l.timestamp = await timestampOf(CHAINS[l.chain].blocks, l.chain, BigInt(l.block));
+    }
+    writeJson(RAW_CACHE, { ranges: cached.ranges, all: cached.all });
+    return aggregate(ranges, cached.all);
+  }
   const ranges = {} as Record<ChainKey, { from: bigint; to: bigint }>;
   for (const chain of Object.keys(CHAINS) as ChainKey[]) {
     const c = CHAINS[chain].blocks;
@@ -212,6 +226,16 @@ async function main() {
     console.log(`Aave v3 ${chain} liquidations on Dec 3: ${logs.length}`);
   }
 
+  writeJson(RAW_CACHE, { ranges: Object.fromEntries(Object.entries(ranges).map(([k, v]) => [k, { from: v.from.toString(), to: v.to.toString() }])), all });
+  return aggregate(ranges, all);
+}
+
+function aggregate(ranges: Record<ChainKey, { from: bigint; to: bigint }>, all: Liquidation[]) {
+  for (const chain of Object.keys(CHAINS) as ChainKey[]) {
+    const hours = new Map<number, number>();
+    for (const l of all.filter((x) => x.chain === chain)) hours.set(new Date(l.timestamp * 1000).getUTCHours(), (hours.get(new Date(l.timestamp * 1000).getUTCHours()) ?? 0) + 1);
+    console.log(`${chain} liquidations by UTC hour: ${[...hours.entries()].sort((a, b) => a[0] - b[0]).map(([h, n]) => `${h}h:${n}`).join(' ')}`);
+  }
   const w = busiestWindow(all, WINDOW_SEC);
   // Window block range per chain: the first and last liquidation block inside the two hours.
   const blocksFor = (chain: ChainKey) => {

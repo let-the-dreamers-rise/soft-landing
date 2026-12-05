@@ -10,7 +10,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
 
 ## Tasks
 
-- [ ] 1. Spike and scaffold
+- [x] 1. Spike and scaffold
   - [x] 1.1 Scaffold the pnpm monorepo
     - `pnpm-workspace.yaml` with `contracts/`, `packages/core`, `services/`, `apps/web`; `git init`
     - `.gitignore` covering `.env`, `node_modules`, `out`, `cache`, `broadcast`, `.next`
@@ -37,7 +37,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
   - [x]* 2.4 Unit tests for `SimulatedFeed`: owner-only updates, interpolation endpoints and midpoint, hold after duration
     - _Requirements: 2.4, 2.6_
 
-- [ ] 3. LendingPool contract
+- [x] 3. LendingPool contract
   - [x] 3.1 Implement `lib/HFMath.sol` (WAD fixed point, bps)
     - `HF = C├é┬╖p├é┬╖LT / D`
     - Rescue repay `r = (T├é┬╖D ├ó╦åΓÇÖ C├é┬╖p├é┬╖LT) / (T ├ó╦åΓÇÖ (1+f)├é┬╖LT)`, rounded up
@@ -64,7 +64,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - Emit `RescueSettled(roundId, winner, fee, repay, collateralOut)`
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.9, 8.10, 8.11, 8.12_
 
-- [ ] 4. Foundry tests and deploy script
+- [x] 4. Foundry tests and deploy script
   - [x] 4.1 Fuzz tests for settlement invariants (fee ├óΓÇ░┬ñ max, HF after ├óΓÇ░┬Ñ target, collateral removed == collateral received)
     - _Requirements: 8.6, 8.7, 8.8_
   - [x] 4.2 Fuzz test commit-reveal: same payload accepted, any changed field rejected
@@ -79,7 +79,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
 - [ ] 5. Checkpoint: contracts
   - `forge test` passes and the deploy script runs against hashio. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 6. Shared TypeScript core (`packages/core`)
+- [x] 6. Shared TypeScript core (`packages/core`)
   - [x] 6.1 `bidCodec.ts`: Bid_Payload `0x01 || kind || abi.encode(roundId, bidder, bps, salt)` (130 bytes); decoder returns descriptive errors; `commitment()` matches Solidity keccak
     - _Requirements: 6.1, 6.2, 6.4, 7.4_
   - [x] 6.2 fast-check test: codec round-trip and rejection of malformed bytes
@@ -105,7 +105,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
   - [x] 6.12 `pool.ts`: viem client for chain 296, ABI from forge `out/`, typed read/write helpers, addresses from `deployments/testnet.json`
     - _Requirements: 1.6, 1.5_
 
-- [ ] 7. Services and rescuer agents (`services/`)
+- [x] 7. Services and rescuer agents (`services/`)
   - [x] 7.1 `watcher.ts`: poll loans, open a round within 10 s of HF < 1.05, publish Mayday {roundId, loanId, endTime, drandRound} to Bid_Topic
     - _Requirements: 4.5, 4.6_
   - [x] 7.2 `settler.ts`: after end, fetch the beacon, decrypt Bid_Topic bids, drop late bids, reveal each, finalize, run auto-accept when allowed

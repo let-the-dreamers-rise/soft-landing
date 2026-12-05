@@ -210,7 +210,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
 - [ ] 14. External counterparties [P1]
   - [x] 14.1 `TestTokenFaucet.sol`: public claim of test collateral with a per-account limit per 24 h and a descriptive revert; add to the deploy script and `deployments/testnet.json`
     - _Requirements: 24.2, 24.3_
-  - [ ] 14.2 Judge_Mode "Use my own wallet": connect a wallet on chain 296, Hedera Portal faucet link, claim from the faucet, open a Loan with the visitor as Borrower and a session Agent_Delegate, same crash control
+  - [x] 14.2 Judge_Mode "Use my own wallet": connect a wallet on chain 296, Hedera Portal faucet link, claim from the faucet, open a Loan with the visitor as Borrower and a session Agent_Delegate, same crash control
     - _Requirements: 24.1, 24.2, 24.4_
   - [x] 14.3 Rescue_Quote_API per Rescuer_Agent in the services process: `@x402/hedera` seller with the Blocky402 facilitator, payment to the agent's own account, 402 without payment, 409 before payment for a Loan with an open round, quote within 5 s, earnings posted to Agent_Ledger with payer and flag
     - _Requirements: 24.5, 24.6, 24.7, 24.8, 24.9_

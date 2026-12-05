@@ -32,6 +32,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - `isSimulated()` and `crashActive()` views for UI labels; events for updates and crash start
     - _Requirements: 2.3, 2.4, 2.6_
   - [ ] 2.3 Implement `PythAdapter.sol` only if `SPIKE.md` shows Pyth reachable for free
+    - Not built, by this task's own condition: SPIKE.md shows Pyth Hermes answers HTTP 401 without an API key. SimulatedFeed is used and labelled.
     - Revert price-dependent reads when the price is older than 60 s
     - _Requirements: 2.1, 2.2_
   - [x]* 2.4 Unit tests for `SimulatedFeed`: owner-only updates, interpolation endpoints and midpoint, hold after duration
@@ -77,6 +78,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 1.6_
 
 - [ ] 5. Checkpoint: contracts
+  - Status: `forge test` passes (219 tests); `forge script Deploy` simulation against hashio passes. Broadcast blocked: missing `EVM_PRIVATE_KEY` (docs/NEEDS_ASH.md).
   - `forge test` passes and the deploy script runs against hashio. Ensure all tests pass, ask the user if questions arise.
 
 - [x] 6. Shared TypeScript core (`packages/core`)
@@ -121,6 +123,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 4.5, 8.3, 8.12_
 
 - [ ] 8. Checkpoint: end-to-end rescue on testnet
+  - Status: `pnpm e2e:local` (anvil chain 296, real drand) completes a rescue and a liquidation. The testnet run is blocked on the operator, agent and EVM keys (docs/NEEDS_ASH.md).
   - `scripts/e2e-rescue.ts` completes a real rescue on Hedera testnet. Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 9. Cockpit UI (`apps/web`)

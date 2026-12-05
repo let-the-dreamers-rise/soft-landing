@@ -10,6 +10,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./voice/*": {
+      "types": "./dist/voice/*.d.ts",
+      "default": "./dist/voice/*.js"
     }
   },
   "scripts": {

@@ -25,7 +25,7 @@ async function tlockStep() {
   try {
     const end = Math.floor(Date.now() / 1000) + 6;
     const round = roundForEndTime(end);
-    const payload = '0x' + 'ab'.repeat(130);
+    const payload = ('0x' + 'ab'.repeat(130)) as `0x${string}`;
     const ct = await sealBid(payload, round);
     add('tlock seal', 'ok', `sealed to drand quicknet round ${round}, ciphertext ${ct.length} chars`);
     const wait = Math.max(0, end - Math.floor(Date.now() / 1000)) + 6;
@@ -85,7 +85,7 @@ async function hcsStep() {
     });
     add('HCS submit', 'ok', hashscanTxUrl(sent.transactionId));
     await new Promise((r) => setTimeout(r, 6000));
-    const got = await fetchMessages(topic.topicId, { baseUrl: MIRROR_NODE_TESTNET });
+    const got = await fetchMessages(topic.topicId, undefined, { baseUrl: MIRROR_NODE_TESTNET });
     add('Mirror read-back', got.messages.length > 0 ? 'ok' : 'failed', `${got.messages.length} message(s)`);
     client.close();
   } catch (e) {

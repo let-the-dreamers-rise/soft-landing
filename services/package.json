@@ -7,6 +7,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "spike": "tsx src/spike.ts",
+    "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node -e \"console.log('services: not implemented yet (task 7.4)')\""
   },
@@ -15,7 +16,8 @@
     "@hiero-ledger/sdk": "2.91.0",
     "@soft-landing/core": "workspace:*",
     "tlock-js": "0.9.0",
-    "viem": "2.58.10"
+    "viem": "2.58.10",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "22",

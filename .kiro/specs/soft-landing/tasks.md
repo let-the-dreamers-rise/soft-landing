@@ -106,7 +106,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 1.6, 1.5_
 
 - [ ] 7. Services and rescuer agents (`services/`)
-  - [ ] 7.1 `watcher.ts`: poll loans, open a round within 10 s of HF < 1.05, publish Mayday {roundId, loanId, endTime, drandRound} to Bid_Topic
+  - [x] 7.1 `watcher.ts`: poll loans, open a round within 10 s of HF < 1.05, publish Mayday {roundId, loanId, endTime, drandRound} to Bid_Topic
     - _Requirements: 4.5, 4.6_
   - [ ] 7.2 `settler.ts`: after end, fetch the beacon, decrypt Bid_Topic bids, drop late bids, reveal each, finalize, run auto-accept when allowed
     - _Requirements: 6.8, 7.7, 8.4, 8.11_

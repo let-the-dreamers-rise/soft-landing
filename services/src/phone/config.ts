@@ -17,6 +17,12 @@ export const DEFAULT_ANTHROPIC_MODEL = 'claude-haiku-5-5';
 export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 export interface PhoneConfig {
+  /**
+   * gather (default): <Say> + <Gather input="speech"> turns, which Twilio trial accounts allow.
+   * relay: <Connect><ConversationRelay> over a WebSocket, which trial accounts block (Twilio docs,
+   * "Custom TwiML during trial"); use it on an upgraded account.
+   */
+  mode: 'gather' | 'relay';
   port: number;
   /** https origin of the tunnel, no trailing slash. */
   publicUrl: string;
@@ -177,10 +183,16 @@ export function loadPhoneConfig(env: Env): ConfigResult {
     errors.push('HEDERA_RPC_URL must be a Hedera testnet relay (testnet only)');
   }
 
+  const modeRaw = (get(env, 'PHONE_MODE') ?? 'gather').toLowerCase();
+  if (modeRaw !== 'gather' && modeRaw !== 'relay') errors.push('PHONE_MODE must be gather or relay');
+  const mode: 'gather' | 'relay' = modeRaw === 'relay' ? 'relay' : 'gather';
+  const recordRaw = get(env, 'PHONE_RECORD_CALLS');
+
   if (errors.length) return { ok: false, errors };
   return {
     ok: true,
     config: {
+      mode,
       port: Math.trunc(num(env, 'PHONE_PORT', DEFAULT_PORT)) || DEFAULT_PORT,
       publicUrl,
       relayUrl,
@@ -189,7 +201,8 @@ export function loadPhoneConfig(env: Env): ConfigResult {
         authToken,
         from,
         borrower,
-        record: get(env, 'PHONE_RECORD_CALLS') !== 'false',
+        // Trial accounts strip recording, so it is on by default only in relay mode (upgraded accounts).
+        record: recordRaw ? recordRaw === 'true' : mode === 'relay',
         voice: get(env, 'PHONE_TTS_VOICE'),
       },
       agentPrivateKey,

@@ -44,6 +44,7 @@ beforeEach(async () => {
   log = new CallLog({ submit: null, now: () => NOW, log: () => {} });
   const scheduler = new CallScheduler({ dialer, to: BORROWER, maxPerHour: 6 });
   phone = createPhoneServer({
+    mode: 'relay',
     publicUrl: PUBLIC,
     relayUrl: `${PUBLIC.replace('https', 'wss')}/relay`,
     authToken: TOKEN,

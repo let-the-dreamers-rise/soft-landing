@@ -47,6 +47,7 @@ const scheduler = new CallScheduler({
 });
 
 const phone = createPhoneServer({
+  mode: config.mode,
   publicUrl: config.publicUrl,
   relayUrl: config.relayUrl,
   authToken: config.twilio.authToken,
@@ -67,6 +68,7 @@ const phone = createPhoneServer({
     callTopic: config.hcs.callTopicId,
     mayday: Boolean(config.chain.bidTopicId),
     trigger: Boolean(config.triggerSecret),
+    mode: config.mode,
     recording: config.twilio.record,
     activeCall: scheduler.isActive(),
   }),
@@ -76,7 +78,7 @@ phone.server.listen(config.port, () => {
   log('');
   log(`Soft Landing phone agent on http://localhost:${config.port}  (Hedera testnet only)`);
   log(`  Public URL ............ ${config.publicUrl}`);
-  log(`  ConversationRelay ..... ${config.relayUrl}`);
+  log(`  Voice mode ............ ${config.mode === 'relay' ? `ConversationRelay at ${config.relayUrl}` : '<Gather> speech turns (works on a Twilio trial)'}`);
   log(`  Twilio number voice webhook (inbound, HTTP POST): ${config.publicUrl}/twiml/inbound`);
   log(`  Calls go to ........... ${maskPhone(config.twilio.borrower)} (your Verified_Number)`);
   log(`  Phone_Agent delegate .. ${chain.agentAddress}`);

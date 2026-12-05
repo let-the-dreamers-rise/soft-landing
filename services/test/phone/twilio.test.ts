@@ -117,7 +117,11 @@ describe('phone config', () => {
     expect(r.config.publicUrl).toBe('https://abc.trycloudflare.com');
     expect(r.config.relayUrl).toBe('wss://abc.trycloudflare.com/relay');
     expect(r.config.twilio.borrower).toBe('+919876543210');
-    expect(r.config.twilio.record).toBe(true);
+    expect(r.config.mode).toBe('gather');
+    expect(r.config.twilio.record).toBe(false);
+    const relay = loadPhoneConfig({ ...good, PHONE_MODE: 'relay' });
+    expect(relay.ok && relay.config.twilio.record).toBe(true);
+    expect(loadPhoneConfig({ ...good, PHONE_MODE: 'stream' }).ok).toBe(false);
     expect(r.config.maxCallsPerHour).toBe(6);
     expect(r.config.chain.rpcUrl).toBe('https://testnet.hashio.io/api');
     expect(r.config.llm.geminiPriceIn).toBe(0);

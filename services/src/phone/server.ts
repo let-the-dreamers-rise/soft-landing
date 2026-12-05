@@ -6,6 +6,7 @@
  *   POST /twiml/inbound            TwiML for a call to the Twilio number (Verified_Number only)
  *   POST /twilio/status            call status callbacks
  *   POST /twilio/recording         recording-ready callbacks
+ *   POST /twiml/gather             one speech turn in gather mode (trial accounts)
  *   WS   /relay                    ConversationRelay socket (signed handshake)
  * Ours:
  *   POST /trigger                  { loanId, reason } with `Authorization: Bearer PHONE_TRIGGER_SECRET`
@@ -22,12 +23,15 @@ import type { CallLog } from './callLog.js';
 import { CallSession, type SessionDeps } from './callSession.js';
 import { maskPhone, normaliseE164 } from './config.js';
 import { FINAL_STATUSES, type CallScheduler, type Dialer } from './dialer.js';
+import { GatherCalls } from './gather.js';
 import { isValidTwilioSignature, param, parseForm, type TwilioParams } from './twilioSignature.js';
 import { NO_LOAN, NOT_YOUR_LINE, relayTwiml, sayAndHangUp } from './twiml.js';
 
 export const MAX_BODY_BYTES = 64 * 1024;
 
 export interface ServerOptions {
+  /** relay: ConversationRelay WebSocket (upgraded accounts). gather: <Say>/<Gather> turns (works on trial accounts). */
+  mode: 'relay' | 'gather';
   publicUrl: string;
   relayUrl: string;
   authToken: string;
@@ -97,6 +101,22 @@ export function createPhoneServer(o: ServerOptions): PhoneServer {
   const seenSessions = new Set<string>();
 
   const signedUrl = (req: IncomingMessage) => `${o.publicUrl}${req.url ?? '/'}`;
+  const gather =
+    o.mode === 'gather'
+      ? new GatherCalls({
+          publicUrl: o.publicUrl,
+          voice: o.voice,
+          session: {
+            ...o.session,
+            defaultLoanId: () => o.scheduler.lastLoanId ?? o.defaultLoanId(),
+            onConnected: ({ callSid, loanId }) => {
+              seenSessions.add(callSid);
+              o.scheduler.connected(callSid, loanId);
+            },
+            onEnded: ({ callSid }) => o.scheduler.ended(callSid || null),
+          },
+        })
+      : null;
 
   async function twilioPost(req: IncomingMessage, res: ServerResponse): Promise<TwilioParams | null> {
     if (req.method !== 'POST') {
@@ -139,6 +159,7 @@ export function createPhoneServer(o: ServerOptions): PhoneServer {
       if (!params) return;
       const loanId = loanFromQuery(req);
       if (!loanId) return xml(res, sayAndHangUp(NO_LOAN));
+      if (gather) return xml(res, await gather.start(param(params, 'CallSid') ?? 'unknown-call', loanId, 'outbound', param(params, 'From') ?? '', param(params, 'To') ?? ''));
       return xml(res, relayTwiml({ relayUrl: o.relayUrl, loanId, direction: 'outbound', voice: o.voice }));
     }
 
@@ -152,7 +173,16 @@ export function createPhoneServer(o: ServerOptions): PhoneServer {
       }
       const loanId = o.scheduler.lastLoanId ?? o.defaultLoanId();
       if (!loanId) return xml(res, sayAndHangUp(NO_LOAN));
+      if (gather) return xml(res, await gather.start(param(params, 'CallSid') ?? 'unknown-call', loanId, 'inbound', from, param(params, 'To') ?? ''));
       return xml(res, relayTwiml({ relayUrl: o.relayUrl, loanId, direction: 'inbound', voice: o.voice }));
+    }
+
+    if (path === '/twiml/gather') {
+      const params = await twilioPost(req, res);
+      if (!params) return;
+      if (!gather) return xml(res, sayAndHangUp('This line is not in gather mode. Goodbye.'));
+      const twiml = await gather.turn(param(params, 'CallSid') ?? '', param(params, 'SpeechResult'));
+      return xml(res, twiml ?? sayAndHangUp('This call has ended. Goodbye.'));
     }
 
     if (path === '/twilio/status') {
@@ -168,7 +198,10 @@ export function createPhoneServer(o: ServerOptions): PhoneServer {
           o.log.emit({ callId: callSid, loanId, dir, event: 'ended', text: `Call ${status === 'completed' ? 'ended' : `not connected (${status})`}.` });
         }
       }
-      if (FINAL_STATUSES.has(status)) o.scheduler.ended(callSid);
+      if (FINAL_STATUSES.has(status)) {
+        o.scheduler.ended(callSid);
+        if (callSid) gather?.end(callSid);
+      }
       return send(res, 204, '');
     }
 

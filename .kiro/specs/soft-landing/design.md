@@ -146,4 +146,72 @@ sequenceDiagram
   Note over P: revealEnd reached
   S->>P: finalize(roundId)
   V->>V: "land it" → read-back → "confirm"
-  V->
+  V->>P: accept(roundId) as Agent_Delegate
+```
+
+## Phone call (Requirement 27, task 19)
+
+The hero moment is a real phone ringing. Twilio Programmable Voice places the call and ConversationRelay does speech-to-text and text-to-speech. Our Phone_Call_Service does the thinking with exactly the code the Call_Screen uses.
+
+### Components
+
+| Module | Responsibility |
+|---|---|
+| `packages/core/src/voice/*` | The conversation state machine, reply templates, number formatting, number guard, pool reader and live executor, moved from `apps/web/src/lib` so the browser and the phone share one implementation. The web files re-export them. |
+| `services/src/phone/config.ts` | Reads and validates env: TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_PHONE_NUMBER, BORROWER_PHONE_NUMBER, PHONE_PUBLIC_URL, PHONE_AGENT_PRIVATE_KEY, PHONE_TRIGGER_SECRET, pool and topic ids. |
+| `twilioSignature.ts` | X-Twilio-Signature: HMAC-SHA1 over the public URL plus sorted POST params, base64, constant-time compare. Also used for the WebSocket handshake. |
+| `twiml.ts` | XML-escaped TwiML builders: outbound/inbound `<Connect><ConversationRelay>`, the "not your line" reply. |
+| `relayProtocol.ts` | Parses ConversationRelay messages (setup, prompt, interrupt, dtmf, error) and builds outbound `text` and `end` messages. Unknown or malformed messages are dropped. |
+| `callSession.ts` | One call: queues prompts, reads a fresh LoanSnapshot, runs `step()`, the "top up how much" follow-up, the Phone_Brain, the executor; announces round changes during the call; emits Call_Events. |
+| `brain.ts` | Phone_Brain: Anthropic Messages API, then Gemini `generateContent`, then templates. 2 s timeout, number guard, command-word guard, cost to the Agent_Ledger. |
+| `dialer.ts` | Twilio REST `Calls.json` with `Record=true`, status and recording callbacks; per-round dedupe, one active call, hourly cap. |
+| `callLog.ts` | Serialised HCS submits of Call_Events to the Call_Topic plus an in-process event bus for the SSE stream. |
+| `server.ts` | `node:http` + `ws`: `/twiml/outbound`, `/twiml/inbound`, `/twilio/status`, `/twilio/recording`, `/trigger` (bearer secret), `/events` (SSE), `/healthz`, WebSocket `/relay`. |
+| `maydayWatch.ts` | Polls the Bid_Topic on the mirror node and dials on a Mayday for a Loan whose delegate is the Phone_Agent. |
+
+### Who signs
+
+The Phone_Agent has its own key (PHONE_AGENT_PRIVATE_KEY). Judge_Mode can open a Loan whose Rescue_Mandate names the Phone_Agent's address as Agent_Delegate (`{ action: 'create', phone: true }` when the web server has PHONE_AGENT_ADDRESS). The Mandate_Guard checks `sender == delegate` exactly as on the Call_Screen, and the pool checks the per-command limit and reserve again on chain. Anything over the voice limit is refused on the call and left for the Borrower's wallet in the Cockpit_UI. The Phone_Agent key never signs for any other loan, and the Borrower key never sits on the phone server.
+
+### Call flow
+
+```mermaid
+sequenceDiagram
+  participant J as Judge_Mode (/api/judge)
+  participant P as Phone_Call_Service
+  participant T as Twilio
+  participant B as Borrower's phone
+  participant H as Hedera testnet
+  J->>H: startCrash
+  J->>P: POST /trigger {loanId} (bearer secret)
+  P->>T: Calls.json To=Verified_Number Record=true
+  T->>B: ring (trial announcement first)
+  T->>P: POST /twiml/outbound (signed)
+  P-->>T: <Connect><ConversationRelay url=wss://…/relay>
+  T->>P: WebSocket /relay (signed handshake), setup
+  P->>H: read loan, round, bids
+  P-->>T: text "Your loan is about to be liquidated…"
+  B->>T: "land it"
+  T->>P: prompt "Land it."
+  P-->>T: read-back "Land it and accept the rescue. Say confirm to proceed."
+  B->>T: "confirm"
+  P->>H: Mandate_Guard on fresh read, accept(roundId) as Agent_Delegate
+  P-->>T: "Landed… health factor is now 1.25"
+  P->>H: Call_Events to Call_Topic (HCS)
+```
+
+### Latency budget (reply within 2.5 s)
+
+ConversationRelay STT end-of-speech, then a pool read (about 300 to 700 ms on hashio), then the template is ready at once. Only open questions and the risk and do-nothing answers go to the Phone_Brain, with a 2 s timeout. Read-backs, refusals, confirmations and the countdown are always templates, as on the Call_Screen.
+
+### Trust and limits
+
+- Twilio sees the audio and the transcript. Transcripts are posted to a public testnet HCS topic, with phone numbers masked to the last 4 digits. This is a demo choice; a production version would hash or encrypt transcripts.
+- A trial account can only call Verified_Numbers and plays a trial announcement first. The free tunnel URL changes on every restart, so PHONE_PUBLIC_URL is set at start-up.
+- Vercel cannot hold WebSockets, so the Phone_Call_Service runs locally behind the tunnel for the demo.
+
+### Testing
+
+- fast-check: for any sequence of transcripts and snapshots, no execute effect without read-back, confirm and guard approval; nothing over the mandate ever executes.
+- Recorded ConversationRelay messages (setup, prompt, interrupt, error) drive a real `ws` client against the server with a fake dialer, fake chain and fake HCS.
+- TwiML snapshots and signature vectors checked against the official `twilio` package. No real calls in tests.

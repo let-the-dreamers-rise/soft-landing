@@ -57,7 +57,7 @@ export type ServicesConfig = {
 export type LoadResult = { ok: true; config: ServicesConfig } | { ok: false; missing: string[]; errors: string[] };
 
 type AgentsFile = {
-  topics?: { decision?: string; ledger?: string; identity?: string };
+  topics?: { bid?: string; decision?: string; ledger?: string; identity?: string };
   desks?: { inference?: string; data?: string };
   agents?: AgentProfile[];
 };
@@ -96,8 +96,6 @@ export function loadConfig(env: Record<string, string | undefined>, readFile: (p
     errors.push(`deployments (${deploymentsPath}): ${(e as Error).message}. Run contracts/script/Deploy.s.sol first.`);
   }
 
-  const bidTopicId = need('BID_TOPIC_ID');
-  if (bidTopicId && !ACCOUNT_RE.test(bidTopicId)) errors.push('BID_TOPIC_ID must look like 0.0.12345');
   const operatorId = need('OPERATOR_ID');
   const operatorKey = need('OPERATOR_KEY');
   const serviceKey = need('EVM_PRIVATE_KEY');
@@ -106,6 +104,8 @@ export function loadConfig(env: Record<string, string | undefined>, readFile: (p
   // Agents: profiles from the setup file, keys from env.
   const agentsPath = env['AGENTS_FILE'] || repoPath('deployments/agents-testnet.json');
   const file = readJson<AgentsFile>(agentsPath);
+  const bidTopicId = env['BID_TOPIC_ID']?.trim() || file?.topics?.bid || need('BID_TOPIC_ID');
+  if (bidTopicId && !ACCOUNT_RE.test(bidTopicId)) errors.push('BID_TOPIC_ID must look like 0.0.12345');
   const agents: AgentConfig[] = [];
   if (!file?.agents?.length) {
     errors.push(`no agents in ${agentsPath}. Run: pnpm --filter @soft-landing/services agents:setup`);

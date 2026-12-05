@@ -1,6 +1,6 @@
 /**
  * Creates the agent economy on Hedera TESTNET:
- * - the Decision_Topic, the Agent_Identity topic and (if missing) the Agent_Ledger topic;
+ * - the Bid_Topic, the Decision_Topic, the Agent_Identity topic and the Agent_Ledger topic (each only if not set in env);
  * - one Hedera account per agent (ECDSA key with EVM alias, so the same account bids on the pool),
  *   funded from the operator with AGENT_START_HBAR (default 5) test HBAR;
  * - deployments/agents-testnet.json (public data) and deployments/project-accounts.json;
@@ -37,7 +37,7 @@ async function main() {
     agents: [],
   };
 
-  const topic = async (key: 'decision' | 'ledger' | 'identity', envName: string, memo: string) => {
+  const topic = async (key: 'bid' | 'decision' | 'ledger' | 'identity', envName: string, memo: string) => {
     if (file.topics[key]) return;
     const fromEnv = process.env[envName];
     if (fromEnv) { file.topics[key] = fromEnv; return; }
@@ -45,6 +45,7 @@ async function main() {
     file.topics[key] = t.topicId;
     console.log(`${memo}: ${t.topicId} ${t.hashscanUrl}`);
   };
+  await topic('bid', 'BID_TOPIC_ID', 'Soft Landing Bid_Topic (Mayday and tlock-sealed bids)');
   await topic('decision', 'DECISION_TOPIC_ID', 'Soft Landing Decision_Topic (sealed Decision_Records, fleet events)');
   await topic('ledger', 'LEDGER_TOPIC_ID', 'Soft Landing Agent_Ledger (agent revenue and costs)');
   await topic('identity', 'IDENTITY_TOPIC_ID', 'Soft Landing Agent_Identity (HCS-14 UAIDs)');

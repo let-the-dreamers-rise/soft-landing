@@ -33,7 +33,7 @@ Things an AI run could not do: missing secrets, accounts, recordings, or decisio
 1. **Two Tachi Signet keys with signet sats.** Generate two 32-byte hex keys, fund both from the Tachi signet faucet, and set `TACHI_BORROWER_KEY` and `TACHI_AGENT_KEY` in `.env`. Then run `forge build --root contracts` and `pnpm --filter @soft-landing/services tachi` with `HEDERA_LOAN_ID`, `BID_TOPIC_ID`, `DECISION_TOPIC_ID`, `OPERATOR_ID` and `OPERATOR_KEY` set. This deploys the RescueVault, makes one allowed and one rejected action, and writes `deployments/tachi-signet.json`. **Unblocks:** task 16.3, the Tachi rows of the README, and the `/tachi` panel (copy the vault, borrower and two tx hashes into the `NEXT_PUBLIC_TACHI_*` variables).
    - The signet RPC is up and the deploys fit the gas cap: a read-only simulation measured VaultToken at 415,076 gas and RescueVault at 791,003.
 2. **Hedera operator** (`OPERATOR_ID`, `OPERATOR_KEY`, from portal.hedera.com, 100 free HBAR a day). Needed by the deploy, the HCS topics, and the quote-sale and vault-proposal messages.
-3. **One Hedera testnet account per rescuer agent**, for `QUOTE_AGENTS` (`name:account:minBps:maxBps[:priceTinybars]`). Quote payments settle to these accounts, so they must be the agents' own accounts.
+3. **One Hedera testnet account per rescuer agent**, for `QUOTE_AGENTS` (use the accounts `agents:setup` created, from `deployments/agents-testnet.json`) (`name:account:minBps:maxBps[:priceTinybars]`). Quote payments settle to these accounts, so they must be the agents' own accounts.
 4. **A buyer account for the x402 demo** (`BUYER_ACCOUNT_ID`, `BUYER_PRIVATE_KEY`): ideally an account owned by someone outside the team, so the sale is real External_Revenue. Then run `pnpm buy-quote -- --url <quote url>`. Without it, the quote API is tested only against a fake facilitator (plus a live 402 check against Blocky402).
 
 ### Deploy outputs the README is waiting for
@@ -44,7 +44,7 @@ The README marks each missing value **pending**. Fill these in when the other ru
 - Bid_Topic, Agent_Ledger and Decision_Topic ids.
 - The `PROJECT_ACCOUNTS` list: operator, Judge_Mode funder, watcher, settler, Fleet_Manager, every agent, and the Tachi keys.
 - The live Vercel URL, the public quote API URL, and the Sepolia ENS root and fleet names.
-- `/api/judge/crash`: the own-wallet panel posts `{ loanId, mode: "own-wallet" }` to it. The Judge_Mode run (task 10.5) must accept this route, or the panel's `crashEndpoint` prop must point to its route.
+- ~~`/api/judge/crash`~~ Done on main: the own-wallet panel posts `{ action: "crash", loanId, mode: "own-wallet" }` to `/api/judge`.
 
 ### Only Ash can do these
 
@@ -64,8 +64,8 @@ No secrets were available in this worktree (no `.env`), so nothing was written o
 3. **ENS on Sepolia**: a Sepolia wallet key in `SEPOLIA_PRIVATE_KEY` with Sepolia ETH from a faucet. Register the root name (for example `softlanding.eth`, set `ENS_ROOT`) once by hand on https://sepolia.app.ens.domains with that wallet. The ENSv2 ETH Registrar takes payment in ERC-20s, and Sepolia has MockUSDC/MockDAI for this. The ENS App sets the wallet's Permissioned Resolver on the name. Then run `pnpm --filter @soft-landing/services ens:fleet`.
 4. **HBAR price for the ledger**: set `HBAR_USD_MICROS` (for example `50000` for $0.05). It converts HBAR costs to the ledger's micro-USD unit and is labelled an estimate.
 5. **Web env on Vercel**: `NEXT_PUBLIC_LEDGER_TOPIC_ID`, `NEXT_PUBLIC_DECISION_TOPIC_ID`, `NEXT_PUBLIC_ENS_ROOT`, `NEXT_PUBLIC_IDENTITY_REGISTRY` (all public ids).
-6. **Navigation**: `/agents` and `/crash` exist but no header link was added, because the header belongs to the UI run. Link them from the cockpit when merging.
-7. **Wiring**: the services entry point (task 7.4, another run) should call `runRescuerRound()` from `services/src/agents/index.ts` on each Mayday and start `startDataDesk()`.
+6. ~~**Navigation**~~ Done on main: the header links Cockpit, Agents, Dec 3 crash, Replay and Tachi vault.
+7. ~~**Wiring**~~ Done on main: `pnpm services` runs `runRescuerRound()` on each Mayday for every rescuer the ENS fleet lists, starts the x402 data desk on `DATA_DESK_PORT` (8403), and posts each winning agent's revenue to the Agent_Ledger.
 
 ## From the winner benchmark run (Dec 6)
 

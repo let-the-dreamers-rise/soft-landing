@@ -41,6 +41,11 @@ describe('loadConfig', () => {
     const r = loadConfig({ ...full, HBAR_USD_MICROS: '170000' }, files());
     expect(r.ok && r.config.economy).toMatchObject({ ledgerTopicId: '0.0.901', decisionTopicId: '0.0.900', inferenceDesk: '0.0.7002', hbarUsdMicros: 170_000n });
   });
+  it('takes the Bid_Topic from the setup file when BID_TOPIC_ID is unset', () => {
+    const withBid = JSON.stringify({ ...JSON.parse(agentsFile), topics: { bid: '0.0.777' } });
+    const r = loadConfig({ ...full, BID_TOPIC_ID: '' }, (p) => (p.endsWith('agents-testnet.json') ? withBid : files()(p)));
+    expect(r.ok && r.config.bidTopicId).toBe('0.0.777');
+  });
   it('lists every missing secret instead of crashing', () => {
     const r = loadConfig({}, files());
     expect(r.ok).toBe(false);

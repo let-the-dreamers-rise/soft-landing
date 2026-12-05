@@ -36,7 +36,7 @@ export function need(name: string): string {
 
 export type AgentRecordFile = {
   network: 'testnet';
-  topics: { decision?: string; ledger?: string; identity?: string };
+  topics: { bid?: string; decision?: string; ledger?: string; identity?: string };
   identityRegistry?: string;
   desks: { inference: string; data: string };
   agents: (AgentProfile & { identity?: { agentId: string; uaid: string; registerTx: string; hcsMessage: string } })[];

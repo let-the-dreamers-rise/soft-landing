@@ -29,9 +29,9 @@ Upgrading needs a card, which breaks the spend-nothing rule, so I left that deci
 | 19.5 | `CallSession`: opening ("about to be liquidated", HF, round), questions, read-back and confirm, "top up" then "how much", executor, refusal over the voice limit, live round notices, goodbye, Call_Events | `9ed1673` |
 | 19.6 | fast-check property over 3,000 random transcript and loan-state sequences: every execute was read back, confirmed and guard-approved, and within both limits (the test also checks it really hits the execute and wallet paths) | `28cab4b` |
 | 19.7 | Twilio REST dialer (status and recording callbacks), scheduler (one call per round, one active call, hourly cap, crash-then-Mayday dedupe), Mayday watch for loans whose delegate is the Phone_Agent | `a3deef3` |
-| 19.8 | `pnpm phone`: signed webhooks, signed `/relay` WebSocket, `/trigger` (bearer), SSE `/events`, `/calls/recent`, `/healthz`, inbound only from the Verified_Number, frame capture with masked numbers; live Hedera wiring; `phone:keygen`, `phone:topic`. Then gather mode | `8200ddc`, `e370bd9`, `a1b5f75` |
+| 19.8 | `pnpm phone`: signed webhooks, signed `/relay` WebSocket, `/trigger` (bearer), SSE `/events`, `/calls/recent`, `/healthz`, inbound only from the Verified_Number, frame capture with masked numbers; live Hedera wiring; `phone:keygen`, `phone:topic`. Then gather mode | `8200ddc`, `e370bd9`, `e4def40` |
 | 19.9 | Judge mode "Get a test loan (agent calls my phone)": the mandate names the Phone_Agent, no key reaches the browser, and the crash rings the phone. Cockpit **Phone call** panel: status, duration, transcript, intents, HashScan tx links, HCS links, recording label, from the Call_Topic and the SSE stream. The browser call screen stays quiet on phone loans | `2767c3b`, `1d78aea` |
-| 19.10 | `docs/PHONE_CALL.md`, `.env.example`, `docs/NEEDS_ASH.md` items 7 to 15, `docs/DEMO_SCRIPT.md` (hero is the phone ringing and the live conversation), this report | this commit |
+| 19.10 | `docs/PHONE_CALL.md`, `.env.example`, `docs/NEEDS_ASH.md` items 7 to 15, `docs/DEMO_SCRIPT.md` (hero is the phone ringing and the live conversation), this report | `a1b5f75`, `6631dd2` |
 
 ## Tests (all green)
 

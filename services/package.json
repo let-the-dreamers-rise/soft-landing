@@ -8,12 +8,14 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
+    "tachi": "tsc -p tsconfig.json && node --env-file-if-exists=../.env dist/tachi/main.js",
     "quote": "tsc -p tsconfig.json && node --env-file-if-exists=../.env dist/quote/main.js",
     "start": "node -e \"console.log('services: not implemented yet (task 7.4)')\""
   },
   "dependencies": {
     "@hashgraph/hedera-agent-kit": "4.2.0",
     "@hiero-ledger/sdk": "2.91.0",
+    "@noble/curves": "1.9.7",
     "@soft-landing/core": "workspace:*",
     "@tachibtc/tachi-sdk-ts": "0.3.0",
     "@x402/core": "2.33.0",

@@ -27,3 +27,11 @@ The README marks each missing value **pending**. Fill these in when the other ru
 - **Demo video**, 2 to 4 minutes, in your own voice, not sped up ([docs/DEMO_SCRIPT.md](DEMO_SCRIPT.md)). Link it at the top of the README. **Unblocks:** task 13.1.
 - **Founder story** in `docs/STARTUP.md` (it says not to let an agent write it), and the **startup-track rules** pasted from the ETHGlobal dashboard. **Unblocks:** task 13.4.
 - **Prompts from the other three parallel runs** and any spec-editing prompts, added to [docs/AI_USE.md](AI_USE.md).
+
+## From the winner benchmark run (Dec 6)
+
+- **Outreach for external users.** Post the message in [docs/PITCH.md](PITCH.md#outreach-for-real-external-users) once the quote API and the live URL are up. Hedera's rubric gives 35% to Success and Validation, and Most Profitable Agent counts only revenue from accounts we do not control. Today that count is zero.
+- **Hero GIF.** After recording, cut 6 to 8 seconds (bids decrypt, "land it", Saved counter) to `docs/media/hero.gif` and replace the placeholder at the top of the README.
+- **Carrier call, yes or no.** The phone "rings" through the web app (ringtone and vibration, full screen from the home screen via the new manifest). A real incoming carrier call would be closer to Tap2ETH's physical moment, but telephony APIs need an account and their free trials have terms; the spend-nothing rule says ask you first. Default: no carrier call.
+- **License.** The repo is now MIT. If you prefer Apache-2.0 (adds a patent grant) or a source-available license for the startup, swap `LICENSE` before the repo goes public.
+- **Submission text.** [docs/PITCH.md](PITCH.md) has the description, how-it's-made and partner notes. Fill each `<…>` with a real link and delete any sentence whose proof is not live.

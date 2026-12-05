@@ -76,7 +76,7 @@ export function createLiveJudgeChain(cfg: LiveJudgeEnv): JudgeChain {
     crashActive: () => pub.readContract({ address: cfg.feed, abi: feedAbi, functionName: 'crashActive' }),
     async getLoan(loanId): Promise<JudgeLoanState> {
       const l = await pub.readContract({ address: cfg.pool, abi: poolAbi, functionName: 'getLoan', args: [loanId] });
-      return { borrower: l.borrower, collateral: l.collateral, debt: l.debt, openRoundId: l.openRoundId };
+      return { borrower: l.borrower, collateral: l.collateral, debt: l.debt, openRoundId: l.openRoundId, delegate: l.mandate.delegate };
     },
     async openLoan(terms) {
       const txs: TxRef[] = [];

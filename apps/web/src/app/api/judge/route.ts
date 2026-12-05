@@ -6,6 +6,7 @@ import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { createLiveJudgeChain, judgeEnv } from '@/lib/server/judge/chain';
 import { createJudgeHandler } from '@/lib/server/judge/handler';
 import { JudgeLimiter } from '@/lib/server/judge/limits';
+import { phoneLinkFromEnv } from '@/lib/server/phone';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -20,6 +21,8 @@ const env = judgeEnv();
 const handle = createJudgeHandler({
   chain: env ? createLiveJudgeChain(env) : null,
   limiter: new JudgeLimiter({ dailyBudgetTinybar: dailyBudgetTinybar() }),
+  // Phone loans and the crash-to-phone trigger (Req 27.1), when PHONE_AGENT_ADDRESS is set.
+  phone: phoneLinkFromEnv(),
   newDelegate: () => {
     const privateKey = generatePrivateKey();
     return { privateKey, address: privateKeyToAccount(privateKey).address };

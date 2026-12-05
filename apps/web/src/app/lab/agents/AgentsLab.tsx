@@ -5,7 +5,7 @@
  * page at /agents reads the same components from HCS, ENS and drand.
  */
 import { agentRecords, buildLeaderboard, DEFAULT_STRATEGIES, parseAgentContext, roundForEndTime, type AgentProfile, type DecisionRecord, type LedgerMessage, type ReceivedMessage, type SealedDecisionMessage } from '@soft-landing/core';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { AgentsBoardView } from '@/components/agents/AgentsBoard';
 import { groupByRound, readEconomyConfig } from '@/lib/agents/view';
 
@@ -64,16 +64,18 @@ const events = [
   received(DECISIONS, { type: 'fleet_event', v: 1, event: 'prune', ens: `volatility-hunter.rescuers.${ROOT}`, agent: '0.0.5003', netProfit: '-1150500', strategy: 'volatility-hunter', txRef: `0x${'cd'.repeat(32)}` }, now - 31),
 ];
 
+const RESOLVED_AT = new Date((now - 3600) * 1000).toISOString();
+const subscribeNoop = () => () => {};
+
 export function AgentsLab() {
   // Fixture times depend on the clock, so render on the client only (no hydration mismatch).
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const data = useMemo(
     () => ({
       cfg: readEconomyConfig({ NEXT_PUBLIC_LEDGER_TOPIC_ID: LEDGER, NEXT_PUBLIC_DECISION_TOPIC_ID: DECISIONS, NEXT_PUBLIC_ENS_ROOT: ROOT, NEXT_PUBLIC_IDENTITY_REGISTRY: REGISTRY }),
       ledger: { messages: ledger, error: null, loaded: true },
       decisions: { messages: [...decisions, ...events], error: null, loaded: true },
-      fleet: { agents: fleetAgents, resolvedAt: new Date(Date.now() - 3_600_000).toISOString(), cached: true, error: 'fixture: simulated Sepolia outage', loaded: true },
+      fleet: { agents: fleetAgents, resolvedAt: RESOLVED_AT, cached: true, error: 'fixture: simulated Sepolia outage', loaded: true },
       leaderboard: buildLeaderboard(ledger),
       rounds: groupByRound(decisions),
       events,

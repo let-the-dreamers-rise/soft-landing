@@ -65,7 +65,7 @@ export function CrashReplay() {
           Between {utc(replay.window.startUtc)} and {utc(replay.window.endUtc)} on Dec 3, the busiest two hours of the crash, these
           contracts liquidated <span className={`tnum ${styles.strong}`}>{usd(chainTotal)}</span> of debt
           {anyEstimate && <span className={styles.estimate}>Estimate</span>}. Every one was a standard liquidation: the
-          protocol's bonus went to the liquidator, and no borrower was asked first.
+          protocol’s bonus went to the liquidator, and no borrower was asked first.
         </p>
       </header>
 
@@ -127,7 +127,7 @@ export function CrashReplay() {
           </ol>
         </div>
         <aside className={styles.sentora}>
-          <p className="label">Sentora's count across DeFi lending</p>
+          <p className="label">Sentora’s count across DeFi lending</p>
           <dl>
             <div>
               <dt className="tnum">{usd(s.liquidatedTwoHoursUsd)}</dt>
@@ -150,7 +150,7 @@ export function CrashReplay() {
         </aside>
       </div>
       <p className={styles.method}>
-        {replay.method} Our chain figures cover the contracts listed; Sentora's cover more markets and a different time window,
+        {replay.method} Our chain figures cover the contracts listed; Sentora’s cover more markets and a different time window,
         so the two do not have to match.
       </p>
     </section>

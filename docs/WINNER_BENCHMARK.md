@@ -152,5 +152,57 @@ Status: **Done** = fixed in this run (see section 4). **Merge** = needs another 
 
 ### 4.1 What this run changed
 
-Filled in after the fixes in this run; see the verdict below.
+| Gap | Change | Where |
+|---|---|---|
+| G3, G7 | Judge path in 60 s, sponsor tracks at a glance, hero GIF slot, badges, one-command quickstart (`pnpm install && pnpm quickstart`, checked: `/lab/instruments` returns 200), `pnpm verify` | [README.md](../README.md), root `package.json` |
+| G4, G16, G18 | Demo script rebuilt around the phone call: one take, ring by 0:16, live questions, ciphertext, Peek fails, decrypt at zero, "land it" and "confirm", Saved counter with HashScan by 1:00. "Kept" for a rescue, "refunded" only for the liquidation auction. Timing budget for the beacon and the settler | [DEMO_SCRIPT.md](DEMO_SCRIPT.md) |
+| G6 | MIT license, contributing guide, CI running `forge build --sizes`, `forge test`, every Vitest suite and `next build` | `LICENSE`, `CONTRIBUTING.md`, `.github/workflows/ci.yml` |
+| G8, G10 | Submission description and how-it's-made, partner prize notes, a 4-minute live pitch, 15 judge questions with honest answers, and the outreach message for external users | [PITCH.md](PITCH.md) |
+| G14, G15 | OG card with the Dec 3 number in Fontshare type, SVG and iOS icons, a standalone web app manifest so the call screen opens full screen from the phone's home screen, a branded 404. Checked at 360 px (no horizontal scroll) and 1440 px | `apps/web/src/app/{opengraph-image,apple-icon,manifest,not-found}.tsx`, `icon.svg` |
+| G5, G1 to G3, G9, G11 to G13 | Exact fixes with checks, for the runs that own the code | [NEEDS_MERGE.md](NEEDS_MERGE.md) |
+
+Checks run on Dec 6: Vitest core 163, services 45, web 95, all pass; `next build` passes with the new routes (`/opengraph-image`, `/apple-icon`, `/icon.svg`, `/manifest.webmanifest`); Foundry 198 pass with the liquidation test file excluded, and 219 of 219 with the NEEDS_MERGE patch applied.
+
+### 4.2 Re-score
+
+| Axis | Before | After this run | After merge and deploy (projected) | Best winner |
+|---|---|---|---|---|
+| Originality | 9 | 9 | 9 | 9 |
+| Technicality | 6 | 6 | 9 | 10 (TARE) |
+| Practicality | 7 | 7 | 8 | 9 (Space Lord, Ketch) |
+| Usability | 3 | 4 | 8 | 9 |
+| WOW | 3 | 3 | 9 | 10 (Tap2ETH) |
+| Sponsor depth | 4 | 4 | 8 (9 with HTS or a Scheduled Transaction) | 9 |
+| Demo | 1 | 2 | 8 to 9 | 9 |
+| UI | 6 | 6 | 8 | 8 |
+| README/docs | 8 | 9 | 10 once every pending is a link | 10 (TARE) |
+| Tests | 6 | 6 (CI added, suite still red on this branch) | 9 | 10 (TARE) |
+| **Hedera rubric /100** | 38 | 45 (Execution 5, Pitch 7) | 65; 76 with real external users | 70 to 85 |
+
+Honest reading: this run raised what a judge reads (docs, pitch, repo hygiene, link previews) but not what a judge sees working. Docs alone cannot carry a Finalist slot. Every axis where we are still behind is behind because of running code and on-chain proof, which live in the other three runs and in Ash's keys and camera.
+
+### 4.3 Verdict
+
+**Would a judge who has seen 2,000 entries pick this branch, as it is on Dec 6, as the winner? No.** With no demo video and no live URL it would not get through the async first round, which sends only about the top 20% to live judging. A judge cannot score a design they cannot see run.
+
+**Would they pick the merged product, deployed and filmed? It is a real contender for Finalist, and a strong candidate for Hedera Smartest DeFi Agent and for Tachi.** The reasons:
+
+- It has the finalist pattern: one sentence ("agents bid to rescue your loan, you say land it"), one real number (Dec 3), and one physical moment (a phone ringing on the table).
+- The safety story is better than any agent in the benchmark. Space Lord's limits stop at read-only, and Zuno's at a policy gate. Here a spoken command cannot exceed a mandate the contract enforces.
+- The mechanism has no precedent among 18,693 projects.
+- Hedera's own prize text lists "a liquidation guardian" as an example idea. That makes the fit obvious, and it also means a Hedera judge will compare us with other liquidation agents. The sealed rescue auction and the refund are what make us different, so the video has to show both.
+
+**What exactly is still missing, in order of what loses the most points:**
+
+1. **The demo video** (Ash). Without it there is no submission. The hero must be one clean take that lands "land it" by 1:00.
+2. **A live deployment with real transactions** (deploy run plus Ash's operator key): the pool, three HCS topics filling up during judging, and a settlement tx on HashScan. This is 40% of the Hedera rubric (Execution and Success).
+3. **The agents, watcher and settler running end to end** (tasks 7.x, 11.3, 15.x). The hero cannot happen without them, and the settler must reveal within about 8 s of the beacon.
+4. **The landing page wired to live data** (task 9.2). Today it shows placeholders, and a judge's first click lands there.
+5. **The Foundry fix** in NEEDS_MERGE item 1, so CI is green and the "219 tests" badge is true on the merged branch.
+6. **At least a handful of real external counterparties**: other teams' agents buying quotes, or visitors opening loans with their own wallets. Most Profitable Agent requires it, and Validation is 15% of Hedera's score. Today the count is zero.
+7. **A replayable Dec 3 number** (Crash_Replay). It turns "our estimate" into a command anyone can rerun, which is what put TARE in the finals twice.
+8. **ENS doing real work** (tasks 12.5 to 12.7), or drop the ENS prize. A cosmetic ENS entry loses to ACL and claw2claw.
+9. **The founder story** (Ash) for the startup track, and the track's rules pasted from the dashboard.
+
+If items 1 to 6 land by the deadline, the projected score beats or ties every benchmark row except TARE's reproducibility and test count and Space Lord's mainnet traction. Mainnet is ruled out by the spend-nothing rule, so the answer to Space Lord is a testnet deployment that runs all through judging with visible external use. If items 1 to 3 do not land, Ash's own rule applies: it is better not to submit than to submit something that does not beat these winners.
 

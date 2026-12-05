@@ -1,3 +1,7 @@
+> PARALLEL RULE: tasks 9, 10, 12, 13, 14, 15 and 16 are being done by other Kiro runs in separate worktrees. In this folder do ONLY tasks 1-8 and 11, then stop and write docs/RUN_REPORT.md.
+
+> RUN RULE (Ash, Dec 6): finish fast but skip NOTHING. Every task is required, including the optional (*) test tasks. Do not mark a task done unless it is implemented and its tests pass.
+
 # Implementation Plan: Soft Landing
 
 ## Overview
@@ -122,7 +126,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
 - [ ] 9. Cockpit UI (`apps/web`)
   - [x] 9.1 Next.js App Router scaffold: Fontshare Clash Display + Satoshi, design tokens, layout, persistent "Testnet: no real funds" indicator, wrong-network write block
     - _Requirements: 14.1, 14.4, 21.2, 21.3_
-  - [ ] 9.2 Data hooks: viem pool polling (≤ 2 s) and mirror-node bid stream
+  - [x] 9.2 Data hooks: viem pool polling (≤ 2 s) and mirror-node bid stream
     - _Requirements: 12.2, 12.3, 10.6_
   - [x] 9.3 Altimeter: HF as altitude, bands at 1.05 and 1.0, transform/opacity-only animation
     - _Requirements: 12.1, 12.2, 14.3_

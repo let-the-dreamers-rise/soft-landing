@@ -33,7 +33,7 @@ async function main() {
   const file: AgentRecordFile = existing ?? {
     network: 'testnet',
     topics: {},
-    desks: { inference: process.env['INFERENCE_DESK_ACCOUNT'] ?? operatorId, data: process.env['DATA_DESK_ACCOUNT'] ?? operatorId },
+    desks: { inference: process.env['INFERENCE_DESK_ACCOUNT']?.trim() || operatorId, data: process.env['DATA_DESK_ACCOUNT']?.trim() || operatorId },
     agents: [],
   };
 

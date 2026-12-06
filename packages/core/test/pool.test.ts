@@ -40,3 +40,15 @@ describe('createPoolClient', () => {
   });
 });
 
+
+describe('PoolClient method names match the contract ABI', () => {
+  it('every read and write helper calls a function the LendingPool ABI has', async () => {
+    const { lendingPoolAbi } = await import('../src/pool.js');
+    const names = new Set(lendingPoolAbi.filter((x) => x.type === 'function').map((x) => (x as { name: string }).name));
+    for (const fn of ['loanCount', 'getLoan', 'healthFactor', 'getRound', 'getBids', 'roundPhase', 'repayQuote', 'bidCommitment', 'drandRoundForEndTime', 'openRescueRound', 'openLiquidation', 'commit', 'reveal', 'finalize', 'accept', 'settleAuto', 'settleLiquidation', 'backstopLiquidation', 'closeRound']) {
+      expect(names.has(fn), fn).toBe(true);
+    }
+    const c = createPoolClient({ deployments: parseDeployments(good), rpcUrl: 'http://127.0.0.1:1' });
+    expect(typeof c.roundPhase).toBe('function');
+  });
+});

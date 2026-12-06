@@ -266,14 +266,16 @@ async function scenario(ctx: Ctx, o: E2EOptions, summary: Record<string, unknown
     let roundId: bigint | undefined;
     while (Date.now() < deadline) {
       const wanted = o.scenario === 'rescue' ? 'rescue' : 'liquidation';
-      const ev = events.find((e) => e.kind === 'opened' && e.roundKind === wanted) as Extract<WatcherEvent, { kind: 'opened' }> | undefined;
+      // Our loan only: older loans on the shared simulated feed may open rounds of their own.
+      const ev = events.find((e) => e.kind === 'opened' && e.roundKind === wanted && e.loanId === loanId) as Extract<WatcherEvent, { kind: 'opened' }> | undefined;
       roundId = ev?.roundId;
       if (roundId) {
         const round = await servicePool.getRound(roundId);
-        if (o.scenario === 'rescue' && round.finalized && round.state === 'Open') break;
+        // Consent opens when every bid is revealed (early close) or at revealEnd; accept finalizes itself.
+        if (o.scenario === 'rescue' && round.state === 'Open' && (await servicePool.roundPhase(roundId)) === 'Consent') break;
         if (round.state !== 'Open') break;
       }
-      await sleep(1000);
+      await sleep(500);
     }
     if (!roundId) throw new Error('no round opened');
     summary['roundId'] = roundId.toString();

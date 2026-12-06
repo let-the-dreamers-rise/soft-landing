@@ -135,7 +135,7 @@ export type PoolClient = {
   healthFactor(loanId: bigint): Promise<bigint>;
   getRound(roundId: bigint): Promise<Round>;
   getBids(roundId: bigint): Promise<PoolBid[]>;
-  PoolRoundPhaseNames(roundId: bigint): Promise<(typeof PoolRoundPhaseNames)[number]>;
+  roundPhase(roundId: bigint): Promise<(typeof PoolRoundPhaseNames)[number]>;
   price(): Promise<bigint>;
   feedIsSimulated(): Promise<boolean>;
   crashActive(): Promise<boolean>;
@@ -217,8 +217,8 @@ export function createPoolClient(opts: PoolClientOptions): PoolClient {
       const bids = await read<readonly Record<string, unknown>[]>('getBids', [roundId]);
       return bids.map(normalizeBid);
     },
-    async PoolRoundPhaseNames(roundId) {
-      const n = Number(await read<number>('PoolRoundPhaseNames', [roundId]));
+    async roundPhase(roundId) {
+      const n = Number(await read<number>('roundPhase', [roundId]));
       return PoolRoundPhaseNames[n] ?? 'None';
     },
     async price() {

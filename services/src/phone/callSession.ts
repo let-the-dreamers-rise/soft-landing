@@ -306,6 +306,7 @@ export class CallSession {
       const extra = this.deps.extraFacts ? await withTimeout(this.deps.extraFacts(this.loanId ?? ''), 1200).catch(() => [] as string[]) : [];
       const a = await this.deps.brain.answer(text, [...factSheet(s, now), ...extra]);
       if (a.text) lines = [{ kind: 'reply', text: a.text }];
+      else console.log(`[brain] answer fell back to the template: ${a.reason ?? 'unknown'} after ${a.ms} ms`);
     } else {
       lines = await Promise.all(
         lines.map(async (l) => {

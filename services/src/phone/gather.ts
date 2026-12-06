@@ -18,7 +18,7 @@ import type { RelayOut } from './relayProtocol.js';
 import { RELAY_HINTS, xmlEscape } from './twiml.js';
 
 /** Twilio gives a TwiML fetch 5 s; answer well before that. */
-export const TURN_BUDGET_MS = 3800;
+export const TURN_BUDGET_MS = 4700;
 /** The trial ends a call after 10 action hops; say goodbye before Twilio cuts us off. */
 export const MAX_TURNS = 9;
 export const NO_SPEECH = "I didn't hear anything. You can ask how your loan is, what the bids are, or say land it.";

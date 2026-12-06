@@ -1,0 +1,25 @@
+{
+  "_source": "Dial response from https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming; error envelope from https://developers.telnyx.com/api-reference/call-commands/dial.md (Errors schema) and code 90018 from https://developers.telnyx.com/data/api-errors.json. Copied Dec 6, 2026.",
+  "dialResponse": {
+    "data": {
+      "call_control_id": "v2:T02llQxIyaRkhfRKxgAP8nY511EhFLizdvdUKJiSw8d6A9BborherQ",
+      "call_leg_id": "2dc6fc34-f9e0-11ea-b68e-02420a0f7768",
+      "call_session_id": "2dc1b3c8-f9e0-11ea-bc5a-02420a0f7768",
+      "is_alive": false,
+      "record_type": "call"
+    }
+  },
+  "hangupResponse": { "data": { "result": "ok" } },
+  "errorAuth": {
+    "errors": [
+      {
+        "code": "10009",
+        "title": "Authentication failed",
+        "detail": "The required authentication headers were either invalid or not included in the request."
+      }
+    ]
+  },
+  "errorCallEnded": {
+    "errors": [{ "code": "90018", "title": "Call has already ended", "detail": "This call is no longer active and can't receive commands." }]
+  }
+}

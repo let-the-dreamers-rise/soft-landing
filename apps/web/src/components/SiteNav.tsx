@@ -12,7 +12,6 @@ export const NAV_LINKS = [
   { href: '/agents', label: 'Agents' },
   { href: '/crash', label: 'Dec 3 crash' },
   { href: '/replay', label: 'Replay' },
-  { href: '/tachi', label: 'Tachi vault' },
   { href: '/judge', label: 'Judge' },
 ] as const;
 

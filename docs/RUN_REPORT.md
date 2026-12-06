@@ -1,128 +1,87 @@
 # Run report (main)
 
-Branch `main`, Dec 6, 2026. Not pushed. No mainnet, no money spent: every network action was a read, a dry-run simulation, or a local anvil chain with chain id 296.
+Branch `main`, Dec 6, 2026. Not pushed. Hedera testnet and Sepolia only; no mainnet, no money. What Ash still has to do is one list in [NEEDS_ASH.md](NEEDS_ASH.md).
 
-This run did tasks 1 to 8 and 11, merged the three parallel runs (`kiro/ui`, `kiro/ext`, `kiro/agents`) into `main`, wired their pieces together, and wrote the sponsor checklist. The other runs' own reports are kept: [RUN_REPORT_ui.md](RUN_REPORT_ui.md), [RUN_REPORT_ext.md](RUN_REPORT_ext.md), [RUN_REPORT_agents.md](RUN_REPORT_agents.md).
+## Status
 
-**Status in one line:** 78 of 101 checkboxes in `tasks.md` are ticked. Every open item is blocked on a secret, a deploy output, or something only Ash can do. The code for all of them is written and tested.
+- **Live on Hedera testnet and Sepolia.** Market v2, identity registry, four HCS topics, five agents with their own accounts, the ENS fleet under `softlanding.eth`. Every contract is Sourcify-verified (exact match). Live rescue and liquidation ran end to end; the Fleet_Manager pruned and replaced three rescuers on Sepolia, and the next rescue was won by an ENS-discovered replacement. Links: README "Deployed addresses" and [docs/live](live).
+- **Tasks:** 102 checkboxes ticked, 10 open. Each open one is listed below with its reason.
+- **Sponsors:** Hedera and ENS are submitted; Tachi is not ([SPONSOR_FIT.md](SPONSOR_FIT.md)). Checklist with a link per line: [SPONSOR_CHECKLIST.md](SPONSOR_CHECKLIST.md).
 
-## Test status on `main`
+## Tests (every command run with a 5-minute limit)
 
-| Suite | Command | Result |
-|---|---|---|
-| Contracts | `cd contracts && forge test` | 228 passed, 14 suites |
-| Core | `pnpm --filter @soft-landing/core test` | 177 passed, 1 skipped (live drand check) |
-| Services | `pnpm --filter @soft-landing/services test` | 129 passed, 2 skipped (live Blocky402 and Tachi checks, opt-in with `LIVE_X402=1`, `LIVE_TACHI=1`) |
-| Web unit | `pnpm --filter @soft-landing/web test` | 172 passed |
-| Web layout | `cd apps/web && pnpm exec playwright test` | 20 passed: `/`, `/replay`, `/lab/instruments`, `/lab/call`, `/agents`, `/crash`, `/tachi` at 360 and 1440 px, plus the judge and replay flows |
-| Web build | `cd apps/web && pnpm exec next build` | passes, 13 routes |
-| Typecheck | `pnpm -r typecheck`, `pnpm --filter @soft-landing/services typecheck:scripts` | clean |
-| Local end-to-end | `pnpm e2e:local`, `pnpm e2e:local --liquidation` | both complete (below) |
-
-### Local end-to-end (anvil, chain id 296, real drand quicknet)
-
-- **Rescue:** the price falls from 60,000 to 49,500 (labelled crash simulation). The Watcher opens a round, three rescuers each post a tlock-sealed bid and a commitment, the Settler decrypts all three after the beacon and reveals them, the lowest fee (undercutter, 29 bps) wins, the Agent_Delegate accepts ("land it"), and the HF lands at exactly 1.200.
-- **Liquidation:** a gap-down to 46,000 puts the HF below 1. Two liquidators bid sealed discounts (600 and 200 bps), the 200 bps bid wins, and the borrower gets 0.0668 tBTC of unused bonus back in the settlement transaction.
-
-These runs are local, not testnet proof. They show that the contracts, Agent Kit tools, tlock sealing and the settler work together.
-
-## Tasks done by this run
-
-| Task | What |
+| Suite | Result |
 |---|---|
-| WIP commit | Committed the 25 uncommitted files from the last session first |
-| 1.2 | `services/src/spike.ts` and [SPIKE.md](../SPIKE.md): hashio returns chain 296; a tlock round trip on drand quicknet works; Pyth Hermes answers HTTP 401 without a key; HCS and a broadcast deploy are blocked on keys. The hashio dry run of `Deploy.s.sol` simulates 6 contracts at about 9.2 M gas, at most 35.7 HBAR |
-| 4.4, 4.5, 11.1, 11.2 | Already implemented; ticked after fixing the "stack too deep" compile error in the liquidation fuzz test and the Foundry file permissions for the deploy scripts |
-| 6.12 | `packages/core/src/pool.ts`: typed viem client for chain 296, deployment-file parser, normalizers, HashScan helpers |
-| 7.1 | Watcher: opens a rescue round in the 1.0 to 1.05 band or a liquidation below 1, then publishes a Mayday (HCS bus or in-memory bus) |
-| 7.2, 7.5 | Settler: decrypts, drops late bids, checks payload against the commitment, reveals, finalizes, auto-settles or closes, runs the backstop; retries a drand 5xx instead of rejecting the bid. Integration test replays recorded mirror-node messages with a fixture drand beacon |
-| 7.3 | Agent Kit V4 `BaseTool`s (approve repay, seal-and-post, commit) packaged as a kit plugin; bidder agent |
-| 7.4 | `pnpm services`: one process, config with a full missing-secret report |
-| 7.6 | `scripts/e2e-rescue.ts` (`pnpm e2e` for testnet, `pnpm e2e:local`) |
-| 11.3 | Liquidator agents and the settler's liquidation and backstop path |
-| 11.4 | Cockpit "Refunded" counter with the HashScan link, and the voice agent states the Borrower_Refund once (exact tBTC, dollar value labelled estimate) |
-| 12.6 (code) | Services run only the agents the ENS fleet lists, using the strategy from ENS; the cockpit bid feed shows ENS names and the voice agent says the subname. Live check blocked on Sepolia names |
-| 17.1 (draft) | [SPONSOR_CHECKLIST.md](SPONSOR_CHECKLIST.md): every requirement mapped to code; every live proof marked `blocked` |
+| `cd contracts && forge test` | 232 passed, 14 suites |
+| `packages/core` vitest | 202 passed, 1 skipped (live drand) |
+| `services` vitest | 219 passed, 2 skipped (opt-in live Blocky402 and Tachi checks) |
+| `apps/web` vitest | 196 passed |
+| `apps/web` `next build` | passes |
+| Typecheck (core, services, services scripts, web) | clean |
 
-### Merge and integration fixes
+## Live deployment
 
-- `kiro/ui`, `kiro/ext`, `kiro/agents` merged; conflicts in `.env.example`, `NEEDS_ASH.md`, `tasks.md`, package files and the lockfile resolved by union, duplicate env keys removed.
-- `pnpm services` now runs the agents branch's full rescuer round on each Mayday: x402 data purchase, Claude fee decision clamped to Fee_Bounds, inference payment, tlock-sealed Decision_Record, then the sealed bid through the Agent Kit tools. It also starts the x402 data desk and posts each winning agent's revenue (`rescue_fee`, `liquidation_discount`) to the Agent_Ledger, with the borrower as payer so judge loans count as builder-funded.
-- One agent scheme: `agents:setup` writes `deployments/agents-testnet.json` and `.env.agents`; the earlier `RESCUER_n_*` env variables and the duplicate bootstrap script were removed. Strategies: rescuers `undercutter`, `patient`, `volatility-hunter`; liquidators `deep-discount`, `quick-close`.
-- Agent_Ledger schema: the core validator accepts `payer` and `revenueKind`, reads the quote API's `flag` as an alias, and rejects a contradiction. The quote API now writes `revenueKind` through the shared encoder.
-- Own-wallet crash goes through `/api/judge` with `mode: "own-wallet"` (the panel pointed at a route that did not exist).
-- Header navigation: Cockpit, Agents, Dec 3 crash, Replay, Tachi vault; checked at 360 and 1440 px.
-- The agents' LLM client used the retired `claude-3-5-haiku-latest`. It now matches `/api/llm`: `claude-haiku-5-5`, `output_config.effort: "low"`, room in `max_tokens` for adaptive thinking, and Haiku 5.5 base prices ($0.10 and $0.50 per million tokens, from the Anthropic models overview) with env overrides.
-- Core: duplicate `HEDERA_TESTNET_CHAIN_ID` export fixed.
-
-## Open tasks and why
-
-| Task | Blocked on |
+| Item | Id |
 |---|---|
-| 2.3 PythAdapter | Not built, by the task's own condition: Pyth Hermes needs an API key (HTTP 401). SimulatedFeed is used and labelled everywhere |
-| 5, 8 checkpoints | `EVM_PRIVATE_KEY`, operator and agent keys for the hashio broadcast and the testnet e2e |
-| 12.2, 12.4 ledger, x402 | Funded agent accounts (`agents:setup` needs the operator key) |
-| 12.5, 12.6 ENS | `SEPOLIA_PRIVATE_KEY` and a hand-registered `ENS_ROOT` |
-| 13.1 README | The demo video link |
-| 13.4 STARTUP.md | The founder story (Ash writes it) and the startup-track rules from the ETHGlobal dashboard |
-| 13.6, 13.7, 13.8 README | Topic ids, contract addresses, account list, live URL, fleet names: deploy outputs |
-| 15.1, 15.2 identity, Decision_Topic | `EVM_PRIVATE_KEY` for the ERC-8004 registry; operator key for the topics |
-| 16.3 Tachi deploy | Two funded Tachi Signet keys |
-| 17.1 checklist | Re-check against the live deployment and replace each `blocked` with a link |
-| 18 final checkpoint | All of the above |
-| 19 real phone call | In progress on `kiro/ui` at the time of writing; see the merge note at the end |
+| LendingPool (v2) | [0xEE29…4acDe](https://hashscan.io/testnet/contract/0xEE297b8747239fc0E9781A06156Dc7979374acDe) |
+| SimulatedFeed, faucet, tBTC, tUSD | in `deployments/testnet.json` |
+| AgentIdentityRegistry (ERC-8004) | [0x5C6a…bE42](https://hashscan.io/testnet/contract/0x5C6a4DB40a8E00aCb59A8e28472b4FA65462bE42), agents 1 to 8 registered |
+| Bid / Decision / Ledger / Identity / Call topics | [0.0.11756567](https://hashscan.io/testnet/topic/0.0.11756567), [0.0.11756568](https://hashscan.io/testnet/topic/0.0.11756568), [0.0.11756569](https://hashscan.io/testnet/topic/0.0.11756569), [0.0.11756570](https://hashscan.io/testnet/topic/0.0.11756570), [0.0.11758039](https://hashscan.io/testnet/topic/0.0.11758039) |
+| ENS fleet | [softlanding.eth](https://sepolia.app.ens.domains/softlanding.eth) |
+| Live rescue (v2) | [settlement](https://hashscan.io/testnet/transaction/0x04914fbbd31c1a858614057f99611ad99d36278e51a53202356c6dfa0c6b5ed3): 82 bps, HF back to 1.20 |
+| Live liquidation (v2) | [settlement](https://hashscan.io/testnet/transaction/0x14f2ef5d753f7e624cb1056b0763cc87b87141d05f600cc838c27e7a553e588c): 200 bps, 0.0668 tBTC refunded to the borrower |
+| Fleet_Manager prune | [Sepolia tx](https://sepolia.etherscan.io/tx/0x8674e1facd922b4e2e59f0a5ab697095ec7ecfa508ec24fc6ae242ebd7e3f94a), [HCS fleet events](https://hashscan.io/testnet/topic/0.0.11756568/message/31) |
 
-## How to run everything
+## What this part of the run did
+
+Merges and integration:
+
+- Finished the interrupted `kiro/ui` merge, merged `kiro/ui` again twice (phone call task 19, then the redesign: design system, cinematic hero, glass header, landing sections, `/judge` chooser) and `kiro/ext` (winner benchmark). Kept main's services scripts and dependencies and added the phone parts; merged DEMO_SCRIPT with the real phone call as the hero and main's rest-of-video rows.
+- Moved the Borrower_Refund line (task 11.4) into the shared `@soft-landing/core/voice` modules that the browser and the phone agent both use.
+- Every item in [NEEDS_MERGE.md](NEEDS_MERGE.md): Foundry suite green; live cockpit on `/`; header links; agents, data desk and phone wired into `pnpm services`; settler timing (below).
+
+Contract and service changes, most found by the live runs:
+
+- **Reveal_Window early close.** Once bidding has ended and every committed bid is revealed, the window ends and consent opens. "Land it" is possible about 10 s after the round end instead of 60 s. A round with an unrevealed bid keeps the full window. New tests for both cases.
+- **SimulatedFeed underflow.** hashio simulates calls on a block timestamped before the crash transaction; `latestPrice` underflowed and the watcher's `healthFactor` read reverted. Fixed, tested, market redeployed as v2.
+- **Settler margin.** The settler acts 3 s past each on-chain deadline and retries a reverted reveal (the first live reveal and finalize reverted on the exact second).
+- **Bidding deadline.** In the second live run the paid data purchase took about 30 s and every commit missed the round. Paid volatility is now bought ahead of rounds and reused for 10 minutes, a round waits at most 8 s for it, and the bid goes as soon as the fee is chosen while the sealed Decision_Record posts in parallel. Late purchases are still logged as costs.
+- **Revenue at the settlement price.** Rescue revenue is `repay x fee`; liquidation revenue uses the price implied by the seized amount, so later price moves do not change booked revenue. `ledger:sync` posts settlements made while `pnpm services` was not running.
+- **Pruning could never fire.** Decision_Records carry the agent's EVM address and ledger entries its Hedera account; the Fleet_Manager matched only one. Fixed with a regression test, then pruning ran live.
+- **Project_Account list re-read.** HCS is append-only, so the leaderboard and pruning re-classify revenue from any payer now on the Project_Account list as builder-funded. The e2e borrower's fees therefore never count as External_Revenue.
+- **ENS as the live source of truth.** `pnpm services` and `pnpm e2e` run only the ENS-listed agents; `pnpm services` re-reads the fleet every minute and starts or stops bidders (`fleetSync.ts`). The phone agent names rescuers from ENS. Empty env values are treated as unset across the setup scripts.
+- `PoolClient.roundPhase` had been renamed by an earlier search-and-replace; fixed with an ABI-name test.
+- New scripts: `evm:account` (funded ECDSA account, key written to `.env` only), `ledger:sync`.
+
+Docs: README (every pending link filled, Tachi marked not submitted, honest limits updated), [SPONSOR_FIT.md](SPONSOR_FIT.md), [SPONSOR_CHECKLIST.md](SPONSOR_CHECKLIST.md), [NEEDS_ASH.md](NEEDS_ASH.md), AGENTS.md verify command, run logs in [docs/live](live).
+
+## Open tasks
+
+| Task | Why open |
+|---|---|
+| 2.3 PythAdapter (and parent 2) | Not built by the task's own condition: Pyth Hermes needs an API key |
+| 13.1 README | Needs the demo video link |
+| 13.4 STARTUP.md (and parent 13) | Founder story and startup-track rules from Ash |
+| 16.3 Tachi deploy (and parent 16) | Not submitted ([SPONSOR_FIT.md](SPONSOR_FIT.md#tachi-drop)); also needs funded signet keys |
+| 17.1 checklist (and parent 17) | Written against the live deployment; three lines stay blocked (video, Vercel URL, an outside payer) |
+| 18 final checkpoint | Closes when the above are done |
+
+## Known limits
+
+- External_Revenue is 0 until an outside account pays.
+- No Anthropic key yet: live decisions are deterministic.
+- The cockpit is not hosted; `pnpm web` reads the live pool locally.
+- The phone call needs Ash's Twilio trial and a tunnel.
+- The SimulatedFeed is shared, so a crash affects every open test loan.
+
+## How to run
 
 ```bash
-pnpm install
-pnpm -r build                                  # core first; services and web import it
-cd contracts && forge test && cd ..            # 228 tests
-pnpm test                                      # core, services, web unit tests
-pnpm e2e:local                                 # rescue on local anvil (chain 296) + real drand, no secrets
-pnpm e2e:local --liquidation                   # liquidation fallback with the Borrower_Refund
-pnpm web                                       # cockpit on http://localhost:3000
+pnpm install && pnpm -r build
+cd contracts && forge test && cd ..
+pnpm test
+pnpm services          # live: watcher, settler, ENS fleet, x402 data desk, ledger (phone if Twilio is set)
+pnpm e2e               # one live rescue; add --liquidation for the refund path
+pnpm web               # cockpit on localhost:3000 against the live pool
+pnpm --filter @soft-landing/services fleet:cycle -- --dry-run   # who would be pruned now
 ```
-
-After the secrets are in `.env` (testnet only):
-
-```bash
-# 1. Contracts on Hedera testnet (writes deployments/testnet.json)
-cd contracts && forge script script/Deploy.s.sol:Deploy --rpc-url https://testnet.hashio.io/api --broadcast && cd ..
-# 2. Topics and five agent accounts (writes deployments/agents-testnet.json, .env.agents)
-pnpm --filter @soft-landing/services agents:setup
-# 3. Identity registry, then register the agents
-cd contracts && forge script script/DeployIdentity.s.sol --rpc-url https://testnet.hashio.io/api --broadcast && cd ..
-pnpm --filter @soft-landing/services identity:register
-# 4. ENS fleet on Sepolia (after registering ENS_ROOT by hand)
-pnpm --filter @soft-landing/services ens:fleet
-# 5. Everything live
-pnpm services                                  # watcher, settler, 5 agents, x402 data desk, ledger
-pnpm quote-api                                 # Rescue_Quote_API for other teams' agents
-pnpm e2e                                       # one real rescue on testnet, prints HashScan links
-pnpm --filter @soft-landing/services tachi     # RescueVault on Tachi Signet, one allowed + one rejected action
-```
-
-`agents:setup` also creates the Bid_Topic and records it in `deployments/agents-testnet.json`; `pnpm services` reads it from there unless `BID_TOPIC_ID` is set.
-
-## What Ash must do before the demo
-
-In this order; each step unblocks the next.
-
-1. **Hedera Portal testnet account** (100 free HBAR a day): put `OPERATOR_ID`, `OPERATOR_KEY` and an ECDSA `EVM_PRIVATE_KEY` in `.env`. Re-run `pnpm --filter @soft-landing/services spike` and paste its HashScan links into SPIKE.md.
-2. **Deploy** with step 1 above (about 36 HBAR at most), then `agents:setup` (25 HBAR to the agents). That needs two faucet days, or run `agents:setup` with `AGENT_START_HBAR=3`.
-3. Set `HBAR_USD_MICROS` (current HBAR price in micro-USD, labelled an estimate), and `ANTHROPIC_API_KEY`.
-4. **Run `pnpm e2e` once** (set `E2E_BORROWER_KEY` and `E2E_DELEGATE_KEY`, two ECDSA testnet keys with about 5 HBAR each for gas) and keep the HashScan links: they are the first real proof for the README and the video.
-5. **Sepolia**: a wallet with faucet ETH, register `ENS_ROOT` by hand, set `SEPOLIA_PRIVATE_KEY`, run `ens:fleet`.
-6. **Tachi Signet**: two keys with signet sats, run the `tachi` script.
-7. **Vercel** for `apps/web` with the `NEXT_PUBLIC_*` values from the deployment files, and an always-on free host for `pnpm services` and `pnpm quote-api`.
-8. Replace every **pending** in the README and every `blocked` in [SPONSOR_CHECKLIST.md](SPONSOR_CHECKLIST.md) with a real link, or remove the line.
-9. **Record the video** in your own voice from [DEMO_SCRIPT.md](DEMO_SCRIPT.md). Note the timing: the bids decrypt at 30 s, but `accept` is only possible after the 60 s Reveal_Window, so "land it" comes about 90 s after the Mayday. Cut across the wait, or shorten `REVEAL_WINDOW` in `LendingPool.sol` before deploying if you want the whole hero in one take (the tests assume 60 s).
-10. Write the founder story in STARTUP.md, paste the startup-track rules, and get one outside account to buy a Rescue_Quote so External_Revenue is not zero.
-
-Full detail for every secret: [NEEDS_ASH.md](NEEDS_ASH.md). Remaining integration notes: [NEEDS_MERGE.md](NEEDS_MERGE.md).
-
-## Notes
-
-- An earlier part of this session waited about 40 minutes in a loop for the parallel runs to finish. It was not an e2e hang; no anvil or node process from this run was left running. Every long command since then ran with a timeout of at most 5 minutes.
-- Temporary files from this run were removed. `scripts/_union.ps1` and `scripts/_tickmerge.ps1` are small merge helpers used during this run; they are deleted at the end.

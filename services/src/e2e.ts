@@ -307,7 +307,7 @@ async function scenario(ctx: Ctx, o: E2EOptions, summary: Record<string, unknown
       line(`Saved (estimate vs a 10% fixed liquidation bonus): ${Number(summary['savedEstimateTusd']).toFixed(2)} tUSD`);
     } else {
       line('6. Liquidation auction settles with a Borrower_Refund');
-      const logs = await pub.getContractEvents({ address: d.LendingPool, abi: lendingPoolAbi, fromBlock: 0n });
+      const logs = await pub.getContractEvents({ address: d.LendingPool, abi: lendingPoolAbi, fromBlock: openRc.blockNumber }); // hashio caps getLogs at 7 days
       const settled = logs.find((l) => l.eventName === 'LiquidationSettled' || l.eventName === 'BackstopLiquidation');
       if (!settled) throw new Error('liquidation did not settle');
       const ev = decodeEventLog({ abi: lendingPoolAbi, data: settled.data, topics: settled.topics });

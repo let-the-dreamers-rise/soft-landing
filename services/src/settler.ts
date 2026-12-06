@@ -283,7 +283,8 @@ export class Settler {
         if (tx) this.emit({ kind: 'settled', roundId: t.roundId, how: 'settleLiquidation', txHash: tx });
         round = await pool.getRound(t.roundId);
       }
-      if (round.state === 'Open' && round.winner === 255 && this.o.backstop) {
+      // Only on a finalized read: a stale read right after finalize shows no winner yet.
+      if (round.state === 'Open' && round.finalized && round.winner === 255 && this.o.backstop) {
         const loan = await pool.getLoan(round.loanId);
         const ok = await this.send(t, 'approve', () => pool.approve('tUSD', loan.debt));
         if (ok) {

@@ -29,6 +29,9 @@ Thumbs.db
 kiro-run*
 
 deployments/local.json
+
+# Phone call transcripts and run results (may hold call ids; numbers are masked)
+logs/
 deployments/.ens-cache-*.json
 
 # Local speech models (phone:models)

@@ -158,7 +158,12 @@ describe('mirrorRescueFacts', () => {
       ),
     });
     expect(urls).toHaveLength(1);
-    expect(urls[0]).toBe(`https://testnet.mirrornode.hedera.com/api/v1/contracts/${POOL}/results/logs?topic0=${RESCUE_SETTLED_TOPIC}&order=desc&limit=100`);
+    // The mirror node needs a timestamp range (at most 7 days) to filter by topic.
+    const nowS = Math.floor(Date.now() / 1000);
+    expect(urls[0]).toMatch(new RegExp(`^https://testnet\\.mirrornode\\.hedera\\.com/api/v1/contracts/${POOL}/results/logs\\?topic0=${RESCUE_SETTLED_TOPIC}&timestamp=gte:(\\d+)&timestamp=lte:(\\d+)&order=desc&limit=100$`));
+    const [, gte, lte] = /gte:(\d+)&timestamp=lte:(\d+)/.exec(urls[0]!)!;
+    expect(Number(lte) - Number(gte)).toBe(6 * 86_400);
+    expect(Math.abs(Number(lte) - nowS)).toBeLessThan(60);
     const when = new Date(1796530631 * 1000).toISOString().replace('T', ' ').slice(0, 16);
     expect(facts).toEqual([
       'The Hedera mirror node shows 2 settled rescues for loan 18.',
@@ -184,9 +189,9 @@ describe('mirrorRescueFacts', () => {
 
   it('says no settled rescue when none match', async () => {
     expect(await mirrorRescueFacts(MIRROR, POOL, '9', { fetchImpl: fetchOk({ logs: [log(8, '0x1', '1.0')] }) })).toEqual([
-      'The Hedera mirror node shows no settled rescue for loan 9 yet.',
+      'The Hedera mirror node shows no settled rescue for loan 9 in the last 6 days.',
     ]);
-    expect(await mirrorRescueFacts(MIRROR, POOL, '9', { fetchImpl: fetchOk({}) })).toEqual(['The Hedera mirror node shows no settled rescue for loan 9 yet.']);
+    expect(await mirrorRescueFacts(MIRROR, POOL, '9', { fetchImpl: fetchOk({}) })).toEqual(['The Hedera mirror node shows no settled rescue for loan 9 in the last 6 days.']);
   });
 
   it('returns [] on an HTTP error, a timeout, a network error or garbage', async () => {

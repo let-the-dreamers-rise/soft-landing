@@ -87,16 +87,19 @@ export async function mirrorRescueFacts(
   mirrorUrl: string,
   pool: string,
   loanId: string,
-  o: { fetchImpl?: typeof fetch; timeoutMs?: number } = {},
+  o: { fetchImpl?: typeof fetch; timeoutMs?: number; now?: () => number } = {},
 ): Promise<string[]> {
   const f = o.fetchImpl ?? globalThis.fetch;
-  const url = `${mirrorUrl.replace(/\/+$/, '')}/api/v1/contracts/${pool}/results/logs?topic0=${RESCUE_SETTLED_TOPIC}&order=desc&limit=100`;
+  // The mirror node only filters by topic inside a timestamp range of at most 7 days.
+  const nowS = Math.floor((o.now ?? Date.now)() / 1000);
+  const range = `timestamp=gte:${nowS - 6 * 86_400}&timestamp=lte:${nowS}`;
+  const url = `${mirrorUrl.replace(/\/+$/, '')}/api/v1/contracts/${pool}/results/logs?topic0=${RESCUE_SETTLED_TOPIC}&${range}&order=desc&limit=100`;
   try {
     const res = await f(url, { signal: AbortSignal.timeout(o.timeoutMs ?? 1500), headers: { accept: 'application/json' } });
     if (!res.ok) return [];
     const j = (await res.json()) as { logs?: MirrorLog[] };
     const mine = (j.logs ?? []).filter((l) => l.topics?.[2]?.toLowerCase() === topicOf(loanId));
-    if (!mine.length) return [`The Hedera mirror node shows no settled rescue for loan ${loanId} yet.`];
+    if (!mine.length) return [`The Hedera mirror node shows no settled rescue for loan ${loanId} in the last 6 days.`];
     const last = mine[0]!;
     const when = last.timestamp ? new Date(Number(last.timestamp.split('.')[0]) * 1000).toISOString().replace('T', ' ').slice(0, 16) : null;
     const tail = last.transaction_hash ? last.transaction_hash.replace(/^0x/, '').slice(-4) : null;

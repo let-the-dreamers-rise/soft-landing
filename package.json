@@ -18,7 +18,10 @@
     "e2e:local": "pnpm --filter @soft-landing/services run e2e --local",
     "quote-api": "pnpm --filter @soft-landing/services run quote",
     "buy-quote": "node --experimental-strip-types --no-warnings --env-file-if-exists=.env scripts/buy-quote.ts",
-    "phone": "pnpm --filter @soft-landing/core run build && pnpm --filter @soft-landing/services run phone"
+    "phone": "pnpm --filter @soft-landing/core run build && pnpm --filter @soft-landing/services run phone",
+    "phone:tunnel": "pnpm --filter @soft-landing/services run phone:tunnel",
+    "phone:call": "pnpm --filter @soft-landing/core run build && pnpm --filter @soft-landing/services run phone:call",
+    "phone:models": "pnpm --filter @soft-landing/services run phone:models"
   },
   "devDependencies": {
     "typescript": "^5.6.3"

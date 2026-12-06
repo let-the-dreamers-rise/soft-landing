@@ -16,6 +16,8 @@
     "phone": "tsc -p tsconfig.json && node --env-file-if-exists=../.env dist/phone/main.js",
     "phone:topic": "tsc -p tsconfig.json && node --env-file-if-exists=../.env dist/phone/createTopic.js",
     "phone:keygen": "tsc -p tsconfig.json && node dist/phone/keygen.js",
+    "phone:tunnel": "tsx scripts/phone-tunnel.ts",
+    "phone:call": "tsx scripts/phone-call.ts",
     "start": "tsx src/index.ts",
     "agents:setup": "tsx scripts/agents-setup.ts",
     "identity:register": "tsx scripts/identity-register.ts",

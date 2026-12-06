@@ -138,9 +138,20 @@ contract LendingPoolLiquidationTest is RoundsBase {
         pool.settleLiquidation(rescueId);
     }
 
+    function test_SettleLiquidation_EarlyWhenEveryBidRevealed() public {
+        (, uint256 roundId) = _openLoanAndLiquidation();
+        _commit(roundId, rescuers[0], 200);
+        _warpToReveal(roundId);
+        _reveal(roundId, rescuers[0], 200);
+        // The only bid is revealed, so settlement opens now (no consent for liquidations).
+        assertEq(pool.getRound(roundId).revealEnd, pool.getRound(roundId).endTime);
+        assertTrue(pool.settleLiquidation(roundId));
+    }
+
     function test_SettleLiquidation_RevertsBeforeRevealEnd() public {
         (, uint256 roundId) = _openLoanAndLiquidation();
         _commit(roundId, rescuers[0], 200);
+        _commit(roundId, rescuers[1], 300); // stays unrevealed, so the full Reveal_Window runs
         _warpToReveal(roundId);
         _reveal(roundId, rescuers[0], 200);
         uint64 revealEnd = pool.getRound(roundId).revealEnd;
@@ -429,3 +440,4 @@ contract LendingPoolLiquidationTest is RoundsBase {
         r[1] = y;
     }
 }
+

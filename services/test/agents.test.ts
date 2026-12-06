@@ -178,10 +178,14 @@ describe('end to end with a fake pool: watcher, three rescuers, settler', () => 
     const sealed = bus.messages.filter((m) => m.message.type === 'bid');
     for (const m of sealed) expect(JSON.stringify(m.message)).not.toMatch(/"bps"/);
 
-    for (const t of [END + 1, END + 61]) {
-      pool.now = t;
-      await settler.tick();
-    }
+    // Reveal at the first tick after the beacon; all three revealed closes the Reveal_Window early,
+    // so the next tick (2 s later) finalizes and consent is open: "land it" within seconds of zero.
+    pool.now = END + 1;
+    await settler.tick();
+    pool.now = END + 3;
+    await settler.tick();
+    expect(settlerEvents.some((e) => e.kind === 'finalized')).toBe(true);
+    expect(await pool.roundPhase(1n)).toBe('Consent');
     expect(settlerEvents.filter((e) => e.kind === 'revealed')).toHaveLength(3);
     const r = pool.rounds.get(1n)!;
     const fees = r.bids.map((b) => b.feeBps);

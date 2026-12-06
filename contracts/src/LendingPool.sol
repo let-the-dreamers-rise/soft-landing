@@ -503,6 +503,9 @@ contract LendingPool {
     );
     /// @notice The round ended with no settlement (Requirement 8.11).
     event RoundClosed(uint256 indexed roundId, uint256 indexed loanId, CloseReason reason);
+    /// @notice Every committed bid was revealed after the bidding ended, so the Reveal_Window closed
+    ///         early at `revealEnd` and consent (or liquidation settlement) opened at once.
+    event RevealWindowClosedEarly(uint256 indexed roundId, uint64 revealEnd, uint64 consentEnd);
 
     // Liquidation_Auction events (Requirements 15, 16)
 
@@ -908,6 +911,24 @@ contract LendingPool {
         b.status = BidStatus.Revealed;
         // forge-lint: disable-next-line(unsafe-typecast)
         emit BidRevealed(roundId, bidder, uint8(index), feeBps, msg.sender); // index < MAX_BIDS
+        _closeRevealIfComplete(roundId, rd);
+    }
+
+    /// @dev Early close of the Reveal_Window: once bidding has ended (no new commitment is possible)
+    ///      and every committed bid is revealed, waiting longer cannot change the outcome. The window
+    ///      then ends now, and the Consent_Window (rescue) or permissionless settlement (liquidation)
+    ///      starts at once. The Consent_Window keeps its full length. A round with an unrevealed bid
+    ///      keeps the full 60 s window, so a slow honest revealer is never cut off.
+    function _closeRevealIfComplete(uint256 roundId, Round storage rd) private {
+        uint8 count = rd.bidCount; // <= MAX_BIDS
+        for (uint8 i; i < count; ++i) {
+            if (_bids[roundId][i].status == BidStatus.Committed) return;
+        }
+        // forge-lint: disable-next-line(unsafe-typecast)
+        uint64 nowTs = uint64(block.timestamp);
+        rd.revealEnd = nowTs;
+        rd.consentEnd = rd.kind == RoundKind.Rescue ? nowTs + uint64(CONSENT_WINDOW) : nowTs;
+        emit RevealWindowClosedEarly(roundId, nowTs, rd.consentEnd);
     }
 
     // ---------------------------------------------------------------------

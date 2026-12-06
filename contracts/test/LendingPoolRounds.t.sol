@@ -23,6 +23,7 @@ abstract contract RoundsBase is Test {
         uint256 indexed roundId, address indexed bidder, uint8 index, bytes32 commitment, uint64 committedAt
     );
     event BidRevealed(uint256 indexed roundId, address indexed bidder, uint8 index, uint16 feeBps, address revealer);
+    event RevealWindowClosedEarly(uint256 indexed roundId, uint64 revealEnd, uint64 consentEnd);
     event BidExcluded(uint256 indexed roundId, address indexed bidder, uint8 index, LendingPool.BidStatus status);
     event WinnerSelected(
         uint256 indexed roundId, address indexed bidder, uint8 index, uint16 feeBps, uint64 consentEnd
@@ -169,6 +170,12 @@ abstract contract RoundsBase is Test {
             if (revealed[i]) _reveal(roundId, rescuers[i], fees[i]);
         }
         _warpToConsent(roundId);
+    }
+
+    function _flags(bool a, bool b) internal pure returns (bool[] memory r) {
+        r = new bool[](2);
+        r[0] = a;
+        r[1] = b;
     }
 
     function _fees(uint16 a) internal pure returns (uint16[] memory f) {
@@ -461,7 +468,43 @@ contract LendingPoolRoundsTest is RoundsBase {
         LendingPool.Bid memory b = pool.getBids(roundId)[0];
         assertEq(b.feeBps, 150);
         assertEq(uint8(b.status), uint8(LendingPool.BidStatus.Revealed));
-        assertEq(uint8(pool.roundPhase(roundId)), uint8(LendingPool.RoundPhase.Revealing));
+        // The only committed bid is revealed, so the Reveal_Window closes early and consent opens.
+        assertEq(uint8(pool.roundPhase(roundId)), uint8(LendingPool.RoundPhase.Consent));
+    }
+
+    /// @notice Reveal_Window early close: once bidding has ended and every committed bid is revealed,
+    ///         the window ends at once and consent opens, with the full 30 s Consent_Window.
+    function test_RevealWindowClosesEarlyWhenAllRevealed() public {
+        (, uint256 roundId) = _openLoanAndRound();
+        _commit(roundId, rescuers[0], 150);
+        _commit(roundId, rescuers[1], 120);
+        vm.warp(DEC3 + 8); // about one drand period plus a reveal tx after the round end
+        _reveal(roundId, rescuers[0], 150);
+        assertEq(uint8(pool.roundPhase(roundId)), uint8(LendingPool.RoundPhase.Revealing), "one still sealed");
+        vm.expectEmit(address(pool));
+        emit RevealWindowClosedEarly(roundId, uint64(DEC3 + 8), uint64(DEC3 + 38));
+        _reveal(roundId, rescuers[1], 120);
+        LendingPool.Round memory rd = pool.getRound(roundId);
+        assertEq(rd.revealEnd, DEC3 + 8);
+        assertEq(rd.consentEnd, DEC3 + 38);
+        assertEq(uint8(pool.roundPhase(roundId)), uint8(LendingPool.RoundPhase.Consent));
+        // "Land it" works right away; the lower fee wins.
+        vm.prank(alice);
+        assertTrue(pool.accept(roundId));
+    }
+
+    function test_RevealWindowStaysOpenWithAnUnrevealedBid() public {
+        (, uint256 roundId) = _openLoanAndRound();
+        _commit(roundId, rescuers[0], 150);
+        _commit(roundId, rescuers[1], 120);
+        _warpToReveal(roundId);
+        _reveal(roundId, rescuers[0], 150);
+        assertEq(pool.getRound(roundId).revealEnd, DEC3 + 60);
+        vm.prank(alice);
+        vm.expectRevert(
+            abi.encodeWithSelector(LendingPool.NotInConsentWindow.selector, roundId, DEC3, DEC3 + 60, DEC3 + 90)
+        );
+        pool.accept(roundId);
     }
 
     function test_RevertWhen_RevealOutsideWindow() public {
@@ -488,6 +531,7 @@ contract LendingPoolRoundsTest is RoundsBase {
     function test_RevertWhen_RevealUnknownBidderOrTwice() public {
         (, uint256 roundId) = _openLoanAndRound();
         _commit(roundId, rescuers[0], 150);
+        _commit(roundId, rescuers[2], 160); // stays unrevealed, so the Reveal_Window stays open
         _warpToReveal(roundId);
         vm.expectRevert(abi.encodeWithSelector(LendingPool.NoCommitment.selector, roundId, rescuers[1]));
         pool.reveal(roundId, rescuers[1], 150, bytes32(0));
@@ -555,7 +599,7 @@ contract LendingPoolRoundsTest is RoundsBase {
         (, uint256 roundId) = _openLoanAndRound();
         _runAuction(roundId, _fees(200, 150, 250), _all(3));
         vm.expectEmit(address(pool));
-        emit WinnerSelected(roundId, rescuers[1], 1, 150, uint64(DEC3 + 90));
+        emit WinnerSelected(roundId, rescuers[1], 1, 150, uint64(DEC3 + 30)); // all revealed at DEC3: early close
         LendingPool.Round memory rd = _finalizeAndWinner(roundId);
         assertEq(rd.winner, 1);
         assertTrue(rd.finalized);
@@ -626,7 +670,7 @@ contract LendingPoolRoundsTest is RoundsBase {
 
     function test_RevertWhen_FinalizeEarlyOrTwice() public {
         (, uint256 roundId) = _openLoanAndRound();
-        _runAuction(roundId, _fees(150), _all(1));
+        _runAuction(roundId, _fees(150, 160), _flags(true, false)); // one unrevealed: full window
         vm.warp(DEC3 + 59);
         vm.expectRevert(abi.encodeWithSelector(LendingPool.RevealWindowOpen.selector, roundId, DEC3 + 60));
         pool.finalize(roundId);
@@ -732,6 +776,7 @@ contract LendingPoolRoundsTest is RoundsBase {
     function test_RevertWhen_AcceptOutsideConsentWindow() public {
         (, uint256 roundId) = _openLoanAndRound();
         _commit(roundId, rescuers[0], 150);
+        _commit(roundId, rescuers[1], 160); // stays unrevealed, so the full Reveal_Window runs
         _warpToReveal(roundId);
         _reveal(roundId, rescuers[0], 150);
         vm.prank(alice);
@@ -804,7 +849,8 @@ contract LendingPoolRoundsTest is RoundsBase {
         uint256 roundId = pool.openRescueRound(loanId);
         _runAuction(roundId, _fees(150), _all(1));
 
-        vm.expectRevert(abi.encodeWithSelector(LendingPool.ConsentWindowOpen.selector, roundId, DEC3 + 90));
+        // Revealed at DEC3, so the Consent_Window runs DEC3 to DEC3 + 30 (early close).
+        vm.expectRevert(abi.encodeWithSelector(LendingPool.ConsentWindowOpen.selector, roundId, DEC3 + 30));
         pool.settleAuto(roundId);
 
         _warpPastConsent(roundId);
@@ -845,7 +891,7 @@ contract LendingPoolRoundsTest is RoundsBase {
     function test_CloseRoundWhenConsentExpires() public {
         (uint256 loanId, uint256 roundId) = _openLoanAndRound();
         _runAuction(roundId, _fees(150), _all(1));
-        vm.expectRevert(abi.encodeWithSelector(LendingPool.ConsentWindowOpen.selector, roundId, DEC3 + 90));
+        vm.expectRevert(abi.encodeWithSelector(LendingPool.ConsentWindowOpen.selector, roundId, DEC3 + 30));
         pool.closeRound(roundId);
 
         _warpPastConsent(roundId);
@@ -863,10 +909,10 @@ contract LendingPoolRoundsTest is RoundsBase {
         uint256 roundId = pool.openRescueRound(loanId);
         _runAuction(roundId, _fees(150), _all(1));
         _warpPastConsent(roundId);
-        vm.expectRevert(abi.encodeWithSelector(LendingPool.AutoAcceptPending.selector, roundId, DEC3 + 120));
+        vm.expectRevert(abi.encodeWithSelector(LendingPool.AutoAcceptPending.selector, roundId, DEC3 + 60));
         pool.closeRound(roundId);
 
-        vm.warp(DEC3 + 120);
+        vm.warp(DEC3 + 60);
         pool.closeRound(roundId);
         assertEq(uint8(pool.getRound(roundId).state), uint8(LendingPool.RoundState.Closed));
     }

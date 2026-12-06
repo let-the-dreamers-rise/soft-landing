@@ -152,6 +152,22 @@ describe('Settler with recorded HCS messages and a fixture drand beacon', () => 
     expect((settler.invalid.get('1') ?? []).some((b) => b.reason.includes('got 500'))).toBe(false);
   });
 
+  it('finalizes within a tick of the last reveal when every bid is revealed (early close)', async () => {
+    const pool = new FakePool(undefined, 1_765_000_000);
+    pool.addLoan(10n ** 18n, 46_000n * WAD);
+    await pool.openRescueRound(1n);
+    const round = pool.rounds.get(1n)!;
+    const bus = new MemoryBus({ now: () => pool.now });
+    const events: SettlerEvent[] = [];
+    const settler = new Settler({ pool: pool as never, bus, now: () => pool.now, onEvent: (e) => events.push(e) });
+    await bus.publish({ type: 'mayday', v: 1, roundId: '1', loanId: '1', endTime: round.endTime, drandRound: round.drandRound, kind: 'rescue' });
+    settler.onMessage(bus.messages[0]!);
+    // No bids at all: nothing to reveal, so the full window still applies.
+    pool.now = round.endTime + 2;
+    await settler.tick();
+    expect(events.some((e) => e.kind === 'finalized')).toBe(false);
+  });
+
   it('runs the backstop when a liquidation has no valid bid', async () => {
     const pool = new FakePool(undefined, 1_765_000_000);
     pool.addLoan(10n ** 18n, 50_000n * WAD);

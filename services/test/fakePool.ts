@@ -167,6 +167,11 @@ export class FakePool {
     if (h !== b.commitment) throw new Error('CommitmentMismatch');
     b.status = 'Revealed';
     b.feeBps = feeBps;
+    // Mirrors LendingPool._closeRevealIfComplete: every bid revealed ends the Reveal_Window now.
+    if (r.bids.every((x) => x.status !== 'Committed')) {
+      r.revealEnd = this.now;
+      r.consentEnd = r.kind === 'Rescue' ? this.now + 30 : this.now;
+    }
     return this.tx('reveal', [roundId, bidder, feeBps, salt]);
   }
   private doFinalize(r: FakeRound) {

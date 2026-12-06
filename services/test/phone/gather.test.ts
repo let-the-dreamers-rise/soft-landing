@@ -6,7 +6,7 @@ import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CallLog } from '../../src/phone/callLog.js';
 import { CallScheduler, type Dialer } from '../../src/phone/dialer.js';
-import { LAST_TURN, MAX_TURNS, NO_SPEECH } from '../../src/phone/gather.js';
+import { ARMED, LAST_TURN, MAX_TURNS, NO_SPEECH } from '../../src/phone/gather.js';
 import { createPhoneServer, type PhoneServer } from '../../src/phone/server.js';
 import { twilioSignature } from '../../src/phone/twilioSignature.js';
 import { consentRound, FakeExecutor, NOW, snapshot, templateBrain } from './helpers.js';
@@ -70,20 +70,18 @@ describe('gather mode: trial-compatible speech turns', () => {
     expect(says(r.xml)[0]).toContain('Your loan is about to be liquidated');
   });
 
-  it('runs read-back, confirm and the executor turn by turn, like the WebSocket', async () => {
+  it('takes "land it" as a standing order and lands the winner itself, without a confirm turn', async () => {
     await post('/twiml/outbound?loan=7', { CallSid: SID, From: '+15005550006', To: BORROWER });
-    expect(says((await turn('Land it.')).xml)).toEqual(['Land it and accept the rescue. Say confirm to proceed.']);
-    const done = says((await turn('Confirm.')).xml);
+    expect(says((await turn('and it')).xml)).toEqual([ARMED]);
+    await new Promise((r) => setTimeout(r, 2600));
+    const done = says((await turn(null)).xml);
     expect(executor.executed).toHaveLength(1);
-    expect(done[0]).toBe('Confirmed. Sending now.');
     expect(done.at(-1)).toContain('Landed.');
   });
 
-  it('never executes without the read-back and confirm', async () => {
+  it('never executes on confirm alone', async () => {
     await post('/twiml/outbound?loan=7', { CallSid: SID, From: '+15005550006', To: BORROWER });
     await turn('Confirm.');
-    await turn('Land it.');
-    await turn('Yes.');
     expect(executor.executed).toHaveLength(0);
   });
 

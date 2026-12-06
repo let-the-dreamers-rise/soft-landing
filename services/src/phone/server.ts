@@ -136,6 +136,22 @@ export function createPhoneServer(o: ServerOptions): PhoneServer {
             },
             onEnded: ({ callSid }) => o.scheduler.ended(callSid || null),
           },
+          autoLand: async (loanId) => {
+            const s = await o.session.readSnapshot(loanId);
+            if (s.round?.phase !== 'consent' || !s.winner) return null;
+            const w = s.winner;
+            logLine(`[phone] land-it order: accepting round ${s.round.id} for loan ${loanId} (${w.agentName}, ${w.feeBps} bps)`);
+            const r = await o.session
+              .executor(loanId)
+              .execute({ type: 'execute', intent: { type: 'land_it' } as never, amountWei: null });
+            if (!r.ok) {
+              logLine(`[phone] land-it attempt failed: ${r.reason}`);
+              return null;
+            }
+            logLine(`[phone] land-it SETTLED ${r.hashscanUrl ?? r.txId}`);
+            const fee = (w.feeBps / 100).toFixed(2);
+            return `Landed. ${w.agentName} rescued your loan for a fee of ${fee} percent. Your loan is safe and you kept your Bitcoin. The receipt is on Hedera.`;
+          },
         })
       : null;
 

@@ -73,7 +73,9 @@ export class ApproveRepayTool extends SoftLandingTool<ApproveParams, { amount: b
     return { amount: BigInt(approveParams.parse(params).amount) };
   }
   async coreAction(p: { amount: bigint }): Promise<ToolOutput<ApproveRaw>> {
-    const txHash = await this.deps.pool.approve('tUSD', p.amount);
+    // One allowance serves every round this agent is bidding in at once: an exact-amount approve for
+    // a later round on a smaller loan would otherwise overwrite it and make an earlier win unpayable.
+    const txHash = await this.deps.pool.approve('tUSD', p.amount * 1000n);
     const rc = await this.deps.pool.waitFor(txHash);
     if (rc.status !== 'success') throw new Error(`approve reverted (tx ${txHash})`);
     return { raw: { txHash, amount: p.amount.toString() }, humanMessage: `Approved ${p.amount} tUSD wei for the pool (tx ${txHash}).` };

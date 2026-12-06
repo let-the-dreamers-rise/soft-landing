@@ -22,7 +22,8 @@ async function run(svc: PhoneService): Promise<void> {
 
   const abort = new AbortController();
   const bidTopic = svc.config.chain.bidTopicId;
-  if (bidTopic) {
+  // PHONE_MAYDAY_CALLS=0: ring only on an explicit /trigger (a filmed take), never on every new round.
+  if (bidTopic && process.env['PHONE_MAYDAY_CALLS'] !== '0') {
     const { createLiveChain } = await import('./live.js');
     const chain = createLiveChain(svc.config);
     void watchMaydays(

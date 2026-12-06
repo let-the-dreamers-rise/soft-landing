@@ -137,5 +137,12 @@
       }
     }
   ],
-  "identityRegistry": "0x5C6a4DB40a8E00aCb59A8e28472b4FA65462bE42"
+  "identityRegistry": "0x5C6a4DB40a8E00aCb59A8e28472b4FA65462bE42",
+  "ens": {
+    "root": "softlanding.eth",
+    "resolver": "0x8301Ddc20F8ecC04cbFCA39c34BE3f3469B84441",
+    "txs": [
+      "0x479fb2e854f57fde53d892a9593ce6f405e93b56b4c09f6af0e043e5525799a5"
+    ]
+  }
 }

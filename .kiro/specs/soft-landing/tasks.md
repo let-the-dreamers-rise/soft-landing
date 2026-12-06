@@ -77,8 +77,8 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
   - [x] 4.5 Write `script/Deploy.s.sol` for hashio (chain 296): tokens, feed, pool; write addresses to `deployments/testnet.json`
     - _Requirements: 1.6_
 
-- [ ] 5. Checkpoint: contracts
-  - Status: `forge test` passes (219 tests); `forge script Deploy` simulation against hashio passes. Broadcast blocked: missing `EVM_PRIVATE_KEY` (docs/NEEDS_ASH.md).
+- [x] 5. Checkpoint: contracts
+  - Done Dec 6: `forge test` passes (232 tests); market deployed on hashio and Sourcify-verified (exact match), addresses in `deployments/testnet.json`.
   - `forge test` passes and the deploy script runs against hashio. Ensure all tests pass, ask the user if questions arise.
 
 - [x] 6. Shared TypeScript core (`packages/core`)
@@ -122,8 +122,8 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
   - [x] 7.6 `scripts/e2e-rescue.ts`: open a loan, start a crash, wait for settlement, print HashScan links
     - _Requirements: 4.5, 8.3, 8.12_
 
-- [ ] 8. Checkpoint: end-to-end rescue on testnet
-  - Status: `pnpm e2e:local` (anvil chain 296, real drand) completes a rescue and a liquidation. The testnet run is blocked on the operator, agent and EVM keys (docs/NEEDS_ASH.md).
+- [x] 8. Checkpoint: end-to-end rescue on testnet
+  - Done Dec 6: live rescue and liquidation on Hedera testnet, logs with HashScan links in `docs/live/`.
   - `scripts/e2e-rescue.ts` completes a real rescue on Hedera testnet. Ensure all tests pass, ask the user if questions arise.
 
 - [x] 9. Cockpit UI (`apps/web`)
@@ -166,24 +166,24 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
   - [x] 11.4 UI and voice: Saved_Counter and Voice_Agent report the Borrower_Refund
     - _Requirements: 15.8_
 
-- [ ] 12. Agent economy and ENS fleet [P1], crash replay [P2]
+- [x] 12. Agent economy and ENS fleet [P1], crash replay [P2]
   - [x]* 12.1 Crash_Replay: Dec 3 Morpho (Base) and Aave liquidation counts and totals via read-only calls, sources, estimate labels, 5+ explorer links
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5_
-  - [ ] 12.2 Agent_Ledger: each agent posts revenue, costs, and tx reference to HCS
+  - [x] 12.2 Agent_Ledger: each agent posts revenue, costs, and tx reference to HCS
     - Each Rescuer_Agent's own Hedera account receives its revenue and pays its costs
     - Revenue entries carry the payer account and an External_Revenue or Builder_Funded_Revenue flag, using the Project_Account list from config
     - _Requirements: 18.1, 18.4, 18.6, 24.4_
   - [x] 12.3 Leaderboard ranked by net profit from Agent_Ledger only, with HashScan links
     - Rank on External_Revenue minus costs; show Builder_Funded_Revenue separately with a "Builder-funded" label
     - _Requirements: 18.2, 18.3, 18.7_
-  - [ ] 12.4 x402 data purchases with `@x402/hedera` via Blocky402, logged to Agent_Ledger
+  - [x] 12.4 x402 data purchases with `@x402/hedera` via Blocky402, logged to Agent_Ledger
     - Each Rescuer_Agent also pays for every LLM inference it uses from its own account, logged as a cost
     - _Requirements: 19.1, 19.2, 18.5_
-  - [ ] 12.5 ENS agent fleet on Sepolia: subtree names with ENSIP-26, ENSIP-25, and ENSIP-31 records, shown in the UI
+  - [x] 12.5 ENS agent fleet on Sepolia: subtree names with ENSIP-26, ENSIP-25, and ENSIP-31 records, shown in the UI
     - Register `<root>.eth` and the Agent_Fleet_Subtree: `<name>.rescuers.<root>.eth` and `<name>.liquidators.<root>.eth`
     - ENSIP-26 agent-context (strategy, Hedera account, Agent_Ledger, Decision_Topic, Rescue_Quote_API endpoint), ENSIP-25 pointing to the Agent_Identity from 15.1, ENSIP-31 payment preferences (asset and chain)
     - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5_
-  - [ ] 12.6 ENS discovery: Watcher and Voice_Agent resolve the Agent_Fleet_Subtree on Sepolia for the active rescuer set, accounts, and endpoints; no hard-coded agent list; on failure use the last resolved set labelled "Cached ENS data"
+  - [x] 12.6 ENS discovery: Watcher and Voice_Agent resolve the Agent_Fleet_Subtree on Sepolia for the active rescuer set, accounts, and endpoints; no hard-coded agent list; on failure use the last resolved set labelled "Cached ENS data"
     - _Requirements: 20.6, 20.7_
   - [x] 12.7 Fleet_Manager evolutionary loop: compute net profit over the Pruning_Window from Agent_Ledger, prune negative agents from the subtree, spawn a replacement subname with a changed strategy, post each prune and spawn to the Decision_Topic
     - _Requirements: 20.8, 20.9_
@@ -203,11 +203,11 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 23.1_
   - [x] 13.5 Comparison of current systems: README table and a Cockpit_UI section titled What today's liquidations fail to do, with a source for every row
     - _Requirements: 23.3, 23.4_
-  - [ ] 13.6 README economic model: revenue sources, cost sources, pricing, External_Revenue rule, Agent_Ledger topic id, Project_Account list; live Cockpit_UI URL and the Sepolia fleet names
+  - [x] 13.6 README economic model: revenue sources, cost sources, pricing, External_Revenue rule, Agent_Ledger topic id, Project_Account list; live Cockpit_UI URL and the Sepolia fleet names
     - _Requirements: 18.9, 20.11_
-  - [ ] 13.7 README "How the agents decide": inputs, LLM prompt, Fee_Bounds guardrail, deterministic fallback, Decision_Topic id
+  - [x] 13.7 README "How the agents decide": inputs, LLM prompt, Fee_Bounds guardrail, deterministic fallback, Decision_Topic id
     - _Requirements: 25.10_
-  - [ ] 13.8 README "Sponsor tracks" section: map every prize requirement (Hedera Smartest DeFi Agent, Hedera Most Profitable Agent, ENS ENSv2, Tachi) to code paths, contract addresses, topic ids, and HashScan, Sepolia, or Tachiscan links
+  - [x] 13.8 README "Sponsor tracks" section: map every prize requirement (Hedera Smartest DeFi Agent, Hedera Most Profitable Agent, ENS ENSv2, Tachi) to code paths, contract addresses, topic ids, and HashScan, Sepolia, or Tachiscan links
     - _Requirements: 22.7_
 
 - [x] 14. External counterparties [P1]
@@ -222,10 +222,10 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
   - [x] 14.5 `scripts/buy-quote.ts`: example client another team's agent can run to pay for and fetch a Rescue_Quote; README snippet with endpoint and price
     - _Requirements: 24.10_
 
-- [ ] 15. Agent identity and decision audit [P1]
-  - [ ] 15.1 Agent_Identity for every Rescuer_Agent and Liquidator_Agent on Hedera testnet (HCS-14, or an ERC-8004 identity registry deployed and source-verified on chain 296), recording account, ENS name, and quote endpoint; HashScan link in the UI
+- [x] 15. Agent identity and decision audit [P1]
+  - [x] 15.1 Agent_Identity for every Rescuer_Agent and Liquidator_Agent on Hedera testnet (HCS-14, or an ERC-8004 identity registry deployed and source-verified on chain 296), recording account, ENS name, and quote endpoint; HashScan link in the UI
     - _Requirements: 25.1, 25.2_
-  - [ ] 15.2 Decision_Topic and Decision_Record: create the topic, define the record codec, rescuers post a tlock-sealed record (same drand round as the bid) before the round end time for every bid and no-bid decision
+  - [x] 15.2 Decision_Topic and Decision_Record: create the topic, define the record codec, rescuers post a tlock-sealed record (same drand round as the bid) before the round end time for every bid and no-bid decision
     - _Requirements: 25.3, 25.4_
   - [x] 15.3 LLM fee decision with guardrails: the LLM proposes a fee from live inputs, the agent clamps to Fee_Bounds and marks clamps, falls back to the deterministic strategy on failure or after 4 s, and records the decision source
     - _Requirements: 25.5, 25.6_
@@ -235,6 +235,7 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     - _Requirements: 25.9_
 
 - [ ] 16. Tachi guarded rescue vault [P1]
+  - Status: not submitted. docs/SPONSOR_FIT.md shows the vault does not protect the Hedera loan, so Tachi fails the sponsor test; 16.3 also needs funded signet keys.
   - [x] 16.1 `RescueVault.sol` and a Vault_Collateral test token for Tachi_Signet (Cancun): Borrower-only Vault_Mandate, top_up and rebalance by the Vault_Agent within per-action, 24 h cumulative, action-type, and destination limits; errors name the violated limit; events for every executed action
     - _Requirements: 26.1, 26.3, 26.4, 26.6, 26.7_
   - [x] 16.2 Foundry tests: every transaction including deployment at or under 1,000,000 gas; in-mandate actions execute; every out-of-mandate action reverts with balances unchanged; fuzz the 24 h cumulative limit and balance conservation

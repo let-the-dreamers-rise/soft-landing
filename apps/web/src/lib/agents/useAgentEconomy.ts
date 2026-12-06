@@ -11,6 +11,7 @@ import { createPublicClient, http } from 'viem';
 import { sepolia } from 'viem/chains';
 import {
   buildLeaderboard,
+  projectAccountSet,
   fetchMessages,
   resolveFleet,
   type FleetSnapshot,
@@ -18,9 +19,13 @@ import {
   type ReceivedMessage,
   type SealedDecisionMessage,
 } from '@soft-landing/core';
+import projectAccountsFile from '@/data/project-accounts.json';
 import { fleetEvents, groupByRound, readEconomyConfig, type EconomyConfig } from './view';
 
 const CACHE_KEY = 'soft-landing.ens-fleet.v1';
+
+/** Current Project_Account list (copy of deployments/project-accounts.json): their payments are builder-funded. */
+const PROJECT_ACCOUNTS = projectAccountSet(projectAccountsFile.accounts.map((a) => a.id));
 
 type TopicState = { messages: ReceivedMessage[]; error: string | null; loaded: boolean };
 
@@ -137,7 +142,11 @@ export function useAgentEconomy() {
   const fleet = useFleet(cfg);
 
   const leaderboard = useMemo(
-    () => buildLeaderboard(ledger.messages.filter((m): m is ReceivedMessage<LedgerMessage> => m.message.type === 'ledger')),
+    () =>
+      buildLeaderboard(
+        ledger.messages.filter((m): m is ReceivedMessage<LedgerMessage> => m.message.type === 'ledger'),
+        PROJECT_ACCOUNTS,
+      ),
     [ledger.messages],
   );
   const rounds = useMemo(

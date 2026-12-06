@@ -121,6 +121,17 @@ describe('Fleet_Manager pruning (Requirements 20.8, 20.10)', () => {
     const ledger = [{ message: buildLedgerEntry({ agent: '0.0.101', action: 'gas', costs: 99n, txRef: 'x' }, projects), consensusTimestamp: ts(5) }];
     expect(selectForPruning(windowProfits(['0.0.101'], [], ledger))).toEqual([]);
   });
+
+  it('matches Decision_Records by EVM address and ledger entries by Hedera account for the same agent', () => {
+    const evm = '0x7bf37696fa9c4623d9ff7b29cd984d2b32bc6a63';
+    const ledger = [{ message: buildLedgerEntry({ agent: '0.0.101', action: 'gas', costs: 99n, txRef: 'x' }, projects), consensusTimestamp: ts(20) }];
+    const decisions = [decision(evm, 1, 10)];
+    // Only the account id: the record is not found, so nothing can ever be pruned (the live bug).
+    expect(windowProfits(['0.0.101'], decisions, ledger)[0]!.rounds).toBe(0);
+    const [r] = windowProfits([['0.0.101', evm.toUpperCase().replace('0X', '0x')]], decisions, ledger);
+    expect(r).toMatchObject({ agent: '0.0.101', rounds: 1, netProfit: -99n });
+    expect(selectForPruning([r!]).map((x) => x.agent)).toEqual(['0.0.101']);
+  });
 });
 
 describe('runFleetCycle (Requirements 20.8, 20.9)', () => {
@@ -158,5 +169,15 @@ describe('runFleetCycle (Requirements 20.8, 20.9)', () => {
       expect(c.baseBps).toBeLessThanOrEqual(s.bounds.maxBps);
       expect(c.baseBps).not.toBe(s.baseBps);
     }));
+  });
+});
+
+describe('leaderboard re-reads the Project_Account list (append-only ledger)', () => {
+  it('counts an entry flagged external as builder-funded when its payer is a Project_Account today', async () => {
+    const { buildLeaderboard, projectAccountSet } = await import('../src/agents/leaderboard.js');
+    const m: LedgerMessage = { type: 'ledger', v: 1, agent: '0.0.11756580', action: 'rescue_fee', revenue: '47254073', costs: '0', txRef: '0xab', payer: '0x81090558EEF8C6D4E965f4Cc242dB1d8Af4272F2', revenueKind: 'external' };
+    expect(buildLeaderboard([m])[0]).toMatchObject({ externalRevenue: 47_254_073n, netProfit: 47_254_073n });
+    const row = buildLeaderboard([m], projectAccountSet(['0x81090558eef8c6d4e965f4cc242db1d8af4272f2']))[0]!;
+    expect(row).toMatchObject({ externalRevenue: 0n, builderFundedRevenue: 47_254_073n, netProfit: 0n });
   });
 });

@@ -52,6 +52,22 @@
     {
       "id": "0x3db5f6f996e80f3eb6e892d4e7c4f85ce9dc5405",
       "role": "EVM deployer (EVM alias)"
+    },
+    {
+      "id": "0.0.11756628",
+      "role": "e2e test borrower"
+    },
+    {
+      "id": "0x81090558eef8c6d4e965f4cc242db1d8af4272f2",
+      "role": "e2e test borrower (EVM alias)"
+    },
+    {
+      "id": "0.0.11756629",
+      "role": "e2e test Agent_Delegate"
+    },
+    {
+      "id": "0x5dbfad8b88c30cf1ce86e082aa5e3963e8820e7b",
+      "role": "e2e test Agent_Delegate (EVM alias)"
     }
   ]
 }

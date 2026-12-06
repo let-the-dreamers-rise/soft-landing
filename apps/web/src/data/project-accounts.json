@@ -1,0 +1,73 @@
+{
+  "note": "Accounts controlled by the Soft Landing team. Revenue from these is Builder_Funded_Revenue.",
+  "accounts": [
+    {
+      "id": "0.0.11597947",
+      "role": "operator"
+    },
+    {
+      "id": "0.0.11756580",
+      "role": "rescuer undercutter"
+    },
+    {
+      "id": "0.0.11756581",
+      "role": "rescuer patient"
+    },
+    {
+      "id": "0.0.11756582",
+      "role": "rescuer volatility-hunter"
+    },
+    {
+      "id": "0.0.11756583",
+      "role": "liquidator deep-discount"
+    },
+    {
+      "id": "0.0.11756584",
+      "role": "liquidator quick-close"
+    },
+    {
+      "id": "0x64072fa658cbaa99d31ae356437dcb804e97415d",
+      "role": "rescuer undercutter (EVM alias)"
+    },
+    {
+      "id": "0x7bf37696fa9c4623d9ff7b29cd984d2b32bc6a63",
+      "role": "rescuer patient (EVM alias)"
+    },
+    {
+      "id": "0x89d0a54fd41ec67677d590508ce47bce0885d916",
+      "role": "rescuer volatility-hunter (EVM alias)"
+    },
+    {
+      "id": "0x2247e4275cb5f46bc70e86bc2181e6e006f80857",
+      "role": "liquidator deep-discount (EVM alias)"
+    },
+    {
+      "id": "0x3addc18d1e728a2f4d5009361cda4668b0e412ab",
+      "role": "liquidator quick-close (EVM alias)"
+    },
+    {
+      "id": "0.0.11756482",
+      "role": "EVM deployer, feed owner, Judge_Mode funder, watcher and settler"
+    },
+    {
+      "id": "0x3db5f6f996e80f3eb6e892d4e7c4f85ce9dc5405",
+      "role": "EVM deployer (EVM alias)"
+    },
+    {
+      "id": "0.0.11756628",
+      "role": "e2e test borrower"
+    },
+    {
+      "id": "0x81090558eef8c6d4e965f4cc242db1d8af4272f2",
+      "role": "e2e test borrower (EVM alias)"
+    },
+    {
+      "id": "0.0.11756629",
+      "role": "e2e test Agent_Delegate"
+    },
+    {
+      "id": "0x5dbfad8b88c30cf1ce86e082aa5e3963e8820e7b",
+      "role": "e2e test Agent_Delegate (EVM alias)"
+    }
+  ]
+}

@@ -8,7 +8,7 @@
  * mutated strategy. Every prune and spawn is posted to the Decision_Topic with the Sepolia tx.
  */
 import { timestampToNanos, type FleetEventMessage, type LedgerMessage, type ReceivedMessage, type SealedDecisionMessage } from '@soft-landing/core';
-import { externalRevenueOf } from './leaderboard.js';
+import { externalRevenueOf, type ProjectAccountSet } from './leaderboard.js';
 import type { AgentProfile, StrategyParams } from './types.js';
 
 export const DEFAULT_PRUNING_WINDOW_ROUNDS = 10;
@@ -28,20 +28,27 @@ function nanos(ts: string): bigint {
 /**
  * Computes each agent's net profit over its Pruning_Window. Decision_Records count once per round
  * (an agent's later duplicate for the same round does not extend its window).
+ *
+ * An agent may appear under several ids: its Decision_Records carry its EVM address (the bidder)
+ * and its ledger entries its Hedera account. Pass `[accountId, evmAddress]` to match both; the
+ * first id is the one reported.
  */
 export function windowProfits(
-  agents: readonly string[],
+  agents: readonly (string | readonly string[])[],
   decisions: readonly Timed<SealedDecisionMessage>[],
   ledger: readonly Timed<LedgerMessage>[],
   windowRounds = DEFAULT_PRUNING_WINDOW_ROUNDS,
+  projects?: ProjectAccountSet,
 ): WindowResult[] {
   if (!Number.isInteger(windowRounds) || windowRounds < 1) throw new RangeError('windowRounds must be a positive integer');
-  return agents.map((agent) => {
-    const key = agent.toLowerCase();
+  return agents.map((entry) => {
+    const ids = (typeof entry === 'string' ? [entry] : [...entry]).filter(Boolean).map((s) => s.toLowerCase());
+    const agent = typeof entry === 'string' ? entry : entry[0]!;
+    const mine = (id: string) => ids.includes(id.toLowerCase());
     // First Decision_Record per round, then the most recent `windowRounds` rounds.
     const firstPerRound = new Map<string, bigint>();
     for (const d of decisions) {
-      if (d.message.agent.toLowerCase() !== key) continue;
+      if (!mine(d.message.agent)) continue;
       const t = nanos(d.consensusTimestamp);
       const prev = firstPerRound.get(d.message.roundId);
       if (prev === undefined || t < prev) firstPerRound.set(d.message.roundId, t);
@@ -51,9 +58,9 @@ export function windowProfits(
     const start = times[Math.min(windowRounds, times.length) - 1]!;
     let net = 0n;
     for (const e of ledger) {
-      if (e.message.agent.toLowerCase() !== key) continue;
+      if (!mine(e.message.agent)) continue;
       if (nanos(e.consensusTimestamp) < start) continue;
-      net += externalRevenueOf(e.message) - BigInt(e.message.costs);
+      net += externalRevenueOf(e.message, projects) - BigInt(e.message.costs);
     }
     const startStr = `${start / 1_000_000_000n}.${(start % 1_000_000_000n).toString().padStart(9, '0')}`;
     return { agent, windowStart: startStr, rounds: Math.min(windowRounds, times.length), netProfit: net };
@@ -100,6 +107,8 @@ export type FleetCycleOptions = {
   createAccount: AccountFactory;
   postEvent: (event: FleetEventMessage) => Promise<unknown>;
   windowRounds?: number;
+  /** Current Project_Account list: revenue paid by these never counts as External_Revenue. */
+  projects?: ProjectAccountSet;
   /** Generation number for the spawned agents' names. */
   generation: number;
 };
@@ -107,7 +116,7 @@ export type FleetCycleOptions = {
 /** Runs one prune-and-spawn cycle. Returns the new fleet and the events posted. */
 export async function runFleetCycle(o: FleetCycleOptions): Promise<{ fleet: AgentProfile[]; events: FleetEventMessage[] }> {
   const rescuers = o.fleet.filter((a) => a.role === 'rescuer');
-  const results = windowProfits(rescuers.map((a) => a.accountId), o.decisions, o.ledger, o.windowRounds);
+  const results = windowProfits(rescuers.map((a) => [a.accountId, a.evmAddress ?? '']), o.decisions, o.ledger, o.windowRounds, o.projects);
   const losers = new Set(selectForPruning(results).map((r) => r.agent.toLowerCase()));
   const events: FleetEventMessage[] = [];
   const next: AgentProfile[] = [];

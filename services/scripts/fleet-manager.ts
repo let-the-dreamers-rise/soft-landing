@@ -16,8 +16,11 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { sepolia } from 'viem/chains';
 import { normalize } from 'viem/ens';
 import { PERMISSIONED_RESOLVER_ABI, resolveFleet, SepoliaFleetRegistry } from '../src/agents/ens.js';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { projectAccountSet } from '../src/agents/leaderboard.js';
 import { DEFAULT_PRUNING_WINDOW_ROUNDS, runFleetCycle, selectForPruning, timedOfType, windowProfits } from '../src/agents/fleet.js';
-import { agentKeyVar, AGENTS_FILE, loadEnv, need, readAgentsFile, sepoliaClients, writeAgentSecrets, writeJson } from './lib.js';
+import { agentKeyVar, AGENTS_FILE, DEPLOYMENTS, loadEnv, need, readAgentsFile, sepoliaClients, writeAgentSecrets, writeJson } from './lib.js';
 
 async function main() {
   loadEnv();
@@ -25,14 +28,16 @@ async function main() {
   const file = readAgentsFile();
   if (!file?.topics.decision || !file.topics.ledger) throw new Error('Run agents:setup first');
   const root = normalize(need('ENS_ROOT'));
-  const window = Number(process.env['PRUNING_WINDOW_ROUNDS'] ?? DEFAULT_PRUNING_WINDOW_ROUNDS);
+  const window = Number(process.env['PRUNING_WINDOW_ROUNDS']?.trim() || DEFAULT_PRUNING_WINDOW_ROUNDS);
   const { pub, transport } = sepoliaClients();
 
   const rescuers = await resolveFleet(pub, root, 'rescuer');
   const liquidators = await resolveFleet(pub, root, 'liquidator');
   const decisions = timedOfType((await fetchMessages(file.topics.decision)).messages, 'sealed_decision');
   const ledger = timedOfType((await fetchMessages(file.topics.ledger)).messages, 'ledger');
-  const results = windowProfits(rescuers.map((a) => a.accountId), decisions, ledger, window);
+  const projectsFile = JSON.parse(readFileSync(resolve(DEPLOYMENTS, 'project-accounts.json'), 'utf8')) as { accounts: { id: string }[] };
+  const projects = projectAccountSet([...projectsFile.accounts.map((a) => a.id), ...(process.env['PROJECT_ACCOUNTS'] ?? '').split(',')]);
+  const results = windowProfits(rescuers.map((a) => [a.accountId, a.evmAddress ?? '']), decisions, ledger, window, projects);
   for (const r of results) console.log(`${r.agent}: ${r.rounds} rounds, net ${r.netProfit ?? 'n/a'} usd_micros since ${r.windowStart ?? '-'}`);
   console.log(`To prune: ${selectForPruning(results).map((r) => r.agent).join(', ') || 'none'}`);
   if (dryRun) return;
@@ -59,10 +64,11 @@ async function main() {
     ledger,
     registry,
     windowRounds: window,
+    projects,
     generation,
     createAccount: async (label) => {
       const key = PrivateKey.generateECDSA();
-      const r = await new AccountCreateTransaction().setECDSAKeyWithAlias(key).setInitialBalance(new Hbar(Number(process.env['AGENT_START_HBAR'] ?? '5'))).setAccountMemo(`soft-landing rescuer ${label}`).execute(hcs);
+      const r = await new AccountCreateTransaction().setECDSAKeyWithAlias(key).setInitialBalance(new Hbar(Number(process.env['AGENT_START_HBAR']?.trim() || '5'))).setAccountMemo(`soft-landing rescuer ${label}`).execute(hcs);
       const accountId = (await r.getReceipt(hcs)).accountId!.toString();
       writeAgentSecrets({ [agentKeyVar(label)]: key.toStringRaw() });
       return { accountId, evmAddress: `0x${key.publicKey.toEvmAddress()}` };

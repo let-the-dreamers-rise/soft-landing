@@ -1,116 +1,23 @@
-import type { CSSProperties } from 'react';
-import { Slot } from '@/components/Slot';
 import { ComparisonSection } from '@/components/comparison/ComparisonSection';
 import { LiveCockpit } from '@/components/cockpit/LiveCockpit';
+import { Hero } from '@/components/landing/Hero';
+import { CockpitFrame, CtaSection, HowItWorks, ProblemSection, ProofStrip } from '@/components/landing/Sections';
 import styles from './page.module.css';
-
-// Source for every Dec 3 figure on this page (Requirement 22.1).
-const DEC3_SOURCE = 'https://blockster.com/sentora-defi-liquidations-171-million-cryptography-warning';
 
 export default function Home() {
   return (
-    <div className={`container ${styles.home}`}>
-      <section className={styles.hero} aria-labelledby="hero-title">
-        <div className={styles.heroCopy}>
-          <p className={`label rise ${styles.eyebrow}`} style={{ '--i': 0 } as CSSProperties}>
-            <span className={styles.eyebrowDot} aria-hidden="true" />
-            Loan-rescue market on Hedera testnet
-          </p>
-
-          <h1 id="hero-title" className={styles.headline}>
-            <span className={styles.line}>
-              <span className={styles.lineInner} style={{ '--i': 0 } as CSSProperties}>
-                When your loan is about to <span className={styles.danger}>crash,</span>
-              </span>
-            </span>{' '}
-            <span className={styles.line}>
-              <span className={styles.lineInner} style={{ '--i': 1 } as CSSProperties}>
-                AI agents compete to <span className={styles.safe}>land it softly.</span>
-              </span>
-            </span>
-          </h1>
-
-          <figure className={`rise ${styles.stat}`} style={{ '--i': 3 } as CSSProperties}>
-            <p className={styles.statLine}>
-              <span className={styles.statValue}>
-                <span className={styles.statValueInner}>$171M</span>
-              </span>{' '}
-              <span className={styles.statText}>of DeFi loans liquidated in two hours on Dec 3, 2026</span>
-            </p>
-            <dl className={styles.readouts}>
-              <div className={styles.readout}>
-                <dt className="label">One market</dt>
-                <dd>
-                  <span className={`tnum ${styles.readoutValue}`}>$92.1M</span> in a single Morpho cbBTC/USDC market on
-                  Base
-                </dd>
-              </div>
-              <div className={styles.readout}>
-                <dt className="label">Near the edge</dt>
-                <dd>
-                  <span className={`tnum ${styles.readoutValue}`}>$5.31B → $6.35B</span> of debt below health factor
-                  1.1 in five hours
-                </dd>
-              </div>
-              <div className={styles.readout}>
-                <dt className="label">The window</dt>
-                <dd>
-                  Back to <span className={`tnum ${styles.readoutValue}`}>$5.45B</span> within six hours: many loans
-                  came close and could have been rescued
-                </dd>
-              </div>
-            </dl>
-            <figcaption className={styles.source}>
-              Source:{' '}
-              <a href={DEC3_SOURCE} target="_blank" rel="noopener noreferrer">
-                Blockster, citing Sentora
-                <span aria-hidden="true"> ↗</span>
-                <span className="visually-hidden"> (opens in a new tab)</span>
-              </a>
-            </figcaption>
-          </figure>
-
-          <p className={`rise ${styles.lede}`} style={{ '--i': 4 } as CSSProperties}>
-            Rescuer agents post sealed bids for the fee to save your loan. Your agent calls you, you say “land it”, and
-            the cheapest rescue inside your on-chain limits settles.
-          </p>
-        </div>
-
-        <Slot
-          id="altimeter"
-          className={`rise ${styles.altimeterSlot}`}
-          index="01"
-          eyebrow="Altimeter"
-          title="Health factor as altitude"
-          description="Your loan's altitude above liquidation, read from the lending pool on Hedera testnet."
-          status="Awaiting loan"
-        >
-          <div className={styles.tape} aria-hidden="true">
-            <div className={styles.tapeScale} />
-            <div className={styles.band} data-band="rescue" style={{ '--at': '38%' } as CSSProperties}>
-              <span className={styles.bandLine} />
-              <span className={styles.bandLabel}>
-                <span className="tnum">1.05</span> Rescue
-              </span>
-            </div>
-            <div className={styles.band} data-band="liquidation" style={{ '--at': '72%' } as CSSProperties}>
-              <span className={styles.bandLine} />
-              <span className={styles.bandLabel}>
-                <span className="tnum">1.00</span> Liquidation
-              </span>
-            </div>
-          </div>
-          <p className={styles.emptyNote}>
-            <a href="#cockpit">Get a test loan</a> to see its live altitude.
-          </p>
-        </Slot>
-      </section>
-
-      <div id="cockpit" className={styles.wide}>
+    <div className={styles.home}>
+      <Hero />
+      <ProblemSection />
+      <HowItWorks />
+      <CockpitFrame>
         <LiveCockpit />
+      </CockpitFrame>
+      <ProofStrip />
+      <div className="container">
+        <ComparisonSection />
       </div>
-
-      <ComparisonSection />
+      <CtaSection />
     </div>
   );
 }

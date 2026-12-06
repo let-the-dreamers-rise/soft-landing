@@ -2,11 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
+import { THEME_BOOT_SCRIPT } from '@/components/ThemeToggle';
+import { fontVariables } from './fonts';
 import './globals.css';
-
-// Fontshare only (Requirement 14.1): Clash Display for display type, Satoshi for text.
-const FONTSHARE_CSS =
-  'https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&display=swap';
 
 function siteUrl(): URL {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL;
@@ -39,19 +37,18 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#05070a',
-  colorScheme: 'dark',
+  themeColor: '#04060b',
+  colorScheme: 'dark light',
   width: 'device-width',
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="dark" className={fontVariables} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://api.fontshare.com" />
-        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="anonymous" />
-        <link rel="stylesheet" href={FONTSHARE_CSS} />
+        {/* Applies a stored light theme before first paint (no flash). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
       <body>
         <a className="skip-link" href="#main">
@@ -63,6 +60,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <main id="main">{children}</main>
           <SiteFooter />
         </div>
+        <div className="grain" aria-hidden="true" />
       </body>
     </html>
   );

@@ -4,12 +4,13 @@ import { BrandMark } from './BrandMark';
 import { NetworkStatus } from './NetworkStatus';
 import { SiteNav } from './SiteNav';
 import { TestnetPill } from './TestnetPill';
+import { ThemeToggle } from './ThemeToggle';
 import styles from './SiteHeader.module.css';
 
-/** Sticky header. The system strip keeps the testnet indicator on screen at every scroll position and width. */
+/** Sticky glass header. The system strip keeps the testnet indicator on screen at every scroll position and width. */
 export function SiteHeader() {
   return (
-    <header className={styles.header}>
+    <header className={styles.header} style={{ viewTransitionName: 'site-header' }}>
       <div className={styles.strip}>
         <div className={`container ${styles.stripInner}`}>
           <TestnetPill />
@@ -28,7 +29,10 @@ export function SiteHeader() {
           <span className={styles.wordmark}>Soft Landing</span>
         </Link>
         <SiteNav className={styles.navWide} />
-        <NetworkStatus />
+        <div className={styles.actions}>
+          <ThemeToggle />
+          <NetworkStatus />
+        </div>
       </div>
       <div className={`container ${styles.navRow}`}>
         <SiteNav />

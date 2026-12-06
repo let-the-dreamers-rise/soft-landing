@@ -58,6 +58,17 @@ export interface ExotelFlowOptions {
   turnBudgetMs?: number;
 }
 
+/** Spoken prompts name keys instead of words on a keypad call. */
+export function keypadWording(text: string): string {
+  return text
+    .replace(/\bsay land it\b/gi, 'press 3 to land it')
+    .replace(/\bsay confirm to proceed\b/gi, 'press 9 to confirm')
+    .replace(/\bsay confirm\b/gi, 'press 9 to confirm')
+    .replace(/\bsay cancel\b/gi, 'press 0 to cancel')
+    .replace(/\bsay top up\b/gi, 'press 5 to top up')
+    .replace(/(^|\. )press/g, (m) => m.replace('press', 'Press'));
+}
+
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms).unref?.());
 
 export class ExotelFlowCalls {
@@ -100,7 +111,7 @@ export class ExotelFlowCalls {
       );
     }
     live.touched = this.now();
-    const said = live.out.splice(0).map(speakable).join(' ');
+    const said = live.out.splice(0).map((t) => speakable(keypadWording(t))).join(' ');
     if (live.ended) {
       // Say the goodbye, take no input, and let the Passthru hang up.
       live.closing = true;

@@ -56,6 +56,11 @@ export interface CallTranscript {
 
 const SAFE_ID = /[^A-Za-z0-9_-]/g;
 
+/** The call id as CallSession and every Call_Event carry it. */
+export function callKey(callId: string): string {
+  return callId.replace(SAFE_ID, '').slice(0, 64) || 'unknown-call';
+}
+
 export function transcriptPath(dir: string, callId: string): string {
   return join(dir, `${callId.replace(SAFE_ID, '').slice(0, 80) || 'unknown-call'}.json`);
 }
@@ -122,11 +127,11 @@ export class TranscriptStore {
   }
 
   has(callId: string): boolean {
-    return this.calls.has(callId);
+    return this.calls.has(callKey(callId));
   }
 
   snapshot(callId: string): CallTranscript | null {
-    const t = this.calls.get(callId);
+    const t = this.calls.get(callKey(callId));
     return t ? (JSON.parse(JSON.stringify(t)) as CallTranscript) : null;
   }
 
@@ -136,8 +141,9 @@ export class TranscriptStore {
     for (const id of this.calls.keys()) this.write(id);
   }
 
-  write(callId: string): string {
-    const t = this.get(callId);
+  write(rawId: string): string {
+    const t = this.get(rawId);
+    const callId = t.callId;
     const timer = this.timers.get(callId);
     if (timer) clearTimeout(timer);
     this.timers.delete(callId);
@@ -147,7 +153,9 @@ export class TranscriptStore {
     return path;
   }
 
-  private get(callId: string): CallTranscript {
+  private get(rawId: string): CallTranscript {
+    // Same id the CallSession uses (it drops characters such as Telnyx's "v3:" colon).
+    const callId = callKey(rawId);
     let t = this.calls.get(callId);
     if (!t) {
       t = {
@@ -172,7 +180,8 @@ export class TranscriptStore {
     return t;
   }
 
-  private schedule(callId: string): void {
+  private schedule(rawId: string): void {
+    const callId = callKey(rawId);
     if (this.timers.has(callId)) return;
     const timer = setTimeout(() => {
       this.timers.delete(callId);
@@ -202,7 +211,7 @@ export class TranscriptStore {
       });
       if (m.event === 'ended') this.end(m.callId);
     } else if (e.kind === 'hcs') {
-      const t = this.calls.get(e.callId);
+      const t = this.calls.get(callKey(e.callId));
       const entry = t?.entries.find((x) => x.seq === e.seq);
       if (entry) entry.hcsUrl = e.hashscanUrl;
       if (t) this.schedule(e.callId);

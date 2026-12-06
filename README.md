@@ -24,7 +24,7 @@ Soft Landing is a loan-rescue market on Hedera testnet:
 | Seconds | Do this | You will see |
 |---|---|---|
 | 0 to 15 | Watch the first minute of the **demo video** (Ash records it; [script](docs/DEMO_SCRIPT.md)) | The phone rings, sealed bids land as ciphertext, Peek fails, bids decrypt at zero, "land it", the Saved counter and its HashScan link |
-| 15 to 30 | Open the **live cockpit** (Vercel deploy by Ash; until then run `pnpm install && pnpm quickstart` and open [localhost:3000](http://localhost:3000), which reads the live testnet pool) | The hero sequence on labelled demo data |
+| 15 to 30 | Open the **live cockpit** at [soft-landing-topaz.vercel.app](https://soft-landing-topaz.vercel.app); or run `pnpm install && pnpm quickstart` and open [localhost:3000](http://localhost:3000) | The hero sequence on labelled demo data |
 | 30 to 45 | Open the **HashScan** links in [Deployed addresses](#deployed-addresses) | Sealed bids on the Bid_Topic, commitments and the settlement on the pool, every agent's revenue and costs on the Agent_Ledger |
 | 45 to 60 | Read the [comparison](#what-todays-liquidations-fail-to-do) and the [trust assumptions](#trust-assumptions) | Why Aave, Bonzo, Morpho, Chainlink SVR and Euler each leave the borrower out, and what you have to trust here |
 
@@ -43,7 +43,7 @@ Every link above is a live Hedera testnet or Sepolia object. Run logs with every
 
 | | |
 |---|---|
-| Live cockpit | Not hosted yet (Ash deploys `apps/web` to Vercel). Locally, `pnpm web` reads the live testnet pool |
+| Live cockpit | **[soft-landing-topaz.vercel.app](https://soft-landing-topaz.vercel.app)** (Judge mode: [/judge](https://soft-landing-topaz.vercel.app/judge)). Locally, `pnpm web` reads the same live testnet pool |
 | Demo video (2 to 4 min, Ash's own voice) | Not recorded yet ([script](docs/DEMO_SCRIPT.md)) |
 | Real phone call | Verified Dec 6: the Phone_Agent called a real Indian mobile over a Twilio trial and answered spoken questions with Claude, using live loan numbers. Call record on HCS: [Call_Topic 0.0.11757987](https://hashscan.io/testnet/topic/0.0.11757987). How to run it: [docs/PHONE_CALL.md](docs/PHONE_CALL.md) |
 | Latest live rescue (Dec 6) | Loan 3, round 3: three sealed bids priced by Claude, winner at 48 bps, about 3,761 tUSD kept by the borrower. Settlement [tx](https://hashscan.io/testnet/transaction/0x33a4ae0acef853b955ec9242de9768a329b2d06810d955c9e7dd35b6edfe721f) |

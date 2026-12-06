@@ -1,7 +1,7 @@
 $kiro = "$env:LOCALAPPDATA\Kiro-Cli\kiro-cli.exe"
 Stop-Process -Id 2720,2176,23940,26692 -Force -ErrorAction SilentlyContinue
 Start-Sleep 3
-$dirs = @("C:\Users\ASHWIN GOYAL\Downloads\soft-landing","C:\Users\ASHWIN GOYAL\Downloads\sl-ui","C:\Users\ASHWIN GOYAL\Downloads\sl-agents","C:\Users\ASHWIN GOYAL\Downloads\sl-ext")
+$dirs = @("$env:USERPROFILE\Downloads\soft-landing","$env:USERPROFILE\Downloads\sl-ui","$env:USERPROFILE\Downloads\sl-agents","$env:USERPROFILE\Downloads\sl-ext")
 $msg = "Continue exactly where you stopped, with the same task scope and rules as your first message (skip nothing, small commits, testnet only, no push, no spending). Check git status first and finish any half-done edit."
 foreach ($d in $dirs) {
   $log = if ($d -like '*soft-landing') { "$d\docs\kiro-run2" } else { "$d\kiro-run2" }

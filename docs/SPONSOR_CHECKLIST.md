@@ -10,7 +10,7 @@ Submitted partners: **Hedera** (Smartest DeFi Agent, Most Profitable Agent) and 
 |---|---|
 | At most three partners | Two: Hedera and ENS |
 | Video 2 to 4 minutes, normal speed, Ash's own voice | blocked: Ash records it ([DEMO_SCRIPT.md](DEMO_SCRIPT.md)) |
-| Live demo URL | blocked: Ash deploys `apps/web` to Vercel. `next build` passes; `pnpm web` reads the live pool |
+| Live demo URL | [soft-landing-topaz.vercel.app](https://soft-landing-topaz.vercel.app) (Vercel, deployed Dec 6) |
 
 ## Hedera: Smartest DeFi Agent
 
@@ -47,7 +47,7 @@ Submitted partners: **Hedera** (Smartest DeFi Agent, Most Profitable Agent) and 
 | Discovery from ENS, no hard-coded list | Live rescue ran with the ENS-listed agents: "Agents (ens): …" in [v2-e2e-rescue.log](live/v2-e2e-rescue.log); `pnpm services` re-reads ENS every minute |
 | ENSIP-25, ENSIP-26, ENSIP-31 records | Written in the records tx above ([`agentFleet.ts`](../packages/core/src/agentFleet.ts)) |
 | Pruning loop shown | Three losing rescuers replaced: [prune tx](https://sepolia.etherscan.io/tx/0x8674e1facd922b4e2e59f0a5ab697095ec7ecfa508ec24fc6ae242ebd7e3f94a), [fleet events](https://hashscan.io/testnet/topic/0.0.11756568/message/31) |
-| Live demo URL | blocked: Vercel deploy (Ash) |
+| Live demo URL | [soft-landing-topaz.vercel.app](https://soft-landing-topaz.vercel.app) |
 
 ## Tachi
 

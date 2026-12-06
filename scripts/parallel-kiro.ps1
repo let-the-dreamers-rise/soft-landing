@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Continue'
-$root = "C:\Users\ASHWIN GOYAL\Downloads\soft-landing"
+$root = "$env:USERPROFILE\Downloads\soft-landing"
 $kiro = "$env:LOCALAPPDATA\Kiro-Cli\kiro-cli.exe"
 $base = 'ce25e52'
 $streams = @(
@@ -8,7 +8,7 @@ $streams = @(
   @{ name='ext';    tasks='13, 14 and 16 (documentation, external counterparties and x402 quote API, Tachi guarded rescue vault)'; dirs='docs, README, services/quote API, the Tachi vault' }
 )
 foreach ($s in $streams) {
-  $wt = "C:\Users\ASHWIN GOYAL\Downloads\sl-$($s.name)"
+  $wt = "$env:USERPROFILE\Downloads\sl-$($s.name)"
   git -C $root worktree add -b "kiro/$($s.name)" $wt $base 2>&1 | Out-Null
   Copy-Item "$root\.kiro" "$wt\" -Recurse -Force
   Push-Location $wt

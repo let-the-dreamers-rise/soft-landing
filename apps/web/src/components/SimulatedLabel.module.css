@@ -8,10 +8,10 @@
   border-radius: var(--radius-xs);
   background: var(--sim-wash);
   color: var(--sim);
-  font-family: var(--font-text);
+  font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;

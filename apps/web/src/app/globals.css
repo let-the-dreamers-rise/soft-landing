@@ -1,69 +1,93 @@
 /*
- * Soft Landing design system: a cockpit at night.
- * Near-black instrument panel, one warm signal for danger (amber to red),
- * one calm signal for safe (cyan). Fine grid, generous spacing, large type.
- * Fonts: Fontshare Clash Display (display) and Satoshi (text), loaded in layout.tsx.
+ * Soft Landing design system: "Night descent".
+ * A loan falling through a night sky and caught mid-air. Deep blue-black atmosphere with film
+ * grain, one warm signal for danger (amber to red), one calm signal for the canopy (mint),
+ * violet for anything simulated. Glass instruments float above the sky.
+ *
+ * Type (Fontshare, self-hosted in app/fonts): Clash Grotesk display, Satoshi text,
+ * JetBrains Mono for ciphertext and telemetry, Zodiak Italic for a single accent word.
+ * Dark first; [data-theme='light'] is a dawn variant with the same tokens.
  */
 
 :root {
   color-scheme: dark;
 
-  /* ---------- Colour ---------- */
-  --bg: #05070a;
-  --bg-raised: #0a0e13;
-  --panel: rgba(14, 19, 26, 0.72);
-  --panel-solid: #0c1117;
-  --line: rgba(168, 190, 214, 0.08);
-  --line-strong: rgba(168, 190, 214, 0.16);
-  --line-bright: rgba(168, 190, 214, 0.28);
-  --grid: rgba(168, 190, 214, 0.045);
-  --grid-major: rgba(168, 190, 214, 0.075);
+  /* ---------- Colour: surfaces ---------- */
+  --bg: #04060b;
+  --bg-raised: #0a0f18;
+  --bg-sunken: #020308;
+  --panel: rgba(13, 19, 31, 0.66);
+  --panel-solid: #0b111b;
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.02));
+  --glass-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035));
+  --glass-line: rgba(196, 214, 255, 0.12);
+  --glass-hi: rgba(255, 255, 255, 0.14);
+  --glass-blur: blur(18px) saturate(150%);
 
-  --text: #e9eef4;
-  --text-dim: #9aa6b4;
-  --text-faint: #7d8896; /* still >= 4.5:1 on --bg for small labels */
+  --line: rgba(176, 196, 232, 0.09);
+  --line-strong: rgba(176, 196, 232, 0.17);
+  --line-bright: rgba(176, 196, 232, 0.3);
+  --grid: rgba(176, 196, 232, 0.04);
+  --grid-major: rgba(176, 196, 232, 0.07);
+
+  /* Atmosphere: the night sky the loan falls through */
+  --sky-1: #0b1a3a;
+  --sky-2: #1b2f6b;
+  --sky-glow: rgba(88, 120, 255, 0.16);
+
+  /* ---------- Colour: text ---------- */
+  --text: #eef2f8;
+  --text-dim: #a3aec0;
+  --text-faint: #8590a3; /* 5.9:1 on --bg, AA for small labels */
+  --text-inverse: #04060b;
 
   /* Danger: one warm signal, amber into red */
   --amber: #ffb224;
-  --red: #ff4b2b;
+  --red: #ff5233;
   --danger: var(--red);
   --danger-grad: linear-gradient(100deg, var(--amber) 0%, #ff7a26 45%, var(--red) 100%);
   --danger-wash: rgba(255, 120, 38, 0.1);
   --danger-line: rgba(255, 140, 50, 0.35);
 
-  /* Safe: one calm signal */
-  --safe: #39e1c6;
-  --safe-wash: rgba(57, 225, 198, 0.1);
-  --safe-line: rgba(57, 225, 198, 0.35);
+  /* Safe: the canopy */
+  --safe: #3de6c9;
+  --safe-ink: #021612;
+  --safe-wash: rgba(61, 230, 201, 0.1);
+  --safe-line: rgba(61, 230, 201, 0.35);
+  --safe-grad: linear-gradient(100deg, #8ff5e2 0%, var(--safe) 50%, #2bc0ff 100%);
 
   /* Simulated / labelled data */
-  --sim: #b9a7ff;
-  --sim-wash: rgba(185, 167, 255, 0.1);
-  --sim-line: rgba(185, 167, 255, 0.35);
+  --sim: #bcaaff;
+  --sim-wash: rgba(188, 170, 255, 0.1);
+  --sim-line: rgba(188, 170, 255, 0.35);
 
   --focus: var(--safe);
 
   /* ---------- Type ---------- */
-  --font-display: 'Clash Display', ui-sans-serif, system-ui, sans-serif;
-  --font-text: 'Satoshi', ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face, 'Clash Grotesk'), ui-sans-serif, system-ui, sans-serif;
+  --font-text: var(--font-text-face, 'Satoshi'), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face, 'JetBrains Mono'), ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-accent: var(--font-accent-face, 'Zodiak'), ui-serif, Georgia, serif;
 
-  --text-2xs: 0.6875rem; /* 11px instrument labels */
+  /* Modular scale, ratio 1.25 at the body size; display sizes are fluid. */
+  --text-2xs: 0.6875rem;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
   --text-xl: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
   --text-2xl: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
-  --text-stat: clamp(3.5rem, 2rem + 6.4vw, 7.5rem);
-  --text-hero: clamp(2.5rem, 1.35rem + 5.1vw, 5.75rem);
+  --text-3xl: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
+  --text-stat: clamp(3.25rem, 2rem + 5.6vw, 7rem);
+  --text-hero: clamp(2.6rem, 1.2rem + 5.9vw, 6.75rem);
+  --text-mega: clamp(4rem, 1rem + 15vw, 17rem);
 
-  --leading-tight: 0.96;
-  --leading-snug: 1.2;
-  --leading-body: 1.55;
-  /* Clash Display is set tight already; heavier negative tracking closes word gaps. */
-  --tracking-display: -0.018em;
-  --tracking-heading: -0.004em;
-  --tracking-label: 0.14em;
+  --leading-tight: 0.94;
+  --leading-snug: 1.18;
+  --leading-body: 1.6;
+  --tracking-display: -0.035em;
+  --tracking-heading: -0.02em;
+  --tracking-label: 0.12em;
 
   /* ---------- Spacing (4 px base) ---------- */
   --space-1: 0.25rem;
@@ -77,22 +101,23 @@
   --space-9: 6rem;
   --space-10: 8rem;
   --gutter: clamp(1rem, 0.4rem + 2.6vw, 3rem);
-  --section-gap: clamp(4rem, 2.5rem + 6vw, 9rem);
-  --container: 82rem; /* 1312 px content inside a 1440 px viewport */
+  --section-gap: clamp(4.5rem, 2.5rem + 7vw, 10rem);
+  --container: 82rem;
 
   /* ---------- Radii ---------- */
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
   --radius-pill: 999px;
 
-  /* ---------- Shadows and glows ---------- */
-  --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 0 rgba(0, 0, 0, 0.6),
-    0 24px 60px -24px rgba(0, 0, 0, 0.75);
-  --shadow-raised: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px -12px rgba(0, 0, 0, 0.8);
-  --glow-danger: 0 0 0 1px var(--danger-line), 0 0 28px -6px rgba(255, 110, 40, 0.45);
-  --glow-safe: 0 0 0 1px var(--safe-line), 0 0 28px -6px rgba(57, 225, 198, 0.45);
+  /* ---------- Depth ---------- */
+  --shadow-panel: inset 0 1px 0 var(--glass-hi), 0 1px 0 rgba(0, 0, 0, 0.5), 0 30px 80px -30px rgba(0, 0, 0, 0.85);
+  --shadow-raised: inset 0 1px 0 var(--glass-hi), 0 14px 36px -14px rgba(0, 0, 0, 0.85);
+  --shadow-float: inset 0 1px 0 var(--glass-hi), 0 2px 6px rgba(0, 0, 0, 0.35), 0 40px 120px -40px rgba(0, 0, 0, 0.9);
+  --glow-danger: 0 0 0 1px var(--danger-line), 0 0 32px -6px rgba(255, 110, 40, 0.5);
+  --glow-safe: 0 0 0 1px var(--safe-line), 0 0 32px -6px rgba(61, 230, 201, 0.5);
 
   /* ---------- Motion (transform and opacity only) ---------- */
   --dur-instant: 90ms;
@@ -103,6 +128,7 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1.25);
+  --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1);
 
   /* ---------- Layers ---------- */
   --z-backdrop: 0;
@@ -110,7 +136,92 @@
   --z-header: 50;
   --z-overlay: 100;
 
-  --header-h: calc(2rem + 4rem);
+  --header-h: 6.25rem;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-opacity: 0.045;
+}
+
+/* Dawn: same system, lit. Every text colour keeps 4.5:1 or better on --bg. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f2f0ea;
+  --bg-raised: #fbfaf6;
+  --bg-sunken: #e8e5dc;
+  --panel: rgba(255, 255, 255, 0.62);
+  --panel-solid: #ffffff;
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.55));
+  --glass-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.7));
+  --glass-line: rgba(20, 30, 60, 0.1);
+  --glass-hi: rgba(255, 255, 255, 0.9);
+
+  --line: rgba(20, 30, 60, 0.09);
+  --line-strong: rgba(20, 30, 60, 0.16);
+  --line-bright: rgba(20, 30, 60, 0.28);
+  --grid: rgba(20, 30, 60, 0.035);
+  --grid-major: rgba(20, 30, 60, 0.06);
+
+  --sky-1: #dfe6f6;
+  --sky-2: #c5d2f2;
+  --sky-glow: rgba(88, 120, 255, 0.12);
+
+  --text: #0a0e17;
+  --text-dim: #424b5c;
+  --text-faint: #5a6372;
+  --text-inverse: #f2f0ea;
+
+  --amber: #a65800;
+  --red: #c42d14;
+  --danger-grad: linear-gradient(100deg, #c77000 0%, #d9480f 45%, #c42d14 100%);
+  --danger-wash: rgba(217, 72, 15, 0.08);
+  --danger-line: rgba(196, 45, 20, 0.3);
+
+  --safe: #007a66;
+  --safe-ink: #ffffff;
+  --safe-wash: rgba(0, 122, 102, 0.08);
+  --safe-line: rgba(0, 122, 102, 0.3);
+  --safe-grad: linear-gradient(100deg, #00806b 0%, #007a66 50%, #0062a8 100%);
+
+  --sim: #5b3fd0;
+  --sim-wash: rgba(91, 63, 208, 0.08);
+  --sim-line: rgba(91, 63, 208, 0.3);
+
+  --shadow-panel: inset 0 1px 0 var(--glass-hi), 0 1px 2px rgba(20, 30, 60, 0.06), 0 30px 70px -36px rgba(20, 30, 60, 0.28);
+  --shadow-raised: inset 0 1px 0 var(--glass-hi), 0 12px 30px -14px rgba(20, 30, 60, 0.25);
+  --shadow-float: inset 0 1px 0 var(--glass-hi), 0 2px 6px rgba(20, 30, 60, 0.06), 0 40px 100px -40px rgba(20, 30, 60, 0.35);
+  --glow-danger: 0 0 0 1px var(--danger-line), 0 0 24px -8px rgba(196, 45, 20, 0.35);
+  --glow-safe: 0 0 0 1px var(--safe-line), 0 0 24px -8px rgba(0, 122, 102, 0.35);
+  --grain-opacity: 0.035;
+}
+
+/* Some surfaces are always night (the phone call screen, the hero stage). */
+[data-surface='night'] {
+  color-scheme: dark;
+  --bg: #04060b;
+  --bg-raised: #0a0f18;
+  --panel: rgba(13, 19, 31, 0.66);
+  --panel-solid: #0b111b;
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.02));
+  --glass-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035));
+  --glass-line: rgba(196, 214, 255, 0.12);
+  --glass-hi: rgba(255, 255, 255, 0.14);
+  --line: rgba(176, 196, 232, 0.09);
+  --line-strong: rgba(176, 196, 232, 0.17);
+  --line-bright: rgba(176, 196, 232, 0.3);
+  --text: #eef2f8;
+  --text-dim: #a3aec0;
+  --text-faint: #8590a3;
+  --amber: #ffb224;
+  --red: #ff5233;
+  --danger-grad: linear-gradient(100deg, #ffb224 0%, #ff7a26 45%, #ff5233 100%);
+  --danger-line: rgba(255, 140, 50, 0.35);
+  --safe: #3de6c9;
+  --safe-ink: #021612;
+  --safe-line: rgba(61, 230, 201, 0.35);
+  --safe-wash: rgba(61, 230, 201, 0.1);
+  --sim: #bcaaff;
+  --sim-line: rgba(188, 170, 255, 0.35);
+  --sim-wash: rgba(188, 170, 255, 0.1);
+  color: var(--text);
 }
 
 /* ---------- Reset ---------- */
@@ -124,6 +235,13 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--header-h) + var(--space-4));
+  background: var(--bg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -134,11 +252,13 @@ body {
   font-family: var(--font-text);
   font-size: var(--text-md);
   line-height: var(--leading-body);
-  font-feature-settings: 'ss01', 'kern';
+  font-feature-settings: 'kern';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   overflow-wrap: break-word;
+  overflow-x: clip;
+  transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
 }
 
 h1,
@@ -160,7 +280,6 @@ h4 {
   font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: var(--tracking-heading);
-  word-spacing: 0.04em;
   line-height: var(--leading-tight);
   text-wrap: balance;
 }
@@ -172,7 +291,14 @@ p {
 a {
   color: inherit;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--line-bright);
+  transition: text-decoration-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+a:hover {
+  text-decoration-color: currentColor;
 }
 
 button {
@@ -182,9 +308,17 @@ button {
 }
 
 img,
-svg {
+svg,
+canvas {
   display: block;
   max-width: 100%;
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
 }
 
 :focus-visible {
@@ -194,30 +328,180 @@ svg {
 }
 
 ::selection {
-  background: rgba(57, 225, 198, 0.28);
+  background: color-mix(in srgb, var(--safe) 30%, transparent);
   color: var(--text);
 }
 
-/* ---------- Backdrop: fine instrument grid with two signal glows ---------- */
+/* ---------- Micro-interactions on every control (60fps: transform, opacity, shadow) ----------
+ * Zero-specificity defaults; components may override any of them. */
+:where(button, [role='button'], a[data-ui='btn'], summary, select, input[type='checkbox'], input[type='radio']) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+:where(button, [role='button'], a[data-ui='btn']) {
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out),
+    filter var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  :where(button:not(:disabled):not([aria-disabled='true']):hover, [role='button']:hover, a[data-ui='btn']:hover) {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+  }
+}
+
+:where(button:not(:disabled):not([aria-disabled='true']):active, [role='button']:active, a[data-ui='btn']:active) {
+  transform: translateY(0) scale(0.965);
+  filter: brightness(0.96);
+  transition-duration: var(--dur-instant);
+}
+
+:where(button[aria-busy='true'], a[data-ui='btn'][aria-busy='true']) {
+  cursor: progress;
+  position: relative;
+}
+
+:where(button[aria-busy='true'], a[data-ui='btn'][aria-busy='true'])::after {
+  content: '';
+  width: 0.9em;
+  height: 0.9em;
+  margin-left: 0.55em;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 700ms linear infinite;
+}
+
+:where(input[type='checkbox'], input[type='radio']) {
+  accent-color: var(--safe);
+}
+
+/* Shared button primitive for new surfaces (landing, CTA, footer). */
+.btn {
+  --btn-bg: var(--text);
+  --btn-fg: var(--text-inverse);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 3rem;
+  padding: 0 1.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-text);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.btn::before {
+  /* Specular sweep on hover. */
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 700ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .btn:hover::before {
+    transform: translateX(120%);
+  }
+}
+
+.btn .btnArrow {
+  display: inline-block;
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+
+.btn:hover .btnArrow {
+  transform: translateX(3px);
+}
+
+.btn[data-tone='safe'] {
+  --btn-bg: var(--safe);
+  --btn-fg: var(--safe-ink);
+  box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--safe) 70%, transparent);
+}
+
+.btn[data-tone='danger'] {
+  --btn-bg: var(--danger-grad);
+  --btn-fg: #160600;
+}
+
+.btn[data-tone='glass'] {
+  --btn-bg: var(--glass);
+  --btn-fg: var(--text);
+  border-color: var(--glass-line);
+  box-shadow: inset 0 1px 0 var(--glass-hi);
+  backdrop-filter: var(--glass-blur);
+}
+
+.btn[data-size='lg'] {
+  min-height: 3.5rem;
+  padding: 0 1.8rem;
+  font-size: var(--text-md);
+}
+
+/* Glass surface primitive. */
+.glass {
+  background: var(--glass), var(--panel);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow-panel);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* ---------- Backdrop: night sky, star grid and film grain ---------- */
 .backdrop {
   position: fixed;
   inset: 0;
   z-index: var(--z-backdrop);
   pointer-events: none;
   background:
-    radial-gradient(60rem 40rem at 12% -10%, rgba(255, 120, 38, 0.09), transparent 60%),
-    radial-gradient(50rem 36rem at 95% 30%, rgba(57, 225, 198, 0.06), transparent 65%),
+    radial-gradient(70rem 46rem at 78% -12%, var(--sky-glow), transparent 62%),
+    radial-gradient(56rem 40rem at 6% 8%, rgba(255, 120, 38, 0.06), transparent 60%),
     linear-gradient(var(--grid-major) 1px, transparent 1px) 0 0 / 120px 120px,
-    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) 0 0 / 120px 120px,
-    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 24px 24px;
-  mask-image: radial-gradient(120% 90% at 50% 0%, #000 35%, transparent 85%);
-  -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 35%, transparent 85%);
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) 0 0 / 120px 120px;
+  mask-image: radial-gradient(130% 85% at 50% 0%, #000 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(130% 85% at 50% 0%, #000 30%, transparent 80%);
+}
+
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  pointer-events: none;
+  background-image: var(--grain);
+  background-size: 160px 160px;
+  opacity: var(--grain-opacity);
 }
 
 .page {
   position: relative;
   z-index: var(--z-content);
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.page > main {
+  flex: 1;
 }
 
 .container {
@@ -227,14 +511,25 @@ svg {
   padding-inline: var(--gutter);
 }
 
-/* Instrument label: small caps-style tracking used across panels */
+/* Instrument label: mono, tracked, quiet. */
 .label {
-  font-family: var(--font-text);
+  font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--text-faint);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.accent {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 .tnum {
@@ -257,7 +552,7 @@ svg {
   position: fixed;
   top: var(--space-3);
   left: var(--space-3);
-  z-index: var(--z-overlay);
+  z-index: calc(var(--z-overlay) + 1);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
   background: var(--text);
@@ -272,11 +567,31 @@ svg {
   transform: translateY(0);
 }
 
+/* Page heading block shared by the inner pages. */
+.pageIntro {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: clamp(2.5rem, 1.5rem + 4vw, 5.5rem);
+  padding-bottom: clamp(1.5rem, 1rem + 2vw, 3rem);
+}
+
+.pageIntro h1 {
+  font-size: var(--text-3xl);
+  letter-spacing: var(--tracking-display);
+  max-width: 16em;
+}
+
+.pageIntro .lede {
+  max-width: 42rem;
+  font-size: var(--text-lg);
+  color: var(--text-dim);
+}
+
 /* ---------- Entrance motion ---------- */
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translate3d(0, 0.75rem, 0);
+    transform: translate3d(0, 0.9rem, 0);
   }
   to {
     opacity: 1;
@@ -303,9 +618,68 @@ svg {
   }
 }
 
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .rise {
   animation: rise var(--dur-slow) var(--ease-out) both;
   animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+}
+
+/* Scroll-linked reveal where supported; everything is visible without it. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
+/* ---------- Page transitions (React <ViewTransition>, see components/PageTransition) ---------- */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+::view-transition-old(.page-out) {
+  animation: 180ms var(--ease-in-out) both vt-out;
+}
+
+::view-transition-new(.page-in) {
+  animation: 420ms var(--ease-out) 80ms both vt-in;
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.995);
+    filter: blur(4px);
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -317,5 +691,11 @@ svg {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation: none !important;
   }
 }

@@ -1,0 +1,45 @@
+.toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  color: var(--text);
+  box-shadow: inset 0 1px 0 var(--glass-hi);
+}
+
+.icon {
+  overflow: visible;
+}
+
+.core {
+  transform-origin: 12px 12px;
+  transition: transform 500ms var(--ease-spring);
+}
+
+.bite {
+  transition: transform 500ms var(--ease-out);
+}
+
+.rays {
+  transform-origin: 12px 12px;
+  opacity: 0;
+  transform: rotate(-60deg) scale(0.6);
+  transition: opacity 300ms var(--ease-out), transform 500ms var(--ease-spring);
+}
+
+.toggle[data-theme-state='light'] .bite {
+  transform: translate(8px, -8px);
+}
+
+.toggle[data-theme-state='light'] .core {
+  transform: scale(0.78);
+}
+
+.toggle[data-theme-state='light'] .rays {
+  opacity: 1;
+  transform: none;
+}

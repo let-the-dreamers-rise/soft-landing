@@ -58,7 +58,7 @@ describe('Settler with recorded HCS messages and a fixture drand beacon', () => 
     const pool = setup();
     const bus = new MemoryBus({ now: () => pool.now });
     const events: SettlerEvent[] = [];
-    const settler = new Settler({ pool: pool as never, bus, drand: fixtureChainClient(), now: () => pool.now, onEvent: (e) => events.push(e) });
+    const settler = new Settler({ chainMarginSec: 0, pool: pool as never, bus, drand: fixtureChainClient(), now: () => pool.now, onEvent: (e) => events.push(e) });
     for (const m of await recordedMessages()) settler.onMessage(m);
 
     // Before the end time nothing happens.
@@ -103,7 +103,7 @@ describe('Settler with recorded HCS messages and a fixture drand beacon', () => 
     const pool = setup({ autoAccept: true });
     const bus = new MemoryBus({ now: () => pool.now });
     const events: SettlerEvent[] = [];
-    const settler = new Settler({ pool: pool as never, bus, drand: fixtureChainClient(), now: () => pool.now, onEvent: (e) => events.push(e) });
+    const settler = new Settler({ chainMarginSec: 0, pool: pool as never, bus, drand: fixtureChainClient(), now: () => pool.now, onEvent: (e) => events.push(e) });
     settler.start(); // subscribe path
     for (const m of await recordedMessages()) await bus.inject(m);
     settler.stop();
@@ -117,7 +117,7 @@ describe('Settler with recorded HCS messages and a fixture drand beacon', () => 
 
   it('waits when the drand round is not yet published', async () => {
     const pool = setup();
-    const settler = new Settler({ pool: pool as never, bus: new MemoryBus(), drand: fixtureChainClient([]), now: () => pool.now });
+    const settler = new Settler({ chainMarginSec: 0, pool: pool as never, bus: new MemoryBus(), drand: fixtureChainClient([]), now: () => pool.now });
     for (const m of await recordedMessages()) settler.onMessage(m);
     pool.now = fx.endTime + 1;
     await settler.tick();
@@ -141,7 +141,7 @@ describe('Settler with recorded HCS messages and a fixture drand beacon', () => 
       },
     });
     const events: SettlerEvent[] = [];
-    const settler = new Settler({ pool: pool as never, bus: new MemoryBus(), drand: flaky, now: () => pool.now, onEvent: (e) => events.push(e) });
+    const settler = new Settler({ chainMarginSec: 0, pool: pool as never, bus: new MemoryBus(), drand: flaky, now: () => pool.now, onEvent: (e) => events.push(e) });
     for (const m of await recordedMessages()) settler.onMessage(m);
     pool.now = fx.endTime + 1;
     await settler.tick();
@@ -159,7 +159,7 @@ describe('Settler with recorded HCS messages and a fixture drand beacon', () => 
     const round = pool.rounds.get(1n)!;
     const bus = new MemoryBus({ now: () => pool.now });
     const events: SettlerEvent[] = [];
-    const settler = new Settler({ pool: pool as never, bus, now: () => pool.now, onEvent: (e) => events.push(e) });
+    const settler = new Settler({ chainMarginSec: 0, pool: pool as never, bus, now: () => pool.now, onEvent: (e) => events.push(e) });
     await bus.publish({ type: 'mayday', v: 1, roundId: '1', loanId: '1', endTime: round.endTime, drandRound: round.drandRound, kind: 'rescue' });
     settler.onMessage(bus.messages[0]!);
     // No bids at all: nothing to reveal, so the full window still applies.
@@ -175,7 +175,7 @@ describe('Settler with recorded HCS messages and a fixture drand beacon', () => 
     const round = pool.rounds.get(1n)!;
     const bus = new MemoryBus({ now: () => pool.now });
     const events: SettlerEvent[] = [];
-    const settler = new Settler({ pool: pool as never, bus, now: () => pool.now, backstop: true, onEvent: (e) => events.push(e) });
+    const settler = new Settler({ chainMarginSec: 0, pool: pool as never, bus, now: () => pool.now, backstop: true, onEvent: (e) => events.push(e) });
     await bus.publish({ type: 'mayday', v: 1, roundId: '1', loanId: '1', endTime: round.endTime, drandRound: round.drandRound, kind: 'liquidation' });
     settler.onMessage(bus.messages[0]!);
     pool.now = round.endTime + 1;
@@ -192,5 +192,29 @@ describe('autoAcceptApplies', () => {
     expect(autoAcceptApplies({ autoAccept: true, autoAcceptHF: WAD }, WAD)).toBe(true);
     expect(autoAcceptApplies({ autoAccept: true, autoAcceptHF: WAD }, WAD + 1n)).toBe(false);
     expect(autoAcceptApplies({ autoAccept: false, autoAcceptHF: WAD }, 1n)).toBe(false);
+  });
+});
+
+describe('Settler timing margin (first live run)', () => {
+  it('waits CHAIN_MARGIN_SEC past the end time before revealing, and retries a reverted reveal', async () => {
+    const pool = setup();
+    let fails = 1;
+    const orig = pool.reveal.bind(pool);
+    pool.reveal = async (...a: Parameters<typeof orig>) => {
+      if (fails-- > 0) throw new Error('The contract function "reveal" reverted.');
+      return orig(...a);
+    };
+    const events: SettlerEvent[] = [];
+    const settler = new Settler({ pool: pool as never, bus: new MemoryBus(), drand: fixtureChainClient(), now: () => pool.now, onEvent: (e) => events.push(e) });
+    for (const m of await recordedMessages()) settler.onMessage(m);
+    pool.now = fx.endTime + 1; // inside the default 3 s margin: nothing yet
+    await settler.tick();
+    expect(pool.calls.filter((c) => c.fn === 'reveal')).toHaveLength(0);
+    pool.now = fx.endTime + 4;
+    await settler.tick(); // first reveal reverts and is retried, not rejected
+    expect(events.some((e) => e.kind === 'error' && e.step === 'reveal')).toBe(true);
+    expect((settler.invalid.get('1') ?? []).some((b) => b.reason.startsWith('reveal failed'))).toBe(false);
+    await settler.tick();
+    expect(events.filter((e) => e.kind === 'revealed')).toHaveLength(2);
   });
 });

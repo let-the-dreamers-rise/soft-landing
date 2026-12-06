@@ -1,0 +1,7 @@
+SPONSOR RULE (Ash, Dec 6): every partner integration must make genuine sense: it does real work the product needs, and removing it would break or weaken the product. No cosmetic or bolted-on use.
+
+Audit each one and write docs/SPONSOR_FIT.md (for each: the user problem it solves, why this sponsor and not a database or something simpler, the exact code path, what breaks without it, live proof link):
+- Hedera: HCS fair ordering + timestamps for sealed bids (no mempool to front-run), settlement contracts, agent accounts, Agent Kit, HCS ledgers. Consider HTS for tUSD and a Scheduled Transaction for the backstop liquidation only if they do real work.
+- ENS: must be the real discovery and trust layer, not a label. The watcher and voice agent must resolve the active rescuer fleet from softlanding.eth subnames (endpoint, account, identity records) at runtime; the borrower sees and hears agents by ENS name; the Fleet_Manager prunes losing agents by updating ENS records, so ENS is the live source of truth for who may bid.
+- Tachi: only keep it if the Bitcoin vault story is genuine (a BTC holder's collateral guarded by an on-chain mandate the agent cannot exceed, triggered by the same Mayday). If it is a disconnected demo, say so plainly and recommend dropping it from the submission.
+If any integration fails this test, fix it so it passes, or recommend dropping that prize. Up to 3 partner prizes per submission.

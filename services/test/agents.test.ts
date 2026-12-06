@@ -118,7 +118,7 @@ describe('end to end with a fake pool: liquidation with two liquidators', () => 
       bus.subscribe((m) => void pending.push(a.onMessage(m)));
     });
     const settlerEvents: SettlerEvent[] = [];
-    const settler = new Settler({ pool: pool as never, bus, drand, now: () => pool.now, backstop: true, onEvent: (e) => settlerEvents.push(e) });
+    const settler = new Settler({ chainMarginSec: 0, pool: pool as never, bus, drand, now: () => pool.now, backstop: true, onEvent: (e) => settlerEvents.push(e) });
     bus.subscribe((m) => settler.onMessage(m));
     await new Watcher({ pool: pool as never, bus }).tick();
     await Promise.all(pending);
@@ -161,7 +161,7 @@ describe('end to end with a fake pool: watcher, three rescuers, settler', () => 
     // A liquidator must ignore a rescue Mayday.
     const liq = new BidderAgent({ name: 'liq', role: 'liquidator', accountId: '0.0.2001', bidder: keys[3]!, strategy: LIQUIDATOR_STRATEGIES[0]!, pool: pool.as(keys[3]!) as never, bus, now: () => pool.now, onEvent: (e) => events.push(e) });
     const settlerEvents: SettlerEvent[] = [];
-    const settler = new Settler({ pool: pool as never, bus, drand, now: () => pool.now, onEvent: (e) => settlerEvents.push(e) });
+    const settler = new Settler({ chainMarginSec: 0, pool: pool as never, bus, drand, now: () => pool.now, onEvent: (e) => settlerEvents.push(e) });
     bus.subscribe((m) => settler.onMessage(m));
 
     const pending: Promise<void>[] = [];

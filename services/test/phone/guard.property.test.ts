@@ -108,7 +108,8 @@ describe('no action outside the mandate, for any transcript (fast-check)', () =>
           }
         }
       }),
-      { numRuns: 3000 },
+      // Fixed seed: the coverage check below counts rare paths, so it must not depend on luck.
+      { numRuns: 6000, seed: 20261206 },
     );
     // The generators really reach both paths, so the property is not vacuous.
     expect(seen.execute).toBeGreaterThan(10);

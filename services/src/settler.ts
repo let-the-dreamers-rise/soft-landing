@@ -31,6 +31,16 @@ import type { Address, Hex } from 'viem';
 import type { Bus } from './bus.js';
 import { errMsg, type Log } from './watcher.js';
 
+/**
+ * Seconds the Settler waits past each on-chain deadline before acting. Hashio estimates gas against
+ * the latest block, whose timestamp trails the wall clock by a block or two; acting on the exact second
+ * made the first reveal and finalize revert in the first live run.
+ */
+export const CHAIN_MARGIN_SEC = 3;
+
+/** A reveal that fails for a network or timing reason is retried this many times before the bid is rejected. */
+export const MAX_REVEAL_ATTEMPTS = 3;
+
 /** Seconds after the Consent_Window during which `closeRound` waits for `settleAuto` (pool AUTO_SETTLE_GRACE). */
 export const AUTO_SETTLE_GRACE_SEC = 30;
 
@@ -69,6 +79,8 @@ type Tracked = {
   sealed: ReceivedMessage<SealedBidMessage>[];
   /** Bidders already handled (revealed or rejected), lowercased. */
   handled: Set<string>;
+  /** Failed reveal attempts per bidder, lowercased. */
+  attempts: Map<string, number>;
   decrypted: boolean;
   done: boolean;
 };
@@ -80,6 +92,8 @@ export type SettlerOptions = {
   drand?: ChainClient;
   /** Unix seconds. Default: wall clock. Use chain time where it differs. */
   now?: () => number;
+  /** Seconds past each deadline before acting. Default {@link CHAIN_MARGIN_SEC}; tests on a fake clock use 0. */
+  chainMarginSec?: number;
   /** Run the Backstop_Liquidation when an auction has no valid bid. Needs tUSD in the settler account. */
   backstop?: boolean;
   intervalMs?: number;
@@ -135,6 +149,7 @@ export class Settler {
       drandRound: msg.drandRound,
       sealed: this.orphanBids.get(msg.roundId) ?? [],
       handled: new Set(),
+      attempts: new Map(),
       decrypted: false,
       done: false,
     });
@@ -211,7 +226,14 @@ export class Settler {
         t.handled.add(bidderKey);
         this.emit({ kind: 'revealed', roundId: t.roundId, bidder: bid.bidder, feeBps: bid.bps, txHash });
       } catch (e) {
-        // Commitment mismatch or a race with another revealer. A later sealed bid may still match.
+        // Timing or network failures are retried; a commitment mismatch stays rejected after the last try.
+        const n = (t.attempts.get(bidderKey) ?? 0) + 1;
+        t.attempts.set(bidderKey, n);
+        if (n < MAX_REVEAL_ATTEMPTS && !/CommitmentMismatch|AlreadyRevealed/.test(errMsg(e))) {
+          retry = true;
+          this.emit({ kind: 'error', roundId: t.roundId, step: 'reveal', error: `attempt ${n}: ${errMsg(e)}` });
+          continue;
+        }
         this.reject(t, m, `reveal failed: ${errMsg(e)}`);
       }
     }
@@ -233,7 +255,8 @@ export class Settler {
   /** Advances one round by as many steps as its timing allows. */
   async step(t: Tracked): Promise<void> {
     const { pool } = this.o;
-    const now = this.now();
+    // Compare against deadlines shifted by CHAIN_MARGIN_SEC, so the next block is surely past them.
+    const now = this.now() - (this.o.chainMarginSec ?? CHAIN_MARGIN_SEC);
     if (now < t.endTime) return;
     let round = await pool.getRound(t.roundId);
     if (round.state !== 'Open') {

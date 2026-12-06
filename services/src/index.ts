@@ -30,6 +30,7 @@ import { buyVolatility, createAgentPaidFetch } from './agents/x402Buyer.js';
 import { HcsBus, type Bus } from './bus.js';
 import { loadPhoneConfig } from './phone/config.js';
 import { FleetSync } from './fleetSync.js';
+import { readDeployments } from './phone/grounding.js';
 import { loadConfig, selectActiveAgents, type AgentConfig, type ServicesConfig } from './config.js';
 import { startDataDesk } from './data/marketData.js';
 import { Settler } from './settler.js';
@@ -172,8 +173,9 @@ async function main(): Promise<void> {
 
   // Phone_Call_Service in the same process when configured (it runs its own HTTP server and Mayday watch).
   if (process.env['PHONE_IN_SERVICES'] !== 'false') {
-    const phone = loadPhoneConfig(process.env);
+    const phone = loadPhoneConfig(process.env, { deployments: readDeployments() });
     if (phone.ok) {
+      process.env['PHONE_EMBEDDED'] = '1';
       await import('./phone/main.js');
       log('phone.started', { port: phone.config.port, mode: phone.config.mode });
     } else {

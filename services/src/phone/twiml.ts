@@ -19,7 +19,29 @@ export function xmlEscape(value: string): string {
 const HEADER = '<?xml version="1.0" encoding="UTF-8"?>';
 
 /** Speech-recognition hints: the command words and the product's odd nouns. */
-export const RELAY_HINTS = ['land it', 'top up', 'confirm', 'cancel', 'tBTC', 'health factor', 'rescue', 'accept the best rescue', 'Soft Landing'];
+export const RELAY_HINTS = [
+  'land it',
+  'top up',
+  'confirm',
+  'cancel',
+  'tBTC',
+  'health factor',
+  'rescue',
+  'accept the best rescue',
+  'Soft Landing',
+  'liquidation',
+  'liquidated',
+  'collateral',
+  'bids',
+  'sealed bids',
+  'what are the bids',
+  'how is my loan',
+  'what happens if I do nothing',
+  'Hedera',
+  'HashScan',
+  'refund',
+  'bonus',
+];
 
 /** Spoken by Twilio the moment the relay connects, before our first live-data reply. */
 export const WELCOME_GREETING = 'Soft Landing calling, on Hedera testnet.';

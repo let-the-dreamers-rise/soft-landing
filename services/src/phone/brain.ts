@@ -14,7 +14,7 @@
 import { checkPhrasing, numbersIn } from '@soft-landing/core/voice/numberGuard';
 import type { PhraseTopic } from '@soft-landing/core/voice/types';
 
-export const BRAIN_TIMEOUT_MS = 2000;
+export const BRAIN_TIMEOUT_MS = 3800;
 export const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
 export const ANTHROPIC_VERSION = '2023-06-01';
 export const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -125,13 +125,18 @@ class ProviderError extends Error {
 
 type Complete = (system: string, user: string, signal: AbortSignal) => Promise<Completion>;
 
+/** Only the 5-series models take output_config (claude-haiku-4-5 answers 400 to it). */
+export function acceptsEffort(model: string): boolean {
+  return /-5-|-5$|fable/i.test(model) && !/-4-5/.test(model);
+}
+
 function anthropic(fetchImpl: typeof fetch, key: string, model: string): Complete {
   return async (system, user, signal) => {
     const res = await fetchImpl(ANTHROPIC_URL, {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': ANTHROPIC_VERSION, 'content-type': 'application/json' },
       // Same request shape as /api/llm: Haiku 5.5 takes no sampling params; low effort keeps it fast.
-      body: JSON.stringify({ model, max_tokens: 400, output_config: { effort: 'low' }, system, messages: [{ role: 'user', content: user }] }),
+      body: JSON.stringify({ model, max_tokens: 400, ...(acceptsEffort(model) ? { output_config: { effort: 'low' } } : {}), system, messages: [{ role: 'user', content: user }] }),
       signal,
     });
     if (!res.ok) throw new ProviderError(`anthropic_${res.status}`);

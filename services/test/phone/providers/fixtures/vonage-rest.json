@@ -1,0 +1,68 @@
+{
+  "_source": "https://developer.vonage.com/en/api/voice#createCall, https://developer.vonage.com/en/api/application.v2, https://developer.vonage.com/en/voice/voice-api/webhook-reference (examples from the OpenAPI specs and webhook reference)",
+  "createCallResponse": {
+    "uuid": "63f61863-4a51-4f6b-86e1-46edebcf9356",
+    "status": "started",
+    "direction": "outbound",
+    "conversation_uuid": "CON-f972836a-550f-45fa-956c-12a2ab5b7d22"
+  },
+  "createCallError401": {
+    "type": "https://developer.nexmo.com/api-errors#unauthorized",
+    "title": "Unauthorized",
+    "detail": "You did not provide correct credentials.",
+    "instance": "bf0ca0bf927b3b52e3cb03217e1a1ddf"
+  },
+  "createApplication400": {
+    "type": "https://developer.vonage.com/api-errors/application#payload-validation",
+    "title": "Bad Request",
+    "detail": "The request failed due to validation errors",
+    "invalid_parameters": [{ "name": "capabilities.voice.webhooks.answer_url.http_method", "reason": "must be one of: GET, POST" }],
+    "instance": "797a8f199c45014ab7b08bfe9cc1c12c"
+  },
+  "createApplicationResponse": {
+    "id": "78d335fa-323d-0114-9c3d-d6f0d48968cf",
+    "name": "Soft Landing phone agent",
+    "keys": { "public_key": "PLACEHOLDER", "private_key": "PLACEHOLDER" },
+    "capabilities": {
+      "voice": {
+        "webhooks": {
+          "answer_url": { "address": "https://example.com/vonage/answer", "http_method": "POST" },
+          "event_url": { "address": "https://example.com/vonage/event", "http_method": "POST" }
+        }
+      }
+    }
+  },
+  "eventStarted": {
+    "from": "442079460000",
+    "to": "447700900000",
+    "uuid": "aaaaaaaa-bbbb-cccc-dddd-0123456789ab",
+    "conversation_uuid": "CON-aaaaaaaa-bbbb-cccc-dddd-0123456789ab",
+    "status": "started",
+    "direction": "outbound",
+    "timestamp": "2020-01-01T12:00:00.000Z"
+  },
+  "eventDisconnected": {
+    "from": "442079460000",
+    "to": "wss://example.com/socket",
+    "uuid": "aaaaaaaa-bbbb-cccc-dddd-0123456789ab",
+    "conversation_uuid": "CON-aaaaaaaa-bbbb-cccc-dddd-0123456789ab",
+    "status": "disconnected",
+    "timestamp": "2020-03-31T12:00:00.000Z",
+    "headers": { "caller-id": "447700900123" }
+  },
+  "eventCompleted": {
+    "end_time": "2020-01-01T12:00:00.000Z",
+    "network": "65512",
+    "duration": "2",
+    "start_time": "2020-01-01T12:00:00.000Z",
+    "rate": "0.00450000",
+    "price": "0.00015000",
+    "from": "442079460000",
+    "to": "447700900000",
+    "uuid": "aaaaaaaa-bbbb-cccc-dddd-0123456789ab",
+    "conversation_uuid": "CON-aaaaaaaa-bbbb-cccc-dddd-0123456789ab",
+    "status": "completed",
+    "direction": "outbound",
+    "timestamp": "2020-01-01T12:00:00.000Z"
+  }
+}

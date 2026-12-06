@@ -1,0 +1,63 @@
+{
+  "_source": "https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming (examples copied Dec 6, 2026). The docs print media.track as the literal 'inbound/outbound'; it is split into one inbound and one outbound frame here. The error frame's code/title/detail are filled from the docs' error table (100003 malformed_frame).",
+  "connected": { "event": "connected", "version": "1.0.0" },
+  "start": {
+    "event": "start",
+    "sequence_number": "1",
+    "start": {
+      "user_id": "3E6F995F-85F7-4705-9741-53B116D28237",
+      "call_control_id": "v2:T02llQxIyaRkhfRKxgAP8nY511EhFLizdvdUKJiSw8d6A9BborherQ",
+      "call_session_id": "ff55a038-6f5d-11ef-9692-02420aeffb1f",
+      "from": "+13122010094",
+      "to": "+13122123456",
+      "tags": ["TAG1", "TAG2"],
+      "client_state": "aGF2ZSBhIG5pY2UgZGF5ID1d",
+      "media_format": { "encoding": "PCMU", "sample_rate": 8000, "channels": 1 }
+    },
+    "stream_id": "32DE0DEA-53CB-4B21-89A4-9E1819C043BC"
+  },
+  "mediaInbound": {
+    "event": "media",
+    "sequence_number": "4",
+    "media": {
+      "track": "inbound",
+      "chunk": "2",
+      "timestamp": "5",
+      "payload": "no+JhoaJjpzSHxAKBgYJDhtEopGKh4aIjZm7JhILBwYIDRg1qZSLh4aIjJevLBUMBwYHDBUsr5eMiIaHi5SpNRgNCAYHCxImu5mNiIaHipGiRBsOCQYGChAf0pyOiYaGiY+e/x4PCQYGCQ4cUp+QioaGiY6bxCIRCgcGCA0ZO6aSi4eGiI2YtSkUCwcGCAwXL6yVjIeGh4yVrC8XDAgGBwsUKbWYjYiGh4uSpjsZDQgGBwoRIsSbjomGhoqQn1IcDgkGBgkPHv+ej4mGhomOnNIfEAoGBgkOG0SikYqHhoiNmbsmEgsHBggNGDWplIuHhoiMl68sFQwHBgcMFSyvl4yIhoeLlKk1GA0IBgcLEia7mY2IhoeKkaJEGw4JBgYKEB/SnI6JhoaJj57/Hg8JBgYJDhxSn5CKhoaJjpvEIhEKBwYIDRk7ppKLh4aIjZi1KRQLBwYIDBcvrJWMh4aHjJWsLxcMCAYHCxQptZiNiIaHi5KmOxkNCAYHChEixJuOiYaGipCfUhwOCQYGCQ8e/56PiYaGiY6c0h8QCgYGCQ4bRKKRioeGiI2ZuyYSCwcGCA0YNamUi4eGiIyXrywVDAcGBwwVLK+XjIiGh4uUqTUYDQgGBwsSJruZjYiGh4qRokQbDgkGBgoQH9KcjomGhomPnv8eDwkGBgkOHFKfkIqGhomOm8QiEQoHBggNGTumkouHhoiNmLUpFAsHBggMFy+slYyHhoeMlawvFwwIBgcLFCm1mI2IhoeLkqY7GQ0IBgcKESLEm46JhoaKkJ9SHA4JBgYJDx7/no+JhoaJjpzSHxAKBgYJDhtEopGKh4aIjZm7JhILBwYIDRg1qZSLh4aIjJevLBUMBwYHDBUsr5eMiIaHi5SpNRgNCAYHCxImu5mNiIaHipGiRBsOCQYGChAf0pyOiYaGiY+e/x4PCQYGCQ4cUp+QioaGiY6bxCIRCgcGCA0ZO6aSi4eGiI2YtSkUCwcGCAwXL6yVjIeGh4yVrC8XDAgGBwsUKbWYjYiGh4uSpjsZDQgGBwoRIsSbjomGhoqQn1Ic"
+    },
+    "stream_id": "32DE0DEA-53CB-4B21-89A4-9E1819C043BC"
+  },
+  "mediaOutbound": {
+    "event": "media",
+    "sequence_number": "5",
+    "media": { "track": "outbound", "chunk": "3", "timestamp": "165", "payload": "//////////8=" },
+    "stream_id": "32DE0DEA-53CB-4B21-89A4-9E1819C043BC"
+  },
+  "dtmf": {
+    "event": "dtmf",
+    "stream_id": "32DE0DEA-53CB-4B21-89A4-9E1819C043BC",
+    "occurred_at": "2025-06-05T08:54:19.698408Z",
+    "sequence_number": "5",
+    "dtmf": { "digit": "1" }
+  },
+  "mark": {
+    "event": "mark",
+    "stream_id": "32DE0DEA-53CB-4B21-89A4-9E1819C043BC",
+    "sequence_number": "5",
+    "mark": { "name": "some_mark_name" }
+  },
+  "stop": {
+    "event": "stop",
+    "sequence_number": "5",
+    "stop": {
+      "user_id": "3E6F995F-85F7-4705-9741-53B116D28237",
+      "call_control_id": "v2:T02llQxIyaRkhfRKxgAP8nY511EhFLizdvdUKJiSw8d6A9BborherQ"
+    },
+    "stream_id": "32DE0DEA-53CB-4B21-89A4-9E1819C043BC"
+  },
+  "error": {
+    "event": "error",
+    "payload": { "code": 100003, "title": "malformed_frame", "detail": "Received frame was not formed correctly" },
+    "stream_id": "32DE0DEA-53CB-4B21-89A4-9E1819C043BC"
+  }
+}

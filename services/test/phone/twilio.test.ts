@@ -8,7 +8,7 @@ import twilio from 'twilio';
 import { describe, expect, it } from 'vitest';
 import { loadPhoneConfig, maskPhone, normaliseE164, parseAgentNames } from '../../src/phone/config.js';
 import { isValidTwilioSignature, parseForm, twilioSignature } from '../../src/phone/twilioSignature.js';
-import { NOT_YOUR_LINE, relayTwiml, sayAndHangUp, xmlEscape } from '../../src/phone/twiml.js';
+import { NOT_YOUR_LINE, RELAY_HINTS, relayTwiml, sayAndHangUp, xmlEscape } from '../../src/phone/twiml.js';
 
 const TOKEN = '12345678901234567890123456789012';
 
@@ -68,7 +68,7 @@ describe('TwiML', () => {
   it('connects the call to ConversationRelay with the loan id and direction as parameters', () => {
     const xml = relayTwiml({ relayUrl: 'wss://abc.trycloudflare.com/relay', loanId: '7', direction: 'outbound' });
     expect(xml).toBe(
-      '<?xml version="1.0" encoding="UTF-8"?><Response><Connect><ConversationRelay url="wss://abc.trycloudflare.com/relay" welcomeGreeting="Soft Landing calling, on Hedera testnet." welcomeGreetingInterruptible="none" language="en-US" interruptible="speech" hints="land it,top up,confirm,cancel,tBTC,health factor,rescue,accept the best rescue,Soft Landing"><Parameter name="loanId" value="7"/><Parameter name="direction" value="outbound"/></ConversationRelay></Connect></Response>',
+      `<?xml version="1.0" encoding="UTF-8"?><Response><Connect><ConversationRelay url="wss://abc.trycloudflare.com/relay" welcomeGreeting="Soft Landing calling, on Hedera testnet." welcomeGreetingInterruptible="none" language="en-US" interruptible="speech" hints="${RELAY_HINTS.join(',')}"><Parameter name="loanId" value="7"/><Parameter name="direction" value="outbound"/></ConversationRelay></Connect></Response>`,
     );
   });
 

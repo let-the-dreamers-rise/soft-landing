@@ -49,6 +49,26 @@ export interface ServerOptions {
   /** When set, every relay frame is appended (numbers masked) to <dir>/relay-<call>.jsonl for fixtures. */
   captureDir?: string | null;
   logLine?: (line: string) => void;
+  /**
+   * Twilio trial: webhooks may arrive unsigned (docs/phone-addendum.md). A request without a valid
+   * signature is then accepted only when it names a call we know: outbound TwiML for the CallSid
+   * we just placed to the borrower, or a gather turn for a live call. Inbound always needs a signature.
+   */
+  trial?: boolean;
+  /** Say/Gather language (en-IN on an Indian trial). */
+  language?: string;
+  /** False when another carrier is in use: every Twilio route answers 404. Default true. */
+  twilioEnabled?: boolean;
+  /** Routes and WebSocket upgrades of the other carriers (providers/routes.ts). */
+  extra?: ExtraRoutes;
+}
+
+export interface ExtraRoutes {
+  /** Handles the request and returns true, or returns false to fall through. */
+  http(req: IncomingMessage, res: ServerResponse, path: string): Promise<boolean>;
+  /** Takes over the upgrade and returns true, or returns false to fall through. */
+  upgrade(req: IncomingMessage, socket: import('node:stream').Duplex, head: Buffer): boolean;
+  close(): Promise<void>;
 }
 
 function readBody(req: IncomingMessage): Promise<string> {
@@ -106,6 +126,7 @@ export function createPhoneServer(o: ServerOptions): PhoneServer {
       ? new GatherCalls({
           publicUrl: o.publicUrl,
           voice: o.voice,
+          ...(o.language ? { language: o.language } : {}),
           session: {
             ...o.session,
             defaultLoanId: () => o.scheduler.lastLoanId ?? o.defaultLoanId(),
@@ -118,7 +139,7 @@ export function createPhoneServer(o: ServerOptions): PhoneServer {
         })
       : null;
 
-  async function twilioPost(req: IncomingMessage, res: ServerResponse): Promise<TwilioParams | null> {
+  async function twilioPost(req: IncomingMessage, res: ServerResponse, unsignedOk?: (p: TwilioParams) => boolean): Promise<TwilioParams | null> {
     if (req.method !== 'POST') {
       send(res, 405, '{"error":"method_not_allowed"}');
       return null;
@@ -133,6 +154,10 @@ export function createPhoneServer(o: ServerOptions): PhoneServer {
     const params = parseForm(body);
     const sig = req.headers['x-twilio-signature'];
     if (!isValidTwilioSignature(o.authToken, typeof sig === 'string' ? sig : null, signedUrl(req), params)) {
+      if (o.trial && unsignedOk?.(params)) {
+        logLine(`[phone] trial: accepted an unsigned ${req.url?.split('?')[0]} for a known call`);
+        return params;
+      }
       logLine(`[phone] rejected unsigned or wrongly signed request to ${req.url?.split('?')[0]}`);
       send(res, 403, '{"error":"invalid_signature"}');
       return null;
@@ -150,12 +175,22 @@ export function createPhoneServer(o: ServerOptions): PhoneServer {
   }
 
   async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
-    const path = (req.url ?? '/').split('?')[0];
+    const path = (req.url ?? '/').split('?')[0] ?? '/';
 
     if (path === '/healthz' && req.method === 'GET') return json(res, 200, { ok: true, ...o.health() });
 
+    if (o.extra && (await o.extra.http(req, res, path))) return;
+    if (o.twilioEnabled === false && (path.startsWith('/twiml/') || path.startsWith('/twilio/'))) return json(res, 404, { error: 'not_found' });
+
+    // Unsigned trial webhooks must name the borrower's number or a call this process is running.
+    const isBorrower = (p: TwilioParams, k: 'To' | 'From') => normaliseE164(param(p, k)) === o.borrowerNumber;
+    const knownCall = (p: TwilioParams) => {
+      const sid = param(p, 'CallSid');
+      return Boolean(sid && (gather?.has(sid) || seenSessions.has(sid)));
+    };
+
     if (path === '/twiml/outbound') {
-      const params = await twilioPost(req, res);
+      const params = await twilioPost(req, res, (p) => isBorrower(p, 'To') && param(p, 'CallSid') !== null && param(p, 'CallSid') === o.scheduler.activeCallSid());
       if (!params) return;
       const loanId = loanFromQuery(req);
       if (!loanId) return xml(res, sayAndHangUp(NO_LOAN));
@@ -164,6 +199,7 @@ export function createPhoneServer(o: ServerOptions): PhoneServer {
     }
 
     if (path === '/twiml/inbound') {
+      // From is only a form field, so an unsigned inbound call is never trusted.
       const params = await twilioPost(req, res);
       if (!params) return;
       const from = normaliseE164(param(params, 'From'));
@@ -178,7 +214,7 @@ export function createPhoneServer(o: ServerOptions): PhoneServer {
     }
 
     if (path === '/twiml/gather') {
-      const params = await twilioPost(req, res);
+      const params = await twilioPost(req, res, knownCall);
       if (!params) return;
       if (!gather) return xml(res, sayAndHangUp('This line is not in gather mode. Goodbye.'));
       const twiml = await gather.turn(param(params, 'CallSid') ?? '', param(params, 'SpeechResult'));
@@ -186,7 +222,7 @@ export function createPhoneServer(o: ServerOptions): PhoneServer {
     }
 
     if (path === '/twilio/status') {
-      const params = await twilioPost(req, res);
+      const params = await twilioPost(req, res, knownCall);
       if (!params) return;
       const callSid = param(params, 'CallSid');
       const status = param(params, 'CallStatus') ?? '';
@@ -283,6 +319,7 @@ export function createPhoneServer(o: ServerOptions): PhoneServer {
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_BODY_BYTES });
 
   server.on('upgrade', (req, socket, head) => {
+    if (o.extra?.upgrade(req, socket, head)) return;
     const path = (req.url ?? '/').split('?')[0];
     const sig = req.headers['x-twilio-signature'];
     const url = `${o.publicUrl.replace(/^https:/, 'wss:')}${req.url ?? '/'}`;
@@ -336,6 +373,8 @@ export function createPhoneServer(o: ServerOptions): PhoneServer {
       for (const ws of sockets) ws.terminate();
       for (const r of sseClients) r.end();
       wss.close();
+      await o.extra?.close();
+      server.closeAllConnections?.();
       await new Promise<void>((resolve) => server.close(() => resolve()));
     },
   };

@@ -6,7 +6,10 @@
  *   each Mayday a rescuer runs its full round: x402 data purchase, Claude fee decision clamped to
  *   Fee_Bounds, inference payment, tlock-sealed Decision_Record, then its sealed bid and commitment;
  * - the x402 BTC volatility data desk the rescuers buy from (Requirement 19);
- * - the earnings watcher, which posts each winning agent's revenue to the Agent_Ledger.
+ * - the earnings watcher, which posts each winning agent's revenue to the Agent_Ledger;
+ * - the Phone_Call_Service (`services/src/phone`, Twilio) when its env is set: a Mayday on a phone
+ *   loan rings the borrower's real phone. `PHONE_IN_SERVICES=false` keeps it in its own process
+ *   (`pnpm phone`).
  *
  * Every agent has its own Hedera account: its EVM alias signs pool transactions and its Hedera
  * client pays for its own HCS messages, x402 purchases and inference.
@@ -25,6 +28,7 @@ import { createAnthropicLlm } from './agents/llm.js';
 import { economyStrategy, paramsStrategy } from './agents/roundStrategy.js';
 import { buyVolatility, createAgentPaidFetch } from './agents/x402Buyer.js';
 import { HcsBus, type Bus } from './bus.js';
+import { loadPhoneConfig } from './phone/config.js';
 import { loadConfig, selectActiveAgents, type AgentConfig, type ServicesConfig } from './config.js';
 import { startDataDesk } from './data/marketData.js';
 import { Settler } from './settler.js';
@@ -153,6 +157,17 @@ async function main(): Promise<void> {
     );
     dataDeskUrl = desk.url;
     log('data_desk.started', { url: desk.url, payTo: cfg.economy.dataDeskAccount, priceTinybars: String(cfg.economy.dataPriceTinybars) });
+  }
+
+  // Phone_Call_Service in the same process when configured (it runs its own HTTP server and Mayday watch).
+  if (process.env['PHONE_IN_SERVICES'] !== 'false') {
+    const phone = loadPhoneConfig(process.env);
+    if (phone.ok) {
+      await import('./phone/main.js');
+      log('phone.started', { port: phone.config.port, mode: phone.config.mode });
+    } else {
+      log('phone.off', { reasons: phone.errors, hint: 'see docs/PHONE_CALL.md, or run pnpm phone separately' });
+    }
   }
 
   const operator = Client.forTestnet().setOperator(cfg.operatorId, parseKey(cfg.operatorKey));

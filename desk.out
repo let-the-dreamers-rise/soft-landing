@@ -1,0 +1,5 @@
+
+> @soft-landing/services@0.0.0 data:desk D:\Downloads\soft-landing\services
+> tsx scripts/data-desk.ts
+
+x402 data desk: http://localhost:8403/data/btc-volatility (pays 0.0.11597947, 1000000 tinybars per request)

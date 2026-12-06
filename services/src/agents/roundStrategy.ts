@@ -16,6 +16,25 @@ import type { BidContext, BidDecision, Strategy } from './bidder.js';
 import { runRescuerRound, type RescuerDeps } from './rescuer.js';
 import { decideFee, type Choice, type LlmFn } from './strategy.js';
 
+/** Longest a rescuer waits for paid data before deciding without it. */
+export const DATA_BUDGET_MS = 8000;
+/** Seconds kept free before the round end for the Decision_Record, approve, sealed bid and commit. */
+export const BID_RESERVE_SEC = 14;
+
+function withTimeout<T>(p: Promise<T>, ms: number, message: string): Promise<T> {
+  if (ms <= 0) return Promise.reject(new Error(message));
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error(message)), ms);
+    p.then((v) => {
+      clearTimeout(t);
+      resolve(v);
+    }, (e: unknown) => {
+      clearTimeout(t);
+      reject(e);
+    });
+  });
+}
+
 /** The fields of {@link BidContext} a fee decision uses, as Decision_Record inputs. */
 export function decisionInputs(ctx: BidContext): { hf: bigint; price: bigint; debt: bigint; maxFeeBps: number } {
   return { hf: ctx.hf, price: ctx.priceWad, debt: ctx.loan.debt, maxFeeBps: ctx.maxBps };
@@ -51,14 +70,34 @@ export function economyStrategy(
     id: profile.strategy.id,
     description: profile.strategy.description,
     async decide(ctx) {
-      const out = await runRescuerRound(
+      // The bid itself (approve, seal and post, commit) needs about 12 s on hashio, so paid data gets
+      // what is left before that, at most DATA_BUDGET_MS. A slow purchase is dropped, never the bid.
+      const budgetMs = Math.max(0, Math.min(DATA_BUDGET_MS, (ctx.secondsLeft - BID_RESERVE_SEC) * 1000));
+      const buy = deps.buyVolatility;
+      const timedDeps = buy
+        ? { ...deps, buyVolatility: () => withTimeout(buy(), budgetMs, `x402 data purchase skipped: over the ${Math.round(budgetMs / 1000)} s budget before the round end`) }
+        : deps;
+      // The bid goes as soon as the fee is chosen; the sealed Decision_Record and the ledger entries
+      // finish in parallel (publishDecision still refuses to post after the round end).
+      let chosen!: (c: Choice) => void;
+      const choice = new Promise<Choice>((r) => (chosen = r));
+      const round = runRescuerRound(
         profile,
         { roundId: ctx.roundId, drandRound: ctx.round.drandRound, endTimeSec: ctx.round.endTime, inputs: decisionInputs(ctx) },
-        deps,
+        { ...timedDeps, onChoice: (c) => chosen(c) },
+      ).then(
+        (out) => {
+          if (out.errors.length) log?.('agent.economy_errors', { agent: profile.name, roundId: ctx.roundId.toString(), errors: out.errors });
+          log?.('agent.decision_record', { agent: profile.name, roundId: ctx.roundId.toString(), url: out.decisionUrl });
+          return out;
+        },
+        (e: unknown) => {
+          log?.('agent.economy_errors', { agent: profile.name, roundId: ctx.roundId.toString(), errors: [(e as Error).message] });
+          throw e;
+        },
       );
-      if (out.errors.length) log?.('agent.economy_errors', { agent: profile.name, roundId: ctx.roundId.toString(), errors: out.errors });
-      log?.('agent.decision_record', { agent: profile.name, roundId: ctx.roundId.toString(), url: out.decisionUrl });
-      return toBidDecision(out.choice);
+      // If the round fails before a fee is chosen, surface that failure instead of waiting forever.
+      return toBidDecision(await Promise.race([choice, round.then((o) => o.choice)]));
     },
   };
 }

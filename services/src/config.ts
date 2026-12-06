@@ -159,7 +159,7 @@ export function loadConfig(env: Record<string, string | undefined>, readFile: (p
           hbarUsdMicros: BigInt(hbarUsd),
           projectAccounts: [...new Set(projectAccounts)],
           ...(env['DATA_DESK_URL']?.trim() ? { dataDeskUrl: env['DATA_DESK_URL']!.trim() } : {}),
-          dataDeskPort: Number(env['DATA_DESK_PORT'] ?? '8403'),
+          dataDeskPort: Number(env['DATA_DESK_PORT']?.trim() || '8403'),
         }
       : null;
   if (hbarUsd && !/^[0-9]+$/.test(hbarUsd)) economyMissing.push('HBAR_USD_MICROS (integer micro-USD per HBAR)');

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { WAD, QUICKNET, decodeBid, fixtureChainClient, openBid, type SealedBidMessage } from '@soft-landing/core';
 import { privateKeyToAccount } from 'viem/accounts';
 import { MemoryBus } from '../src/bus.js';
@@ -76,7 +76,8 @@ describe('strategies', () => {
     });
     const d = await s.decide(ctx({ round: { drandRound: 1_000_000, endTime: 100 } as never, loan: { debt: 1_000n * WAD } as never }));
     expect(d.bid).toBe(true);
-    expect(posted).toHaveLength(1);
+    // The sealed record is posted in parallel with the bid.
+    await vi.waitFor(() => expect(posted).toHaveLength(1));
     expect((posted[0] as { type: string }).type).toBe('sealed_decision');
   });});
 
@@ -193,5 +194,31 @@ describe('end to end with a fake pool: watcher, three rescuers, settler', () => 
     // The winner is whoever bid lowest; with no volatility the deterministic fees follow each strategy's base.
     const lowest = RESCUER_STRATEGY_PARAMS.reduce((m, p, i) => (p.baseBps < RESCUER_STRATEGY_PARAMS[m]!.baseBps ? i : m), 0);
     expect(r.bids[r.winner]!.bidder).toBe(keys[lowest]);
+  });
+});
+
+describe('economyStrategy deadline (second live run)', () => {
+  it('drops a slow x402 purchase so the decision is made with time left to bid', async () => {
+    const profile = { name: 'undercutter', role: 'rescuer' as const, accountId: '0.0.5001', ensName: 'undercutter.rescuers.softlanding.eth', strategy: RESCUER_STRATEGY_PARAMS[0]!, endpoint: '' };
+    const errors: unknown[] = [];
+    const s = economyStrategy(
+      profile,
+      {
+        buyVolatility: () => new Promise(() => {}), // never settles
+        transfer: async () => 'tx',
+        inferenceDesk: '0.0.7002',
+        hbarUsdMicros: 50_000n,
+        postLedger: async () => {},
+        postDecision: async () => ({ hashscanUrl: 'h', consensusTimestamp: '1.0', sequenceNumber: 1 }),
+        nowSec: () => 1,
+        drandClient: fixtureChainClient(),
+      },
+      (event, data) => event === 'agent.economy_errors' && errors.push(data),
+    );
+    const t0 = Date.now();
+    const d = await s.decide(ctx({ secondsLeft: 15, round: { drandRound: 1_000_000, endTime: 100 } as never, loan: { debt: 1_000n * WAD } as never }));
+    expect(Date.now() - t0).toBeLessThan(3000); // 15 s left - 14 s reserve = 1 s budget
+    expect(d.bid).toBe(true);
+    await vi.waitFor(() => expect(JSON.stringify(errors)).toMatch(/over the 1 s budget/));
   });
 });

@@ -41,25 +41,30 @@ export type RescuerDeps = {
   nowSec?: () => number;
   drandClient?: ChainClient;
   log?: (msg: string) => void;
+  /** Called as soon as the fee is chosen, before the records are posted, so the bid can go in parallel. */
+  onChoice?: (choice: Choice) => void;
 };
 
 export type RoundOutcome = { choice: Choice; decisionUrl: string; errors: string[] };
 
 export async function runRescuerRound(agent: AgentProfile, round: RoundContext, deps: RescuerDeps): Promise<RoundOutcome> {
   const errors: string[] = [];
+  const pending: Promise<unknown>[] = [];
   const agentId = agent.evmAddress ?? agent.accountId;
   let volatility: number | undefined;
   if (deps.buyVolatility) {
     try {
       const p = await deps.buyVolatility();
       volatility = p.data.annualisedVolatility;
-      await deps.postLedger(p.ledger);
+      // Off the critical path: the bid must not wait for the HCS receipt of the cost entry.
+      pending.push(Promise.resolve(deps.postLedger(p.ledger)).catch((e: unknown) => void errors.push(`data ledger: ${(e as Error).message}`)));
     } catch (e) {
       errors.push(`data purchase: ${(e as Error).message}`);
     }
   }
   const inputs: DecisionInputs = { ...round.inputs, ...(volatility !== undefined ? { volatility } : {}) };
   const choice = await decideFee({ inputs, strategy: agent.strategy, ...(deps.llm ? { llm: deps.llm } : {}) });
+  deps.onChoice?.(choice);
 
   try {
     const paid = await payForInference({ agent: agent.accountId, desk: deps.inferenceDesk, tokenCost: choice.tokenCost, hbarUsdMicros: deps.hbarUsdMicros, roundId: round.roundId, transfer: deps.transfer });
@@ -86,5 +91,6 @@ export async function runRescuerRound(agent: AgentProfile, round: RoundContext, 
       errors.push(`bid: ${(e as Error).message}`);
     }
   }
+  await Promise.all(pending);
   return { choice, decisionUrl: posted.hashscanUrl, errors };
 }

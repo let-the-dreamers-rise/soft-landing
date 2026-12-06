@@ -44,3 +44,5 @@ deployments/.ens-cache-*.json
 
 # Carrier private keys (Vonage application key, written by ensureVonageApplication)
 .secrets/
+.vercel
+.env*.local

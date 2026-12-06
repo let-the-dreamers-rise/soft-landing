@@ -9,6 +9,7 @@ Soft Landing was built by Ash with Kiro (Kiro IDE and Kiro CLI) as the coding ag
 | **Ash** | The idea, the product decisions, and the steering files (`.kiro/steering`): product, tech, build rules, winning bar, startup goals. Reviewed and accepted the spec. Records the demo video in his own voice and writes the founder story. |
 | **Kiro (spec)** | Drafted `requirements.md`, `design.md` and `tasks.md` in `.kiro/specs/soft-landing` from Ash's steering, then revised them on his instructions. |
 | **Kiro (build)** | Wrote the code, tests and docs, one task at a time, following `tasks.md`. Several Kiro CLI runs worked in parallel on separate git worktrees, each on its own set of tasks, and were merged afterwards. |
+| **Claude Code (finishing, Dec 6)** | When Kiro hit its monthly request limit on Dec 6, Ash had Claude Code (Anthropic) finish the last steps directly: merging the `kiro/ui` and `kiro/exotel` branches into main and resolving their conflicts, fixing the live phone call's Claude replies (model check, timeouts), a rescuer top-up script, Vercel project setup, and screenshot QA. Every change is a normal commit on main. |
 | **Claude at runtime** | A product feature, not a build tool: phrasing voice replies and proposing rescuer fees, clamped by deterministic limits. See "How the agents decide" in the README. |
 
 Rules every AI run followed (from the steering and the prompts below): Hedera testnet only, spend no money, never push, label every simulated piece, never fake sponsor tech, and tick a task only when it is implemented and its tests pass.

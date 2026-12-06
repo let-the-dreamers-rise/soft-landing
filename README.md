@@ -45,6 +45,8 @@ Every link above is a live Hedera testnet or Sepolia object. Run logs with every
 |---|---|
 | Live cockpit | Not hosted yet (Ash deploys `apps/web` to Vercel). Locally, `pnpm web` reads the live testnet pool |
 | Demo video (2 to 4 min, Ash's own voice) | Not recorded yet ([script](docs/DEMO_SCRIPT.md)) |
+| Real phone call | Verified Dec 6: the Phone_Agent called a real Indian mobile over a Twilio trial and answered spoken questions with Claude, using live loan numbers. Call record on HCS: [Call_Topic 0.0.11757987](https://hashscan.io/testnet/topic/0.0.11757987). How to run it: [docs/PHONE_CALL.md](docs/PHONE_CALL.md) |
+| Latest live rescue (Dec 6) | Loan 3, round 3: three sealed bids priced by Claude, winner at 48 bps, about 3,761 tUSD kept by the borrower. Settlement [tx](https://hashscan.io/testnet/transaction/0x33a4ae0acef853b955ec9242de9768a329b2d06810d955c9e7dd35b6edfe721f) |
 | Contracts and topics | [Deployed addresses](#deployed-addresses) |
 | Pitch, submission text, judge Q&A | [docs/PITCH.md](docs/PITCH.md) |
 | How we compare with past winners | [docs/WINNER_BENCHMARK.md](docs/WINNER_BENCHMARK.md) |

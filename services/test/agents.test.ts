@@ -219,6 +219,34 @@ describe('economyStrategy deadline (second live run)', () => {
     const d = await s.decide(ctx({ secondsLeft: 15, round: { drandRound: 1_000_000, endTime: 100 } as never, loan: { debt: 1_000n * WAD } as never }));
     expect(Date.now() - t0).toBeLessThan(3000); // 15 s left - 14 s reserve = 1 s budget
     expect(d.bid).toBe(true);
-    await vi.waitFor(() => expect(JSON.stringify(errors)).toMatch(/over the 1 s budget/));
+    await vi.waitFor(() => expect(JSON.stringify(errors)).toMatch(/still settling after the 1 s budget/));
+  });
+});
+
+describe('PaidDataCache (paid data never costs a bid, every payment is logged once)', () => {
+  it('reuses a fresh quote, logs a late purchase when it settles, and buys again after it ages', async () => {
+    const { PaidDataCache, DATA_MAX_AGE_MS } = await import('../src/agents/roundStrategy.js');
+    const posted: unknown[] = [];
+    let buys = 0;
+    let release!: () => void;
+    const quote = { data: { pair: 'BTC-USD' as const, annualisedVolatility: 0.5, hours: 24, source: 's', asOf: 'now' }, transaction: 't', amountTinybars: 1_000_000n, ledger: { agent: '0.0.1', action: 'data_purchase' as const, costs: 494n, txRef: 't' } };
+    let now = 0;
+    const cache = new PaidDataCache(
+      { buyVolatility: () => { buys++; return new Promise((r) => (release = () => r(quote))); }, postLedger: async (e) => void posted.push(e) },
+      undefined,
+      'a',
+      () => now,
+    );
+    await expect(cache.get(10)).rejects.toThrow(/still settling/); // slow facilitator: decide without it
+    release();
+    await vi.waitFor(() => expect(posted).toHaveLength(1)); // late purchase still logged as a cost
+    expect((await cache.get(10)).reused).toBe(true);
+    expect(buys).toBe(1);
+    now += DATA_MAX_AGE_MS + 1;
+    const again = cache.get(1000);
+    release();
+    await again;
+    expect(buys).toBe(2);
+    expect(posted).toHaveLength(2);
   });
 });

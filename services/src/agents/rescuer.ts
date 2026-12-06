@@ -31,7 +31,8 @@ export type RoundContext = {
 
 export type RescuerDeps = {
   llm?: LlmFn;
-  buyVolatility?: () => Promise<Purchase<VolatilityQuote>>;
+  /** Paid data. A result marked `reused` is a quote already paid for (and logged) earlier. */
+  buyVolatility?: () => Promise<Purchase<VolatilityQuote> & { reused?: boolean }>;
   transfer: HbarTransfer;
   inferenceDesk: string;
   hbarUsdMicros: bigint;
@@ -57,7 +58,7 @@ export async function runRescuerRound(agent: AgentProfile, round: RoundContext, 
       const p = await deps.buyVolatility();
       volatility = p.data.annualisedVolatility;
       // Off the critical path: the bid must not wait for the HCS receipt of the cost entry.
-      pending.push(Promise.resolve(deps.postLedger(p.ledger)).catch((e: unknown) => void errors.push(`data ledger: ${(e as Error).message}`)));
+      if (!p.reused) pending.push(Promise.resolve(deps.postLedger(p.ledger)).catch((e: unknown) => void errors.push(`data ledger: ${(e as Error).message}`)));
     } catch (e) {
       errors.push(`data purchase: ${(e as Error).message}`);
     }

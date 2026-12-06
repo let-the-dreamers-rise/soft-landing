@@ -21,6 +21,9 @@ import { createTools, runTool, type ApproveRaw, type CommitRaw, type SealRaw, ty
 
 export type Role = 'rescuer' | 'liquidator';
 
+/** How often a strategy's paid inputs are refreshed (just under the reuse window in roundStrategy.ts). */
+export const PREFETCH_INTERVAL_MS = 9 * 60_000;
+
 /** What a strategy sees. All values are live reads taken when the Mayday arrived. */
 export type BidContext = {
   role: Role;
@@ -45,6 +48,8 @@ export type Strategy = {
   id: string;
   description: string;
   decide(ctx: BidContext): Promise<BidDecision> | BidDecision;
+  /** Optional: buy inputs ahead of rounds (paid data). Called at start and on a timer. */
+  prefetch?: () => Promise<unknown>;
 };
 
 export type BidderPool = Pick<PoolClient, 'getLoan' | 'getRound' | 'healthFactor' | 'price' | 'repayQuote' | 'approve' | 'commit' | 'waitFor'>;
@@ -80,6 +85,7 @@ export class BidderAgent {
   private readonly seen = new Set<string>();
   private readonly prices: bigint[] = [];
   private sub: { stop(): void } | undefined;
+  private prefetchTimer: ReturnType<typeof setInterval> | undefined;
 
   constructor(readonly o: BidderAgentOptions) {
     this.tools = createTools({ pool: o.pool, bidder: o.bidder, bus: o.bus, hcsClient: o.hcsClient, ...o.toolDeps });
@@ -165,9 +171,17 @@ export class BidderAgent {
 
   start(): void {
     this.sub = this.o.bus.subscribe((m) => this.onMessage(m));
+    const pre = this.o.strategy.prefetch;
+    if (pre) {
+      const run = () => void pre().catch(() => {});
+      run();
+      this.prefetchTimer = setInterval(run, PREFETCH_INTERVAL_MS);
+      this.prefetchTimer.unref?.();
+    }
   }
 
   stop(): void {
     this.sub?.stop();
+    if (this.prefetchTimer) clearInterval(this.prefetchTimer);
   }
 }

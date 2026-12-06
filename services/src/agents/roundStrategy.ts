@@ -35,6 +35,56 @@ function withTimeout<T>(p: Promise<T>, ms: number, message: string): Promise<T> 
   });
 }
 
+/** Paid quotes older than this are bought again. */
+export const DATA_MAX_AGE_MS = 10 * 60_000;
+
+type Paid = Awaited<ReturnType<NonNullable<RescuerDeps['buyVolatility']>>>;
+
+/**
+ * One agent's paid BTC volatility: bought ahead of rounds, reused while fresh. A purchase that
+ * completes after a round's budget is still logged as a cost and kept for the next round, so every
+ * payment lands on the Agent_Ledger.
+ */
+export class PaidDataCache {
+  private last: { p: Paid; at: number } | null = null;
+  private inflight: Promise<Paid> | null = null;
+
+  constructor(
+    private readonly deps: Pick<RescuerDeps, 'buyVolatility' | 'postLedger'>,
+    private readonly log?: (event: string, data: Record<string, unknown>) => void,
+    private readonly agent = '',
+    private readonly now: () => number = Date.now,
+  ) {}
+
+  /** Starts a purchase unless one is running. Its cost is posted to the ledger when it settles. */
+  refresh(): Promise<Paid> {
+    if (this.inflight) return this.inflight;
+    const buy = this.deps.buyVolatility;
+    if (!buy) return Promise.reject(new Error('no paid data source'));
+    this.inflight = buy()
+      .then(async (p) => {
+        this.last = { p, at: this.now() };
+        if (!p.reused) await this.deps.postLedger(p.ledger);
+        return { ...p, reused: true } as Paid;
+      })
+      .catch((e: unknown) => {
+        this.log?.('agent.data_error', { agent: this.agent, error: (e as Error).message });
+        throw e;
+      })
+      .finally(() => {
+        this.inflight = null;
+      });
+    this.inflight.catch(() => {});
+    return this.inflight;
+  }
+
+  /** A fresh paid quote (already logged, so `reused`), waiting at most `budgetMs` for a purchase. */
+  async get(budgetMs: number): Promise<Paid> {
+    if (this.last && this.now() - this.last.at < DATA_MAX_AGE_MS) return { ...this.last.p, reused: true };
+    return withTimeout(this.refresh(), budgetMs, `x402 data purchase still settling after the ${Math.round(budgetMs / 1000)} s budget; deciding without it (its cost is logged when it settles)`);
+  }
+}
+
 /** The fields of {@link BidContext} a fee decision uses, as Decision_Record inputs. */
 export function decisionInputs(ctx: BidContext): { hf: bigint; price: bigint; debt: bigint; maxFeeBps: number } {
   return { hf: ctx.hf, price: ctx.priceWad, debt: ctx.loan.debt, maxFeeBps: ctx.maxBps };
@@ -66,18 +116,18 @@ export function economyStrategy(
   deps: Omit<RescuerDeps, 'placeBid'>,
   log?: (event: string, data: Record<string, unknown>) => void,
 ): Strategy {
+  const data = new PaidDataCache(deps, log, profile.name);
   return {
+    /** Buys a quote ahead of the next round (call at start-up and on a timer). */
+    prefetch: () => data.refresh(),
     id: profile.strategy.id,
     description: profile.strategy.description,
     async decide(ctx) {
-      // The bid itself (approve, seal and post, commit) needs about 12 s on hashio, so paid data gets
-      // what is left before that, at most DATA_BUDGET_MS. A slow purchase is dropped, never the bid.
+      // Paid data must never cost the bid: the bid (approve, seal and post, commit) needs about 12 s on
+      // hashio, so data gets what is left before that, at most DATA_BUDGET_MS. 24 h volatility changes
+      // slowly, so a quote bought in the last DATA_MAX_AGE_MS is reused instead of paying again.
       const budgetMs = Math.max(0, Math.min(DATA_BUDGET_MS, (ctx.secondsLeft - BID_RESERVE_SEC) * 1000));
-      const buy = deps.buyVolatility;
-      const timedDeps = buy
-        ? { ...deps, buyVolatility: () => withTimeout(buy(), budgetMs, `x402 data purchase skipped: over the ${Math.round(budgetMs / 1000)} s budget before the round end`) }
-        : deps;
-      // The bid goes as soon as the fee is chosen; the sealed Decision_Record and the ledger entries
+      const timedDeps = deps.buyVolatility ? { ...deps, buyVolatility: () => data.get(budgetMs) } : deps;      // The bid goes as soon as the fee is chosen; the sealed Decision_Record and the ledger entries
       // finish in parallel (publishDecision still refuses to post after the round end).
       let chosen!: (c: Choice) => void;
       const choice = new Promise<Choice>((r) => (chosen = r));

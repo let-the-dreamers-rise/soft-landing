@@ -29,6 +29,7 @@ import { economyStrategy, paramsStrategy } from './agents/roundStrategy.js';
 import { buyVolatility, createAgentPaidFetch } from './agents/x402Buyer.js';
 import { HcsBus, type Bus } from './bus.js';
 import { loadPhoneConfig } from './phone/config.js';
+import { FleetSync } from './fleetSync.js';
 import { loadConfig, selectActiveAgents, type AgentConfig, type ServicesConfig } from './config.js';
 import { startDataDesk } from './data/marketData.js';
 import { Settler } from './settler.js';
@@ -73,25 +74,28 @@ export function agentStrategy(a: AgentConfig, cfg: ServicesConfig, client: Clien
   return { strategy, ledger };
 }
 
-export type Running = { watcher: Watcher; settler: Settler; agents: BidderAgent[]; earnings?: EarningsWatcher; stop(): void };
+export type Running = { watcher: Watcher; settler: Settler; fleet: FleetSync; readonly agents: BidderAgent[]; earnings?: EarningsWatcher; stop(): void };
 
-/** Wires everything. `runtime` builds each agent's bus, client and strategy (swappable for tests and local runs). */
+/** Wires everything. untime builds each agent's bus, client and strategy (swappable for tests and local runs). */
 export function startServices(cfg: ServicesConfig, agents: AgentConfig[], opts: { bus: Bus; runtime: (a: AgentConfig) => AgentRuntime }): Running {
   const servicePool = createPoolClient({ deployments: cfg.deployments, rpcUrl: cfg.rpcUrl, privateKey: cfg.serviceKey });
   const watcher = new Watcher({ pool: servicePool, bus: opts.bus, log });
   const settler = new Settler({ pool: servicePool, bus: opts.bus, backstop: cfg.backstop, log });
-  const posters = new Map<string, { accountId: string; post: (e: Parameters<AgentLedger['post']>[0]) => Promise<unknown> }>();
-  const bidders = agents.map((a) => {
-    const pool = createPoolClient({ deployments: cfg.deployments, rpcUrl: cfg.rpcUrl, privateKey: a.key });
-    const rt = opts.runtime(a);
-    if (rt.ledger) posters.set(a.address.toLowerCase(), { accountId: a.accountId, post: (e) => rt.ledger!.post(e) });
-    return new BidderAgent({ name: a.name, role: a.role, accountId: a.accountId, bidder: a.address, strategy: rt.strategy, pool, bus: rt.bus, hcsClient: rt.client, log });
-  });
+  const fleet = new FleetSync(
+    (a) => {
+      const pool = createPoolClient({ deployments: cfg.deployments, rpcUrl: cfg.rpcUrl, privateKey: a.key });
+      const rt = opts.runtime(a);
+      const bidder = new BidderAgent({ name: a.name, role: a.role, accountId: a.accountId, bidder: a.address, strategy: rt.strategy, pool, bus: rt.bus, hcsClient: rt.client, log });
+      return { bidder, ...(rt.ledger ? { poster: { accountId: a.accountId, post: (e: Parameters<AgentLedger['post']>[0]) => rt.ledger!.post(e) } } : {}) };
+    },
+    new Map(),
+    log,
+  );
   let earnings: EarningsWatcher | undefined;
-  if (posters.size) {
+  if (cfg.economy) {
     const pub = servicePool.publicClient;
     earnings = new EarningsWatcher({
-      agents: posters,
+      agents: fleet.posters,
       async getLogs(fromBlock) {
         const toBlock = await pub.getBlockNumber();
         const from = fromBlock === 0n ? toBlock : fromBlock;
@@ -105,21 +109,39 @@ export function startServices(cfg: ServicesConfig, agents: AgentConfig[], opts: 
     earnings.start();
   }
   settler.start();
-  for (const b of bidders) b.start();
+  fleet.apply(agents);
   watcher.start();
   return {
     watcher,
     settler,
-    agents: bidders,
+    fleet,
+    get agents() {
+      return fleet.bidders;
+    },
     ...(earnings ? { earnings } : {}),
     stop() {
       watcher.stop();
       settler.stop();
       earnings?.stop();
-      for (const b of bidders) b.stop();
+      fleet.stopAll();
     },
   };
 }
+
+/** Resolves both ENS subtrees, keeping the last good set on disk (labelled cached on failure). */
+async function resolveEnsFleets(cfg: ServicesConfig) {
+  if (!cfg.ens) return null;
+  const reader = createPublicClient({ chain: sepolia, transport: http(cfg.ens.rpcUrl) });
+  const cache = (role: string) => new URL(`../../deployments/.ens-cache-${role}.json`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  const [rescuer, liquidator] = await Promise.all([
+    new FleetDirectory(reader, cfg.ens.root, 'rescuer', cache('rescuer')).get(),
+    new FleetDirectory(reader, cfg.ens.root, 'liquidator', cache('liquidator')).get(),
+  ]);
+  return { rescuer, liquidator };
+}
+
+/** How often pnpm services re-reads the ENS fleet. */
+export const ENS_REFRESH_MS = 60_000;
 
 async function main(): Promise<void> {
   const r = loadConfig(process.env);
@@ -134,17 +156,7 @@ async function main(): Promise<void> {
   if (!cfg.economy) log('economy.off', { missing: cfg.economyMissing, effect: 'agents bid without x402 data, Decision_Records or ledger entries' });
 
   // Active agent set from the ENS fleet (no hard-coded list).
-  let fleets = null;
-  if (cfg.ens) {
-    const reader = createPublicClient({ chain: sepolia, transport: http(cfg.ens.rpcUrl) });
-    const cache = (role: string) => new URL(`../../deployments/.ens-cache-${role}.json`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
-    const [rescuer, liquidator] = await Promise.all([
-      new FleetDirectory(reader, cfg.ens.root, 'rescuer', cache('rescuer')).get(),
-      new FleetDirectory(reader, cfg.ens.root, 'liquidator', cache('liquidator')).get(),
-    ]);
-    fleets = { rescuer, liquidator };
-  }
-  const active = selectActiveAgents(cfg.agents, fleets);
+  const active = selectActiveAgents(cfg.agents, await resolveEnsFleets(cfg));
   log('fleet.active', { source: active.source, note: active.note, agents: active.agents.map((a) => a.profile.ensName), external: active.external });
 
   // x402 data desk.
@@ -186,7 +198,27 @@ async function main(): Promise<void> {
     bidTopic: hashscanTopicUrl(cfg.bidTopicId),
     agents: running.agents.map((a) => `${a.name}:${a.o.accountId}:${a.o.bidder}`),
   });
+  // ENS stays the live source of truth: a pruned subname stops bidding, a spawned one starts, within a minute.
+  const refresh = setInterval(() => {
+    void (async () => {
+      try {
+        const envAgents = new URL('../../.env.agents', import.meta.url);
+        try {
+          process.loadEnvFile(envAgents); // keys of agents the Fleet_Manager just spawned
+        } catch {
+          /* no file yet */
+        }
+        const next = loadConfig(process.env);
+        if (!next.ok) return log('fleet.refresh_skipped', { missing: next.missing, errors: next.errors });
+        const now = selectActiveAgents(next.config.agents, await resolveEnsFleets(next.config));
+        running.fleet.apply(now.agents);
+      } catch (e) {
+        log('fleet.refresh_error', { error: (e as Error).message });
+      }
+    })();
+  }, ENS_REFRESH_MS);
   const shutdown = () => {
+    clearInterval(refresh);
     running.stop();
     for (const c of clients) c.close();
     process.exit(0);

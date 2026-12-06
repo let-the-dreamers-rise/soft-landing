@@ -88,7 +88,7 @@ Code: `packages/core/src/agentFleet.ts`, `services/src/agents/ens.ts`, `services
 
 - **Layout.** ENSv2 "subnames as resolver records": the project owns `<root>.eth`; every agent is a record bundle in the root's Permissioned Resolver, reached by wildcard resolution: `<name>.rescuers.<root>.eth`, `<name>.liquidators.<root>.eth`.
 - **Records per agent.** `agent-context` (ENSIP-26, JSON: strategy, Hedera account, Agent_Ledger topic, Decision_Topic, Rescue_Quote_API endpoint, identity), `agent-endpoint[web]` (ENSIP-26), `agent-registration[<ERC-7930 registry on chain 296>][<agentId>] = "1"` (ENSIP-25), and `payment-preference` (ENSIP-31, ENSIP-24 data record): ERC-7930 entries for the asset and chain the agent accepts. The ERC-7930 encoder matches the ENSIP-31 test vectors.
-- **Discovery.** `rescuers.<root>.eth` and `liquidators.<root>.eth` carry an `agent-fleet` text record that lists the active labels. The Watcher, the Voice_Agent and `/agents` read that list and each agent's records. No agent list lives in config. If Sepolia fails, the last good set is used and shown as "Cached ENS data" with its resolution time.
+- **Discovery.** `rescuers.<root>.eth` and `liquidators.<root>.eth` carry an `agent-fleet` text record that lists the active labels. `pnpm services` reads that list at start and every minute and runs exactly those agents (`fleetSync.ts`); the cockpit bid feed, the browser voice agent, the phone agent and `/agents` name agents from it. No agent list lives in config. If Sepolia fails, the last good set is used and shown as "Cached ENS data" with its resolution time.
 - **Fleet_Manager.** `fleet:cycle` reads the fleet from ENS and the Decision_Topic and Agent_Ledger from the mirror node. For each rescuer, the Pruning_Window starts at its 10th most recent Decision_Record. Rescuers with net profit below zero are unlinked from the subtree and replaced by a new subname with a mutated strategy and a new funded account. Each prune and spawn goes to the Decision_Topic with the Sepolia tx hash. A model-based fast-check test checks that exactly the negative agents are pruned.
 
 ## Dec 3 crash replay
@@ -105,9 +105,9 @@ pnpm --filter @soft-landing/services agents:setup      # topics, agent accounts,
 forge script contracts/script/DeployIdentity.s.sol --rpc-url hedera_testnet --broadcast   # from contracts/
 pnpm --filter @soft-landing/services identity:register # ERC-8004 + HCS-14 for every agent
 pnpm --filter @soft-landing/services ens:fleet         # Sepolia records (needs ENS_ROOT registered first)
-pnpm --filter @soft-landing/services data:desk         # x402 data desk on :8402
+pnpm --filter @soft-landing/services data:desk         # x402 data desk (PORT, default 8402; pnpm services starts its own on DATA_DESK_PORT 8403)
 pnpm --filter @soft-landing/services fleet:cycle -- --dry-run
 pnpm --filter @soft-landing/services crash:replay      # regenerates apps/web/src/data/crashReplay.json
 ```
 
-Source-verify the registry on HashScan: `forge verify-contract <address> src/AgentIdentityRegistry.sol:AgentIdentityRegistry --chain-id 296 --verifier sourcify --verifier-url https://server-verify.hashscan.io/`.
+Source-verify the registry on HashScan: `forge verify-contract <address> src/AgentIdentityRegistry.sol:AgentIdentityRegistry --chain-id 296 --verifier sourcify --watch` (the default Sourcify server; HashScan shows the result. The older `server-verify.hashscan.io` URL returned 404 on Dec 6, 2026). Live: [0x5C6a…bE42](https://hashscan.io/testnet/contract/0x5C6a4DB40a8E00aCb59A8e28472b4FA65462bE42), exact match.

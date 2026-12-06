@@ -9,6 +9,7 @@ import styles from './SiteHeader.module.css';
 /** Primary routes. Home holds the live cockpit; the rest are the evidence pages judges look for. */
 export const NAV_LINKS = [
   { href: '/', label: 'Home' },
+  { href: '/app', label: 'Launch app' },
   { href: '/agents', label: 'Agents' },
   { href: '/crash', label: 'Dec 3 crash' },
   { href: '/replay', label: 'Replay' },

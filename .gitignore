@@ -30,3 +30,6 @@ kiro-run*
 
 deployments/local.json
 deployments/.ens-cache-*.json
+
+# Local speech models (phone:models)
+.models/

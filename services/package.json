@@ -22,7 +22,8 @@
     "ens:fleet": "tsx scripts/ens-fleet.ts",
     "fleet:cycle": "tsx scripts/fleet-manager.ts",
     "data:desk": "tsx scripts/data-desk.ts",
-    "crash:replay": "tsx scripts/crash-replay.ts"
+    "crash:replay": "tsx scripts/crash-replay.ts",
+    "phone:models": "tsx scripts/phone-models.ts"
   },
   "dependencies": {
     "@hashgraph/hedera-agent-kit": "4.2.0",

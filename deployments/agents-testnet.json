@@ -1,0 +1,110 @@
+{
+  "network": "testnet",
+  "topics": {
+    "bid": "0.0.11756567",
+    "decision": "0.0.11756568",
+    "ledger": "0.0.11756569",
+    "identity": "0.0.11756570"
+  },
+  "desks": {
+    "inference": "",
+    "data": ""
+  },
+  "agents": [
+    {
+      "name": "undercutter",
+      "role": "rescuer",
+      "accountId": "0.0.11756580",
+      "evmAddress": "0x64072fa658cbaa99d31ae356437dcb804e97415d",
+      "ensName": "undercutter.rescuers.softlanding.eth",
+      "strategy": {
+        "id": "undercutter",
+        "description": "Bids just above its floor to win most rounds on volume.",
+        "bounds": {
+          "minBps": 20,
+          "maxBps": 120
+        },
+        "baseBps": 25,
+        "volatilityBps": 15,
+        "urgencyBps": 10
+      },
+      "endpoint": ""
+    },
+    {
+      "name": "patient",
+      "role": "rescuer",
+      "accountId": "0.0.11756581",
+      "evmAddress": "0x7bf37696fa9c4623d9ff7b29cd984d2b32bc6a63",
+      "ensName": "patient.rescuers.softlanding.eth",
+      "strategy": {
+        "id": "patient",
+        "description": "Holds out for a higher fee and wins when rivals are scarce.",
+        "bounds": {
+          "minBps": 60,
+          "maxBps": 300
+        },
+        "baseBps": 90,
+        "volatilityBps": 60,
+        "urgencyBps": 40
+      },
+      "endpoint": ""
+    },
+    {
+      "name": "volatility-hunter",
+      "role": "rescuer",
+      "accountId": "0.0.11756582",
+      "evmAddress": "0x89d0a54fd41ec67677d590508ce47bce0885d916",
+      "ensName": "volatility-hunter.rescuers.softlanding.eth",
+      "strategy": {
+        "id": "volatility-hunter",
+        "description": "Prices the fee off annualised volatility: calm markets cheap, wild markets dear.",
+        "bounds": {
+          "minBps": 30,
+          "maxBps": 250
+        },
+        "baseBps": 40,
+        "volatilityBps": 120,
+        "urgencyBps": 20
+      },
+      "endpoint": ""
+    },
+    {
+      "name": "deep-discount",
+      "role": "liquidator",
+      "accountId": "0.0.11756583",
+      "evmAddress": "0x2247e4275cb5f46bc70e86bc2181e6e006f80857",
+      "ensName": "deep-discount.liquidators.softlanding.eth",
+      "strategy": {
+        "id": "deep-discount",
+        "description": "Asks for a large discount and wins only thin auctions.",
+        "bounds": {
+          "minBps": 300,
+          "maxBps": 1000
+        },
+        "baseBps": 600,
+        "volatilityBps": 200,
+        "urgencyBps": 0
+      },
+      "endpoint": ""
+    },
+    {
+      "name": "quick-close",
+      "role": "liquidator",
+      "accountId": "0.0.11756584",
+      "evmAddress": "0x3addc18d1e728a2f4d5009361cda4668b0e412ab",
+      "ensName": "quick-close.liquidators.softlanding.eth",
+      "strategy": {
+        "id": "quick-close",
+        "description": "Takes a small discount to clear bad debt fast.",
+        "bounds": {
+          "minBps": 100,
+          "maxBps": 600
+        },
+        "baseBps": 200,
+        "volatilityBps": 150,
+        "urgencyBps": 0
+      },
+      "endpoint": ""
+    }
+  ]
+}

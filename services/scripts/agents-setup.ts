@@ -24,9 +24,9 @@ async function main() {
   loadEnv();
   const operatorId = need('OPERATOR_ID');
   const operatorKey = PrivateKey.fromString(need('OPERATOR_KEY'));
-  const root = process.env['ENS_ROOT'] ?? 'softlanding.eth';
+  const root = process.env['ENS_ROOT']?.trim() || 'softlanding.eth';
   const quoteBase = (process.env['QUOTE_API_BASE_URL'] ?? '').replace(/\/$/, '');
-  const startHbar = Number(process.env['AGENT_START_HBAR'] ?? '5');
+  const startHbar = Number(process.env['AGENT_START_HBAR']?.trim() || '5');
 
   const client = Client.forTestnet().setOperator(AccountId.fromString(operatorId), operatorKey);
   const existing = readAgentsFile();

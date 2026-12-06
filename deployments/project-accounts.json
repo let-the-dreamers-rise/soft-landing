@@ -1,0 +1,53 @@
+{
+  "note": "Accounts controlled by the Soft Landing team. Revenue from these is Builder_Funded_Revenue.",
+  "accounts": [
+    {
+      "id": "0.0.11597947",
+      "role": "operator"
+    },
+    {
+      "id": "",
+      "role": "x402 data desk"
+    },
+    {
+      "id": "0.0.11756580",
+      "role": "rescuer undercutter"
+    },
+    {
+      "id": "0.0.11756581",
+      "role": "rescuer patient"
+    },
+    {
+      "id": "0.0.11756582",
+      "role": "rescuer volatility-hunter"
+    },
+    {
+      "id": "0.0.11756583",
+      "role": "liquidator deep-discount"
+    },
+    {
+      "id": "0.0.11756584",
+      "role": "liquidator quick-close"
+    },
+    {
+      "id": "0x64072fa658cbaa99d31ae356437dcb804e97415d",
+      "role": "rescuer undercutter (EVM alias)"
+    },
+    {
+      "id": "0x7bf37696fa9c4623d9ff7b29cd984d2b32bc6a63",
+      "role": "rescuer patient (EVM alias)"
+    },
+    {
+      "id": "0x89d0a54fd41ec67677d590508ce47bce0885d916",
+      "role": "rescuer volatility-hunter (EVM alias)"
+    },
+    {
+      "id": "0x2247e4275cb5f46bc70e86bc2181e6e006f80857",
+      "role": "liquidator deep-discount (EVM alias)"
+    },
+    {
+      "id": "0x3addc18d1e728a2f4d5009361cda4668b0e412ab",
+      "role": "liquidator quick-close (EVM alias)"
+    }
+  ]
+}

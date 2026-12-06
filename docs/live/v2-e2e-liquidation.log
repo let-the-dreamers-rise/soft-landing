@@ -1,0 +1,47 @@
+
+> soft-landing@ e2e D:\Downloads\soft-landing
+> pnpm --filter @soft-landing/services run e2e "--liquidation"
+
+
+> @soft-landing/services@0.0.0 e2e D:\Downloads\soft-landing\services
+> tsx ../scripts/e2e-rescue.ts "--liquidation"
+
+Agents (ens): deep-discount.liquidators.softlanding.eth, quick-close.liquidators.softlanding.eth, undercutter-g1796536726.rescuers.softlanding.eth, patient-g1796536726.rescuers.softlanding.eth, volatility-hunter-g1796536726.rescuers.softlanding.eth
+Soft Landing end-to-end liquidation on Hedera testnet (hashio, chain 296), HCS Bid_Topic https://hashscan.io/testnet/topic/0.0.11756567
+Price source: SimulatedFeed crash simulation (owner-set, labelled; not a market price).
+
+1. Fund agents and borrower (test tokens only)
+  mint 100,000 tUSD -> deep-discount https://hashscan.io/testnet/transaction/0x0e0b5d893b345ec9b87c18a4aa563d99d7a8b8b113e4ddc56373706405368c19
+  mint 100,000 tUSD -> quick-close   https://hashscan.io/testnet/transaction/0x324755fd169705f922963cf337ea43983aa2a9a51bb09dcc7d63a4ca6fc25d7c
+  mint 1 tBTC -> borrower            https://hashscan.io/testnet/transaction/0x1cf98437b972dd8f61241457050e9423e9368f2f8bb2c13f6db036e5872d79bd
+  set price 60,000 (simulated)       https://hashscan.io/testnet/transaction/0x5174a564cb719c1d072900700b98ddf6e09fc065dc34140bb73cf8293837bd08
+2. Open the loan: 1 tBTC collateral, 38,400 tUSD debt (HF 1.25), mandate: fee cap 5%, target HF 1.20
+  approve tBTC                       https://hashscan.io/testnet/transaction/0x9e5bb42741514e36037fe8270a5056a0ad998c219ffb93c839abc4460ccf0651
+  openLoan                           https://hashscan.io/testnet/transaction/0x561abc3f374af27f26e507f269b000c1edb990363c1ef5fb1bfde91862542296
+3. Start services: Watcher, Settler, agents
+4. Gap-down crash simulation: 60,000 -> 46,000 in one update
+  setPrice (simulated)               https://hashscan.io/testnet/transaction/0xf9a2bd18cb121e24d32de8323ad5f9fe0a3843c77cc8d8943bede1a23286a460
+5. Waiting for the round (30 s bidding, 60 s reveal)
+  Mayday: liquidation round 2 for loan 2 (https://hashscan.io/testnet/transaction/0x7750ae2198314fb6e69e400bc39a207cdef2f5b5311509b5c766d37f1f212dfa)
+  quick-close sealed bid posted: AQIPnsiUSHAzi1vfq8EZhd0t... commit https://hashscan.io/testnet/transaction/0xe3fc4f9a56acdc786c7d6dc7ca850988302415daf4a0d24f411084dc47f15fb1
+  deep-discount sealed bid posted: AQIPnsig0zKLAvzUcpE0Itqf... commit https://hashscan.io/testnet/transaction/0x18b5283f899485d02ecb7f8e4d4202917b88f2568879d88e6ae4981aba3e21d8
+  revealed 0x2247e4275Cb5f46BC70E86bC2181e6E006F80857 at 600 bps https://hashscan.io/testnet/transaction/0x87faf602af5426707eb71b4b2a5a8f031ff7bb96d20b08a1f21ab388d11f7468
+  revealed 0x3Addc18D1e728a2F4d5009361CdA4668b0e412Ab at 200 bps https://hashscan.io/testnet/transaction/0xef2c667b497c160bc02e7c6f517f5e5a8f1054fb8866eb7bde1b572707e50161
+  finalized https://hashscan.io/testnet/transaction/0x0da082d9e657e2bcf1b52a5a936f2440aa21b0d85d6394c9c95a6085e22e829d
+6. Liquidation auction settles with a Borrower_Refund
+
+LIQUIDATED by sealed auction at 200 bps; Borrower_Refund 0.066782608695652174 tBTC.
+
+{
+  "target": "Hedera testnet (hashio, chain 296), HCS Bid_Topic https://hashscan.io/testnet/topic/0.0.11756567",
+  "scenario": "liquidation",
+  "loanId": "2",
+  "roundId": "2",
+  "bids": 2,
+  "revealed": 2,
+  "event": "LiquidationSettled",
+  "discountBps": 200,
+  "seized": "0.918260869565217391",
+  "borrowerRefundTbtc": "0.066782608695652174",
+  "tx": "https://hashscan.io/testnet/transaction/0x14f2ef5d753f7e624cb1056b0763cc87b87141d05f600cc838c27e7a553e588c"
+}

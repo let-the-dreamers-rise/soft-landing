@@ -1,0 +1,60 @@
+
+> soft-landing@ e2e D:\Downloads\soft-landing
+> pnpm --filter @soft-landing/services run e2e
+
+
+> @soft-landing/services@0.0.0 e2e D:\Downloads\soft-landing\services
+> tsx ../scripts/e2e-rescue.ts
+
+Agents (ens): deep-discount.liquidators.softlanding.eth, quick-close.liquidators.softlanding.eth, undercutter-g1796536726.rescuers.softlanding.eth, patient-g1796536726.rescuers.softlanding.eth, volatility-hunter-g1796536726.rescuers.softlanding.eth
+Soft Landing end-to-end rescue on Hedera testnet (hashio, chain 296), HCS Bid_Topic https://hashscan.io/testnet/topic/0.0.11756567
+Price source: SimulatedFeed crash simulation (owner-set, labelled; not a market price).
+
+1. Fund agents and borrower (test tokens only)
+  mint 100,000 tUSD -> undercutter-g1796536726 https://hashscan.io/testnet/transaction/0x4fe26fd8cabb836452d2e1e2a87277db5bca98f565b9d126af550e9ff2c8aee1
+  mint 100,000 tUSD -> patient-g1796536726 https://hashscan.io/testnet/transaction/0xc6cf10778ca929920cabd0b52195de70c0f242fe897f22e9a3bfcaf4b4af624d
+  mint 100,000 tUSD -> volatility-hunter-g1796536726 https://hashscan.io/testnet/transaction/0xa4828b0a160abace863de1349e6186d16b13b92e8fae156f4f2050e603801847
+  mint 1 tBTC -> borrower            https://hashscan.io/testnet/transaction/0x0eff3a22bed0d24e10018a295b8be8549d2cd4d7d8a9becf7e8cbb81e2a9b365
+  set price 60,000 (simulated)       https://hashscan.io/testnet/transaction/0x505361c6c2629af5f0ff7e9de2a7b8fdb6d96ac535766b0a41fc25955afa1a41
+2. Open the loan: 1 tBTC collateral, 38,400 tUSD debt (HF 1.25), mandate: fee cap 5%, target HF 1.20
+  approve tBTC                       https://hashscan.io/testnet/transaction/0xad677c6149bf0ee28a49edffb01ef1679656e84b80516bcbe9c15e09034ef178
+  openLoan                           https://hashscan.io/testnet/transaction/0xb59a47773e2931df9ac56644ef67e813891f1e03a75796175368c0ae62936c0e
+3. Start services: Watcher, Settler, agents
+4. Crash simulation: 60,000 -> 49,500 over 12 s
+  startCrash (simulated)             https://hashscan.io/testnet/transaction/0x2d2ecc3f5437f897524c1443d8026697abbc762ea5bc8e66a4d15efe8ff94c9f
+5. Waiting for the round (30 s bidding, 60 s reveal)
+  Mayday: rescue round 1 for loan 1 (https://hashscan.io/testnet/transaction/0x450d13c423d630d4df83060b6126d7203a1e2d62307b8f6655277da6f5dd7c9a)
+{"t":"2026-12-06T06:12:36.982Z","event":"agent.round","agent":"undercutter-g1796536726","msg":"undercutter-g1796536726.rescuers.softlanding.eth: bid 82 bps (deterministic) https://hashscan.io/testnet/topic/0.0.11756568/message/41"}
+{"t":"2026-12-06T06:12:36.983Z","event":"agent.decision_record","agent":"undercutter-g1796536726","roundId":"1","url":"https://hashscan.io/testnet/topic/0.0.11756568/message/41"}
+{"t":"2026-12-06T06:12:37.116Z","event":"agent.round","agent":"volatility-hunter-g1796536726","msg":"volatility-hunter-g1796536726.rescuers.softlanding.eth: bid 250 bps (deterministic) https://hashscan.io/testnet/topic/0.0.11756568/message/40"}
+{"t":"2026-12-06T06:12:37.118Z","event":"agent.decision_record","agent":"volatility-hunter-g1796536726","roundId":"1","url":"https://hashscan.io/testnet/topic/0.0.11756568/message/40"}
+{"t":"2026-12-06T06:12:38.348Z","event":"agent.round","agent":"patient-g1796536726","msg":"patient-g1796536726.rescuers.softlanding.eth: bid 268 bps (deterministic) https://hashscan.io/testnet/topic/0.0.11756568/message/42"}
+{"t":"2026-12-06T06:12:38.349Z","event":"agent.decision_record","agent":"patient-g1796536726","roundId":"1","url":"https://hashscan.io/testnet/topic/0.0.11756568/message/42"}
+  undercutter-g1796536726 sealed bid posted: AQIPnpOQenz47kGMHgH0MrDS... commit https://hashscan.io/testnet/transaction/0x69272344988fb2192aa4ebd9b5cf72a3ee636e5ac442e343ed62623cf501752e
+  patient-g1796536726 sealed bid posted: AQIPnpOoWKjPBbOrp0xmGkx/... commit https://hashscan.io/testnet/transaction/0x656079fd6dc1595a9e45a7f4f4a99d5fc75c799cba61e11983661b056bd101f9
+  volatility-hunter-g1796536726 sealed bid posted: AQIPnpOKDA9D3cw/iN5lD9UI... commit https://hashscan.io/testnet/transaction/0x91dce8ed7e9b66db2bf4b06aa6e678021707e419103d6fa30f64415088fcd402
+  revealed 0x56cbdf1Fe16062551860C3589b7257Cd1bf587f5 at 82 bps https://hashscan.io/testnet/transaction/0x6af9acc4119f70d1c94cabafbae06a9371b90a7a8fb21e322e488c40b7cb3e42
+  revealed 0x72Fb6362dC99774e1dD316dc7696C357f316630E at 250 bps https://hashscan.io/testnet/transaction/0x43659fcbba8839e6760c1bd7ef53ba49041a03cf318336000d3c1076d8061e94
+  revealed 0x678F17519F4f0C1bfd3782001ae993424914b563 at 268 bps https://hashscan.io/testnet/transaction/0x6b0b06a15bdaf5fc14e250bdc1e751fbb5f2820d4e0b1174ea21286b4dc5d8fe
+6. "Land it": the Agent_Delegate accepts the winning rescue
+  accept (delegate)                  https://hashscan.io/testnet/transaction/0x04914fbbd31c1a858614057f99611ad99d36278e51a53202356c6dfa0c6b5ed3
+  ! finalize: finalize reverted (tx 0x9481d330558472f533ad2097efbfde4de38ce1c2920775be50b05e78464c4b34)
+
+RESCUED. Winner undercutter-g1796536726 at 82 bps; repaid 16470.109800732004880035 tUSD; HF now 1.200.
+Saved (estimate vs a 10% fixed liquidation bonus): 3704.95 tUSD
+
+{
+  "target": "Hedera testnet (hashio, chain 296), HCS Bid_Topic https://hashscan.io/testnet/topic/0.0.11756567",
+  "scenario": "rescue",
+  "loanId": "1",
+  "roundId": "1",
+  "bids": 3,
+  "revealed": 3,
+  "winner": "undercutter-g1796536726",
+  "feeBps": 82,
+  "repay": "16470.109800732004880035",
+  "collateralOut": "0.335457872749454693",
+  "hfAfter": "1.2",
+  "savedEstimateTusd": "3704.945099633997559984",
+  "settleTx": "https://hashscan.io/testnet/transaction/0x04914fbbd31c1a858614057f99611ad99d36278e51a53202356c6dfa0c6b5ed3"
+}

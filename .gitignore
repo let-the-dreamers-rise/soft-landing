@@ -35,3 +35,4 @@ deployments/.ens-cache-*.json
 /*.out
 /*.err
 /*.pid
+!docs/live/*.log

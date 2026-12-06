@@ -416,6 +416,9 @@ describe('ledger payer and revenue flag (Requirement 18.6)', () => {
     expect(validateHcsMessage({ ...base, payer: 'nobody' }).ok).toBe(false);
     expect(validateHcsMessage({ ...base, flag: 'free' }).ok).toBe(false);
     expect(validateHcsMessage({ ...base, flag: 'external', revenueKind: 'builder_funded' }).ok).toBe(false);
+  });
+});
+
 describe('call messages: Call_Events for the phone agent (task 19.2, Requirement 27.16)', () => {
   const base = {
     type: 'call' as const,

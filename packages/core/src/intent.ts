@@ -122,6 +122,10 @@ const GRAMMAR: Readonly<Record<Exclude<IntentType, 'unknown'>, readonly Phrase[]
     'what is the risk',
     'what is my risk',
     'how bad is it',
+    'how is my loan',
+    'how is my loan doing',
+    'how is my position',
+    'what is my health factor',
   ),
   ask_do_nothing: phrases(
     'what happens if i do nothing',
@@ -137,7 +141,7 @@ const GRAMMAR: Readonly<Record<Exclude<IntentType, 'unknown'>, readonly Phrase[]
     'show me the bids',
   ),
   add_collateral: phrases('add', 'top up', 'topup'),
-  land_it: phrases('land it', 'accept the rescue'),
+  land_it: phrases('land it', 'accept the rescue', 'accept the best rescue', 'accept the best bid'),
   confirm: phrases('confirm', 'confirmed', 'do it'),
   cancel: phrases('cancel', 'no', 'nope', 'stop', 'abort'),
 };

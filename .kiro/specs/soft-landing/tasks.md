@@ -258,6 +258,28 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
 - [ ] 18. Final checkpoint
   - Ensure all tests pass, ask the user if questions arise.
 
+- [ ] 19. Real phone call with a two-way voice conversation (Twilio ConversationRelay) [P0, hero]
+  - [ ] 19.1 Share the voice core: move the conversation state machine, templates, format, number guard, pool reader and live executor from `apps/web/src/lib` to `packages/core/src/voice/` (web files re-export); add "accept the best rescue" and "how is my loan" phrasings to the Intent_Parser grammar
+    - _Requirements: 27.5, 27.10, 11.1, 11.3_
+  - [ ] 19.2 `call` HCS message type (Call_Event) in `hcs.ts` with validation, size limits and masked numbers; codec round-trip test
+    - _Requirements: 27.16_
+  - [ ] 19.3 Phone config, X-Twilio-Signature validation (webhooks and WebSocket handshake) and TwiML builders; tests against the official `twilio` package's signatures and TwiML snapshots
+    - _Requirements: 27.3, 27.11, 27.15, 27.19_
+  - [ ] 19.4 Phone_Brain: Claude, then Gemini, then templates; 2 s timeout; number and command-word guards; Agent_Ledger cost; tests with fake fetch
+    - _Requirements: 27.12, 27.13, 27.14_
+  - [ ] 19.5 Call session over the ConversationRelay protocol: setup, prompt, interrupt, error; opening summary; "top up how much" follow-up; executor and Mandate_Guard; live round announcements; Call_Events
+    - _Requirements: 27.4, 27.5, 27.7, 27.8, 27.9_
+  - [ ] 19.6 fast-check: for any transcript sequence and loan state, no execute effect without read-back, confirm and guard approval, and nothing over the mandate ever executes
+    - _Requirements: 27.6, 27.7_
+  - [ ] 19.7 Dialer and triggers: Twilio REST outbound call with recording and status callbacks, per-round dedupe, one active call, hourly cap, Mayday watch on the Bid_Topic, `/trigger` with bearer secret; tests with fake fetch
+    - _Requirements: 27.1, 27.2, 27.18, 27.19_
+  - [ ] 19.8 Server and `pnpm phone`: HTTP webhooks, `/relay` WebSocket, SSE `/events`, inbound calls; integration test with a real `ws` client replaying recorded ConversationRelay messages (no real calls)
+    - _Requirements: 27.3, 27.10, 27.11, 27.15, 27.17_
+  - [ ] 19.9 Web: Judge_Mode "agent calls my phone" loans (Phone_Agent as Agent_Delegate), crash notifies the Phone_Call_Service; cockpit live phone call panel with transcript, status, recording label and HashScan links; unit tests and the 360/1440 px layout check
+    - _Requirements: 27.1, 27.17, 27.18, 14.2_
+  - [ ] 19.10 Docs: `docs/PHONE_CALL.md`, `.env.example`, `docs/NEEDS_ASH.md`, `docs/DEMO_SCRIPT.md` (hero is the phone ringing), `docs/RUN_REPORT_phone.md`
+    - _Requirements: 27.20, 22.5_
+
 ## Notes
 
 - Sub-tasks marked `*` are optional. Tests in 4.1 to 4.3, 6.2, 6.8, 6.10, 11.2, 12.8, 14.4, 15.4, and 16.2 are required.
@@ -287,7 +309,11 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
     { "id": 14, "tasks": ["12.5", "13.1", "13.3", "13.4", "13.5", "14.4", "14.5"] },
     { "id": 15, "tasks": ["12.6", "12.7", "13.6", "13.7", "16.5"] },
     { "id": 16, "tasks": ["12.8", "13.8"] },
-    { "id": 17, "tasks": ["17.1"] }
+    { "id": 17, "tasks": ["17.1"] },
+    { "id": 18, "tasks": ["19.1", "19.2", "19.3", "19.4"] },
+    { "id": 19, "tasks": ["19.5", "19.7"] },
+    { "id": 20, "tasks": ["19.6", "19.8", "19.9"] },
+    { "id": 21, "tasks": ["19.10"] }
   ]
 }
 ```

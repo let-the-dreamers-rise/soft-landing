@@ -1,0 +1,13 @@
+New required feature (Ash, Dec 6, the demo's wow moment): a REAL phone call with a REAL two-way voice conversation. Add it to .kiro/specs/soft-landing as task 19 (requirements, design, tasks with sub-tasks), then build and test it in this worktree (branch kiro/ui). Skip nothing.
+
+What it must do:
+- When a loan's rescue round opens (Mayday) or a judge crashes a loan, the system places an outbound call to the borrower's phone number using Twilio Programmable Voice (trial account; free trial credit only; calls go to the verified number).
+- The call is a live conversation using Twilio ConversationRelay (Twilio does speech-to-text and text-to-speech; our websocket server does the thinking). The voice agent tells the borrower their loan is about to be liquidated, reports health factor, sealed bids and best fee, answers questions, and acts on spoken commands: "land it" / "top up" / "accept the best rescue" / "confirm" / "cancel", through the existing call executor and mandate guard (same safety limits as the call screen; anything over the voice limit is refused and sent to the wallet).
+- The borrower can also call the Twilio number inbound and ask "how is my loan".
+- Brain: pluggable LLM. Use ANTHROPIC_API_KEY if set; otherwise GEMINI_API_KEY (Google AI Studio free tier); otherwise the existing deterministic intent parser and templates. Keep replies short for voice, under 2.5 s.
+- Every call logs to HCS (call started, commands heard, action taken, tx id) and appears live in the cockpit, with a transcript panel. Record the call (with Twilio recording) for the demo, labelled.
+- Server: a Node websocket + TwiML webhook service in services/ (`pnpm phone`), exposed publicly with a free tunnel (cloudflared quick tunnel or ngrok free) for local demo; document it. Vercel cannot host websockets, so do not rely on it for this.
+- Env: TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_PHONE_NUMBER, BORROWER_PHONE_NUMBER, PHONE_PUBLIC_URL, GEMINI_API_KEY. Add to .env.example. Validate Twilio webhook signatures.
+- Tests: fast-check/vitest for the command parser and guard (no action outside the mandate for any transcript), the websocket protocol with recorded ConversationRelay messages, and the TwiML responses. No real calls in tests.
+- Docs: docs/PHONE_CALL.md with exact setup steps for Ash (Twilio trial signup, verify his own number, buy nothing, set geo permission for India, start tunnel, run pnpm phone, trigger a crash). Note the trial-account announcement plays first. Add items to docs/NEEDS_ASH.md. Update docs/DEMO_SCRIPT.md so the hero moment is the phone ringing and the live conversation.
+Rules: small commits, Hedera testnet only, never spend money, never push, never delete outside this folder. Finish with docs/RUN_REPORT_phone.md.

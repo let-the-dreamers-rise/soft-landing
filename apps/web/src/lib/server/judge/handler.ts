@@ -8,9 +8,13 @@
  * - `{ action: 'crash', loanId }`: starts Crash_Simulation_Mode on the SimulatedFeed down to the
  *   price where that loan's HF is 1.03, so a Rescue_Round opens and the full flow runs on testnet.
  *
+ * - { action: 'create', phone: true }: the same loan, but the Rescue_Mandate names the Phone_Agent
+ *   (PHONE_AGENT_ADDRESS) as Agent_Delegate, and crashing it rings the Borrower's phone (Req 27.1).
+ *
  * Limits: 3 loans and 6 crashes per visitor per 24 h and a daily HBAR budget. When a limit is hit
  * or Judge_Mode is not configured, the reply says why and points at the "Recorded replay".
  */
+import type { PhoneLink } from '../phone';
 import type { JudgeLimiter } from './limits';
 import { CRASH_DURATION_S, crashTargetPrice, hfAt, judgeLoanTerms } from './terms';
 
@@ -26,6 +30,8 @@ export interface JudgeLoanState {
   collateral: bigint;
   debt: bigint;
   openRoundId: bigint;
+  /** The Rescue_Mandate's Agent_Delegate, when the chain reports it. */
+  delegate?: `0x${string}`;
 }
 
 /** Chain access the handler needs. The live implementation is in chain.ts; tests pass a fake. */
@@ -71,6 +77,8 @@ export interface JudgeDeps {
   /** New session delegate key pair. */
   newDelegate: () => { address: `0x${string}`; privateKey: `0x${string}` };
   hashscanTx?: (hash: string) => string;
+  /** Phone_Call_Service link (Req 27.1): phone loans name the Phone_Agent as delegate; their crash rings the phone. */
+  phone?: PhoneLink | null;
 }
 
 const json = (data: unknown, status = 200) =>
@@ -81,6 +89,7 @@ const MESSAGES = {
   loan_limit: 'You have opened 3 judge loans in the last 24 hours, the limit.',
   crash_limit: 'You have crashed 6 times in the last 24 hours, the limit.',
   budget: "Today's testnet HBAR budget for judge mode is used up.",
+  phone_not_configured: 'Phone calls are not configured on this deployment (PHONE_AGENT_ADDRESS is not set).',
 } as const;
 
 function decline(reason: keyof typeof MESSAGES, status: number): Response {
@@ -116,6 +125,8 @@ export function createJudgeHandler(deps: JudgeDeps): (req: Request) => Promise<R
     const at = now();
 
     if (action === 'create') {
+      const phoneLoan = (body as { phone?: unknown }).phone === true;
+      if (phoneLoan && !deps.phone) return decline('phone_not_configured', 503);
       const limit = deps.limiter.reserveLoan(client, at, config.createCostTinybar);
       if (!limit.ok) return decline(limit.reason, 429);
       try {
@@ -125,7 +136,8 @@ export function createJudgeHandler(deps: JudgeDeps): (req: Request) => Promise<R
           txs.push(await chain.setPrice(config.basePriceWad));
           price = config.basePriceWad;
         }
-        const delegate = deps.newDelegate();
+        // A phone loan names the Phone_Agent as Agent_Delegate; its key stays on the phone server.
+        const delegate = phoneLoan && deps.phone ? { address: deps.phone.agentAddress, privateKey: null } : deps.newDelegate();
         const terms = judgeLoanTerms(price, delegate.address);
         const opened = await chain.openLoan(terms);
         txs.push(...opened.txs);
@@ -134,6 +146,7 @@ export function createJudgeHandler(deps: JudgeDeps): (req: Request) => Promise<R
           loanId: opened.loanId.toString(),
           borrower: chain.projectAddress,
           delegate,
+          phoneAgent: phoneLoan,
           terms: {
             collateral: terms.collateral.toString(),
             debt: terms.borrow.toString(),
@@ -187,6 +200,9 @@ export function createJudgeHandler(deps: JudgeDeps): (req: Request) => Promise<R
         return json({ error: 'already_low', message: 'The price is already at or below the crash level for this loan.' }, 409);
       }
       const tx = await chain.startCrash(from, to, CRASH_DURATION_S);
+      // Ring the phone now for a loan the Phone_Agent looks after (Req 27.1). Never blocks the crash.
+      const isPhoneLoan = Boolean(deps.phone && loan.delegate && loan.delegate.toLowerCase() === deps.phone.agentAddress.toLowerCase());
+      const phone = isPhoneLoan && deps.phone?.notify ? await deps.phone.notify(rawId).catch(() => ({ status: 'unreachable' as const })) : null;
       return json({
         loanId: rawId,
         fromPriceWad: from.toString(),
@@ -194,6 +210,7 @@ export function createJudgeHandler(deps: JudgeDeps): (req: Request) => Promise<R
         durationS: CRASH_DURATION_S,
         hfAfter: hfAt(loan.collateral, loan.debt, to).toString(),
         txs: withLinks([tx]),
+        ...(isPhoneLoan ? { phone: phone ?? { status: 'mayday', reason: 'the phone agent calls when the Mayday lands' } } : {}),
       });
     } catch (err) {
       deps.limiter.release('crash', client, at, config.crashCostTinybar);

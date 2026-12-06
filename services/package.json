@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Watcher, settler, and rescuer/liquidator agents in one Node process",
+  "description": "Watcher, settler, rescuer/liquidator agents, x402 data desk and the phone-call agent (Twilio)",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "spike": "tsx src/spike.ts",
@@ -13,6 +13,9 @@
     "typecheck:scripts": "tsc -p tsconfig.scripts.json",
     "tachi": "tsc -p tsconfig.json && node --env-file-if-exists=../.env dist/tachi/main.js",
     "quote": "tsc -p tsconfig.json && node --env-file-if-exists=../.env dist/quote/main.js",
+    "phone": "tsc -p tsconfig.json && node --env-file-if-exists=../.env dist/phone/main.js",
+    "phone:topic": "tsc -p tsconfig.json && node --env-file-if-exists=../.env dist/phone/createTopic.js",
+    "phone:keygen": "tsc -p tsconfig.json && node dist/phone/keygen.js",
     "start": "tsx src/index.ts",
     "agents:setup": "tsx scripts/agents-setup.ts",
     "identity:register": "tsx scripts/identity-register.ts",
@@ -32,12 +35,15 @@
     "@x402/hedera": "2.33.0",
     "tlock-js": "0.9.0",
     "viem": "2.58.10",
+    "ws": "8.23.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "22",
+    "@types/ws": "8.18.2",
     "fast-check": "4.11.0",
     "tsx": "^4.23.15",
+    "twilio": "6.4.0",
     "vitest": "5.1.2"
   }
 }

@@ -314,3 +314,29 @@ describe('properties', () => {
     );
   });
 });
+
+describe('phone-call phrasings (task 19.1, Requirement 27.5 and 27.10)', () => {
+  it.each([
+    ['How is my loan?', 'ask_risk'],
+    ['How is my loan doing', 'ask_risk'],
+    ["What's my health factor?", 'ask_risk'],
+    ['Accept the best rescue.', 'land_it'],
+    ['Yes, accept the best bid now', 'land_it'],
+    ['Land it.', 'land_it'],
+    ['Confirm.', 'confirm'],
+    ['Cancel.', 'cancel'],
+  ])('%s parses as %s (speech-to-text punctuation included)', (text, type) => {
+    expect(parseIntent(text).type).toBe(type);
+  });
+
+  it.each(["Don't accept the best rescue", 'Accept the best rescue but not now', 'accept the worst rescue'])(
+    '%s never parses as land_it',
+    (text) => {
+      expect(parseIntent(text).type).toBe('unknown');
+    },
+  );
+
+  it('top up without an amount stays unknown with reason missing_amount', () => {
+    expect(parseIntent('Top up')).toEqual({ type: 'unknown', reason: 'missing_amount' });
+  });
+});

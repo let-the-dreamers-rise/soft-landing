@@ -98,6 +98,13 @@ Soft Landing enters three sponsors, the maximum the event rules allow: Hedera (S
 - **Tachiscan_Link**: A link to the signet.tachibtcscan.com page for a Tachi_Signet transaction, account, or contract.
 - **HashScan_Link**: A link to the HashScan testnet explorer page for a transaction, account, or HCS message.
 - **Repository**: The public source repository for Soft Landing, including the README and the .kiro specs.
+- **Phone_Agent**: The Voice_Agent on a real phone call. It runs in the Phone_Call_Service, uses the same Intent_Parser, Intent_Printer, conversation state machine, reply templates and Mandate_Guard as the Call_Screen, and signs only as the Loan's Agent_Delegate.
+- **Phone_Call_Service**: The Node process in `services/` (`pnpm phone`) that serves TwiML webhooks and the ConversationRelay WebSocket, places outbound calls through Twilio Programmable Voice, and logs every call to the Call_Topic.
+- **ConversationRelay**: Twilio's `<Connect><ConversationRelay>` TwiML noun. Twilio runs speech-to-text and text-to-speech on the call and exchanges JSON text messages with the Phone_Call_Service over a WebSocket.
+- **Call_Topic**: The HCS topic to which the Phone_Call_Service posts Call_Events.
+- **Call_Event**: One HCS message about a phone call: call placed, ringing, answered, an utterance heard, a reply spoken, an action taken or refused with its transaction id, a recording made, or the call ended.
+- **Phone_Brain**: The pluggable language model the Phone_Agent uses for phrasing and for answering open questions: Claude when ANTHROPIC_API_KEY is set, otherwise Gemini when GEMINI_API_KEY is set, otherwise deterministic templates.
+- **Verified_Number**: The Borrower's own phone number, verified in the Twilio trial account. A Twilio trial account can only call Verified_Numbers.
 
 ## Requirements
 
@@ -466,3 +473,30 @@ Soft Landing enters three sponsors, the maximum the event rules allow: Hedera (S
 11. THE Repository README SHALL list the RescueVault address and at least one allowed and one rejected RescueVault transaction as Tachiscan_Links.
 12. THE Repository README SHALL contain a Tachi section stating what the Vault_Agent does autonomously, where Tachi_Signet is used, and what is mocked or off-chain, including that the link between the RescueVault and the Hedera Lending_Pool is made off-chain by the Vault_Agent.
 13. THE Repository SHALL contain docs/SECURITY.md covering key custody, spending controls, trusted services, and known limitations.
+
+### Requirement 27: Real phone call with a two-way voice conversation [P0]
+
+**User Story:** As a Borrower, I want my agent to ring my real phone when my loan is about to be liquidated and talk it through with me, so that I can save the loan by voice from anywhere, with the same safety limits as the Call_Screen.
+
+#### Acceptance Criteria
+
+1. WHEN a Mayday for a Loan whose Agent_Delegate is the Phone_Agent appears on the Bid_Topic, or WHEN Judge_Mode crashes such a Loan, THE Phone_Call_Service SHALL place one outbound call through Twilio Programmable Voice to the Borrower's Verified_Number within 5 seconds.
+2. THE Phone_Call_Service SHALL place at most one call per Rescue_Round, at most one active call at a time, and at most PHONE_MAX_CALLS_PER_HOUR calls per hour (default 6), so that the Twilio trial credit is never exhausted by a loop.
+3. WHEN Twilio requests the call's TwiML, THE Phone_Call_Service SHALL answer with `<Connect><ConversationRelay>` pointing at its own `wss://` WebSocket URL, with the Loan id and call direction as `<Parameter>` elements.
+4. WHEN the ConversationRelay session sends its setup message, THE Phone_Agent SHALL speak the opening summary from live data: the Loan is close to liquidation, its Health_Factor, and the Rescue_Round state with sealed bid count and seconds left, or the best fee once bids are revealed.
+5. WHEN the Borrower speaks, THE Phone_Agent SHALL handle the transcript with the same Intent_Parser, read-back, confirm-or-cancel rule and Mandate_Guard as the Call_Screen (Requirements 10 and 11), including "land it", "accept the best rescue", "top up <amount>", "confirm" and "cancel".
+6. FOR ALL transcripts, THE Phone_Agent SHALL emit an execute effect only for a Fund_Moving_Intent that was read back, followed by an utterance parsed as confirm, and allowed by the Mandate_Guard against a fresh read of the Loan (invariant).
+7. IF a confirmed top-up is over the per-command voice limit or the remaining Top_Up_Reserve, THEN THE Phone_Agent SHALL refuse it on the call, send nothing, and say that it needs the Borrower's wallet signature in the Cockpit_UI.
+8. WHEN the Borrower says "top up" without an amount, THE Phone_Agent SHALL ask for the amount and state the per-command voice limit, and SHALL treat the next utterance that is only a number as "top up <number> tBTC", which is then read back and needs confirm.
+9. WHEN an executed action settles on Hedera testnet, THE Phone_Agent SHALL say the result and the new Health_Factor, and SHALL post the transaction id to the Call_Topic.
+10. WHEN the Borrower calls the Twilio number from the Verified_Number, THE Phone_Call_Service SHALL connect the same conversation for the configured Loan, so the Borrower can ask "how is my loan".
+11. IF an inbound call comes from a number other than the Verified_Number, THEN THE Phone_Call_Service SHALL say that the line serves only the registered Borrower and hang up, without reading any Loan data.
+12. THE Phone_Brain SHALL use Claude when ANTHROPIC_API_KEY is set, otherwise Gemini when GEMINI_API_KEY is set, otherwise the deterministic templates; it SHALL only rephrase template facts or answer open questions from a fact sheet, and its output SHALL pass the number guard or the template is spoken.
+13. IF the Phone_Brain does not answer within 2 seconds, THEN THE Phone_Agent SHALL speak the template, so that every reply starts within 2.5 seconds of the end of the Borrower's speech.
+14. THE Phone_Brain output SHALL never decide an Intent type, an amount, or whether an action runs (Requirement 11.10).
+15. THE Phone_Call_Service SHALL validate the X-Twilio-Signature of every webhook request and of the WebSocket handshake against TWILIO_AUTH_TOKEN and the public URL, and SHALL reject requests with a missing or wrong signature with HTTP 403.
+16. THE Phone_Call_Service SHALL post a Call_Event to the Call_Topic for call placed, ringing, answered, every utterance heard with its Intent type, every reply spoken, every action taken or refused with its transaction id or reason, recording available, and call ended; phone numbers SHALL be masked to the last 4 digits.
+17. THE Cockpit_UI SHALL show a live phone call panel with the call status and the transcript, read from the Call_Topic on the mirror node and, when configured, from the Phone_Call_Service event stream, with HashScan_Links for every action transaction and Call_Event.
+18. THE Phone_Call_Service SHALL record outbound calls with Twilio call recording and post the recording id and duration as a Call_Event, and THE Cockpit_UI SHALL label the call "Recorded with Twilio call recording".
+19. THE Phone_Call_Service SHALL use only a Twilio trial account and free trial credit, buy nothing, and work on Hedera testnet only.
+20. THE Repository SHALL contain docs/PHONE_CALL.md with the exact setup steps: Twilio trial signup, verifying the Borrower's own number, the AI/ML addendum for ConversationRelay, Geo Permissions for India, a free tunnel (cloudflared quick tunnel or ngrok free), `pnpm phone`, and triggering a crash, and SHALL note that the Twilio trial announcement plays before the agent speaks.

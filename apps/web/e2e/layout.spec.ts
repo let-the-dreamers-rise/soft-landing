@@ -49,10 +49,29 @@ async function checkLayout(page: Page) {
 
   const overlaps = await page.evaluate(() => {
     const sel = 'h1, h2, h3, p, button, a, dt, dd, li > span, label';
-    const els = [...document.querySelectorAll<HTMLElement>(sel)].filter((el) => {
+    /** The part of an element's box that is actually on screen: clipped by every scrolling or clipping ancestor. */
+    const visibleRect = (el: Element) => {
       const r = el.getBoundingClientRect();
+      let left = r.left;
+      let top = r.top;
+      let right = r.right;
+      let bottom = r.bottom;
+      for (let n = el.parentElement; n; n = n.parentElement) {
+        const cs = getComputedStyle(n);
+        if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') {
+          const c = n.getBoundingClientRect();
+          left = Math.max(left, c.left);
+          top = Math.max(top, c.top);
+          right = Math.min(right, c.right);
+          bottom = Math.min(bottom, c.bottom);
+        }
+      }
+      return { left, top, right, bottom, width: right - left, height: bottom - top };
+    };
+    const els = [...document.querySelectorAll<HTMLElement>(sel)].filter((el) => {
+      const r = visibleRect(el);
       const cs = getComputedStyle(el);
-      if (r.width <= 2 || r.height <= 2) return false; // visually hidden
+      if (r.width <= 2 || r.height <= 2) return false; // visually hidden or scrolled out of its container
       if (cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false;
       if (el.closest('[aria-hidden="true"]')) return false; // decorative
       if (el.closest('dialog, [role="dialog"]')) return false; // overlays are meant to cover
@@ -65,8 +84,8 @@ async function checkLayout(page: Page) {
         const a = els[i]!;
         const b = els[j]!;
         if (a.contains(b) || b.contains(a)) continue;
-        const ra = a.getBoundingClientRect();
-        const rb = b.getBoundingClientRect();
+        const ra = visibleRect(a);
+        const rb = visibleRect(b);
         const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
         const h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
         if (w > 2 && h > 2) {
@@ -100,7 +119,7 @@ for (const path of ['/', '/replay', '/lab/instruments', '/lab/call', '/agents', 
 test('cockpit: judge decline offers the recorded replay, layout holds', async ({ page }) => {
   await isolate(page);
   await page.goto('/#cockpit');
-  await page.getByRole('button', { name: 'Get a test loan' }).click();
+  await page.getByRole('button', { name: 'Get a test loan', exact: true }).click();
   await expect(page.getByText('Judge mode is not configured on this deployment yet.')).toBeVisible();
   await expect(page.getByRole('link', { name: /Recorded replay/ }).first()).toBeVisible();
   await page.waitForTimeout(500);
@@ -124,7 +143,7 @@ test('cockpit: judge mode opens a loan, then offers "Crash my loan (simulation)"
     return r.fulfill({ json: { loanId: '42', txs: [{ label: 'Start crash simulation', hash: `0x${'02'.repeat(32)}`, url: `https://hashscan.io/testnet/transaction/0x${'02'.repeat(32)}` }] } });
   });
   await page.goto('/#cockpit');
-  await page.getByRole('button', { name: 'Get a test loan' }).click();
+  await page.getByRole('button', { name: 'Get a test loan', exact: true }).click();
   await expect(page.getByText(/Loan #42 is open on Hedera testnet/)).toBeVisible();
   await expect(page.getByRole('link', { name: /Open loan/ })).toHaveAttribute('href', /hashscan\.io\/testnet\/transaction\//);
   expect(new URL(page.url()).searchParams.get('loan')).toBe('42');
@@ -144,4 +163,68 @@ test('replay: plays with every label in place, layout holds', async ({ page }) =
   await expect(page.getByText('Simulated price').first()).toBeVisible();
   await expect(page.getByText('Crash simulation').first()).toBeVisible();
   await checkLayout(page);
+});
+
+/** Call_Events as the mirror node serves them (base64 JSON), for the phone panel only. */
+function callTopicPage(loanId: string) {
+  const now = Math.floor(Date.now() / 1000);
+  const events = [
+    ['placed', "Calling the borrower's phone ending 0000 (judge crashed the loan).", null, null],
+    ['ringing', "The borrower's phone is ringing.", null, null],
+    ['answered', "Call connected (outbound) with the borrower's phone ending 0000.", null, null],
+    ['said', "Hi, it's your Soft Landing agent. Your loan is about to be liquidated: its health factor is 1.03, and liquidation starts at 1. The bids are open. Rescuer ending 3 f a 9 won with a 2.1 percent fee. Say land it to accept.", null, null],
+    ['heard', 'Land it.', 'land_it', null],
+    ['said', 'Land it and accept the rescue. Say confirm to proceed.', null, null],
+    ['heard', 'Confirm.', 'confirm', null],
+    ['action', 'Done on Hedera testnet: accept the winning rescue.', 'land_it', `0x${'cd'.repeat(32)}`],
+    ['said', 'Landed. Rescuer ending 3 f a 9 repaid part of your debt for a 2.1 percent fee. Your health factor is now 1.25. The HashScan link is in the cockpit.', null, null],
+  ] as const;
+  return {
+    messages: events.map(([event, text, intent, txId], seq) => ({
+      consensus_timestamp: `${now - 60 + seq}.000000000`,
+      message: Buffer.from(
+        JSON.stringify({ type: 'call', v: 1, callId: 'CA00000000000000000000000000000001', loanId, seq, event, dir: 'outbound', text, intent, txId, at: (now - 60 + seq) * 1000 }),
+      ).toString('base64'),
+      sequence_number: seq + 1,
+      topic_id: '0.0.4343',
+      payer_account_id: '0.0.5005',
+      chunk_info: null,
+    })),
+    links: { next: null },
+  };
+}
+
+test('cockpit: a phone loan shows the live phone call transcript, layout holds (Req 27.17)', async ({ page }, testInfo) => {
+  await isolate(page);
+  // Served on every poll: React strict mode runs effects twice in dev, and the feed merges repeats.
+  await page.route('https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.4343/messages**', (r) => r.fulfill({ json: callTopicPage('42') }));
+  await page.route('**/api/judge', async (r) => {
+    const body = r.request().postDataJSON() as { action: string; phone?: boolean };
+    if (body.action === 'create') {
+      expect(body.phone).toBe(true);
+      return r.fulfill({
+        json: {
+          loanId: '42',
+          borrower: '0x000000000000000000000000000000000000beef',
+          delegate: { address: '0x00000000000000000000000000000000000a6e17', privateKey: null },
+          phoneAgent: true,
+          txs: [{ label: 'Open loan', hash: `0x${'01'.repeat(32)}`, url: `https://hashscan.io/testnet/transaction/0x${'01'.repeat(32)}` }],
+        },
+      });
+    }
+    return r.fulfill({ json: { loanId: '42', phone: { status: 'placed' }, txs: [] } });
+  });
+  await page.goto('/#cockpit');
+  await page.getByRole('button', { name: 'Get a test loan (agent calls my phone)' }).click();
+  await expect(page.getByText(/with the phone agent as its delegate/)).toBeVisible();
+  await page.getByRole('button', { name: 'Crash my loan (simulation)' }).click();
+  await expect(page.getByText(/Your phone is ringing/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Phone call' })).toBeVisible();
+  await expect(page.getByText('command: land it')).toBeVisible();
+  await expect(page.getByRole('link', { name: /View on HashScan/ })).toHaveAttribute('href', `https://hashscan.io/testnet/transaction/0x${'cd'.repeat(32)}`);
+  await expect(page.getByText(/Recorded with Twilio call recording/)).toBeVisible();
+  await page.waitForTimeout(600);
+  await checkLayout(page);
+  // For a human look at both widths (test-results is not committed).
+  await page.getByRole('region', { name: 'Phone call' }).screenshot({ path: testInfo.outputPath('phone-panel.png'), animations: 'disabled' });
 });

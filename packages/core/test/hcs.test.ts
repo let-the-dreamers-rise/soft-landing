@@ -17,6 +17,9 @@ import {
   pollTopic,
   timestampToNanos,
   validateHcsMessage,
+  CALL_EVENT_KINDS,
+  looksLikePhoneNumber,
+  type CallMessage,
   type DecisionMessage,
   type FetchLike,
   type HcsMessage,
@@ -413,5 +416,70 @@ describe('ledger payer and revenue flag (Requirement 18.6)', () => {
     expect(validateHcsMessage({ ...base, payer: 'nobody' }).ok).toBe(false);
     expect(validateHcsMessage({ ...base, flag: 'free' }).ok).toBe(false);
     expect(validateHcsMessage({ ...base, flag: 'external', revenueKind: 'builder_funded' }).ok).toBe(false);
+describe('call messages: Call_Events for the phone agent (task 19.2, Requirement 27.16)', () => {
+  const base = {
+    type: 'call' as const,
+    v: 1 as const,
+    callId: 'CA0123456789abcdef0123456789abcdef',
+    loanId: '7',
+    seq: 3,
+    event: 'heard' as const,
+    dir: 'outbound' as const,
+    text: 'Land it.',
+    intent: 'land_it',
+    txId: null,
+    at: 1796500000000,
+  };
+
+  it('accepts a well-formed Call_Event and keeps the canonical key order', () => {
+    expect(validateHcsMessage(base)).toEqual({ ok: true, message: base });
+    expect(encodeHcsMessage(base)).toBe(
+      '{"type":"call","v":1,"callId":"CA0123456789abcdef0123456789abcdef","loanId":"7","seq":3,"event":"heard","dir":"outbound","text":"Land it.","intent":"land_it","txId":null,"at":1796500000000}',
+    );
+  });
+
+  it.each([
+    ['phone number with +', { text: 'calling +91 98765 43210 now' }],
+    ['ten digits in a row', { text: 'my number is 9876543210' }],
+    ['unknown event', { event: 'dialled' }],
+    ['bad direction', { dir: 'sideways' }],
+    ['bad call id', { callId: 'CA 123' }],
+    ['text too long', { text: 'a'.repeat(601) }],
+    ['bad intent', { intent: 'Land It' }],
+    ['negative seq', { seq: -1 }],
+    ['extra field', { from: '+1555' }],
+  ])('rejects %s', (_name, patch) => {
+    expect(validateHcsMessage({ ...base, ...patch }).ok).toBe(false);
+  });
+
+  it('allows the numbers a call actually says: HF, dollars, amounts, seconds', () => {
+    const text = 'Your health factor is 1.03. The best fee is 2.1 percent, saving about $5,640. 0.05 tBTC, 24 seconds.';
+    expect(looksLikePhoneNumber(text)).toBe(false);
+    expect(validateHcsMessage({ ...base, event: 'said', intent: null, text }).ok).toBe(true);
+  });
+
+  const callMsg: fc.Arbitrary<CallMessage> = fc.record({
+    type: fc.constant('call' as const),
+    v: fc.constant(1 as const),
+    callId: fc.stringMatching(/^[A-Za-z0-9_-]{1,64}$/),
+    loanId: fc.bigInt({ min: 0n, max: (1n << 256n) - 1n }).map(String),
+    seq: fc.nat(),
+    event: fc.constantFrom(...CALL_EVENT_KINDS),
+    dir: fc.constantFrom<'outbound' | 'inbound'>('outbound', 'inbound'),
+    text: fc.string({ maxLength: 600 }).filter((t) => !looksLikePhoneNumber(t)),
+    intent: fc.option(fc.stringMatching(/^[a-z_]{1,32}$/), { nil: null }),
+    txId: fc.option(fc.string({ minLength: 1, maxLength: 200 }), { nil: null }),
+    at: fc.nat(),
+  });
+
+  it('call messages survive encode, base64 and decode unchanged (fast-check)', () => {
+    fc.assert(
+      fc.property(callMsg, (msg) => {
+        const text = encodeHcsMessage(msg);
+        expect(decodeHcsMessage(text)).toEqual({ ok: true, message: msg });
+        const asm = new ChunkAssembler(TOPIC);
+        expect(asm.push(record(1, '1.000000000', b64(text)))).toMatchObject([{ kind: 'message', message: { message: msg } }]);
+      }),
+    );
   });
 });

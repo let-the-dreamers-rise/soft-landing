@@ -1,0 +1,704 @@
+.section {
+  display: grid;
+  gap: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+}
+
+/* ---------- Section heading ---------- */
+.head {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 62rem;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.index {
+  color: var(--text);
+}
+
+.rule {
+  width: 2.5rem;
+  height: 1px;
+  background: var(--line-bright);
+}
+
+.title {
+  font-size: var(--text-3xl);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.lede {
+  max-width: 40rem;
+  font-size: var(--text-lg);
+  color: var(--text-dim);
+}
+
+.danger {
+  background: var(--danger-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.safe {
+  color: var(--safe);
+}
+
+.muted {
+  color: var(--text-faint);
+}
+
+.softly {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  background: var(--safe-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.06em;
+}
+
+/* ---------- Problem ---------- */
+.problemGrid {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.facts {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fact {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--line-strong);
+}
+
+.factValue {
+  font-family: var(--font-mono);
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.factText {
+  max-width: 34ch;
+  color: var(--text-dim);
+}
+
+.factSource {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line-strong);
+  font-size: var(--text-xs);
+  color: var(--text-faint);
+}
+
+.factSource a {
+  color: var(--text-dim);
+}
+
+.flow {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  padding: clamp(1.25rem, 0.8rem + 1.5vw, 2.25rem);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-xl);
+  background: var(--glass), var(--panel);
+  box-shadow: var(--shadow-panel);
+}
+
+.flowCaption {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.flowRow {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.flowName {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.bar {
+  display: flex;
+  height: 2.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-sunken);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.bar > span,
+.bar > i {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+}
+
+.bar[data-tone='danger'] > span {
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.08) 0 6px, transparent 6px 12px), var(--danger-grad);
+}
+
+.bar[data-tone='safe'] > span {
+  background: var(--amber);
+}
+
+.bar[data-tone='safe'] > i {
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.1) 0 6px, transparent 6px 12px), var(--safe);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bar > span,
+    .bar > i {
+      animation: grow linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 40%;
+    }
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.flowNote {
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+}
+
+.flowFoot {
+  font-size: var(--text-xs);
+  color: var(--text-faint);
+}
+
+/* ---------- How it works ---------- */
+.steps {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.stepCard {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-xl);
+  background: var(--glass), var(--panel);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+  transition: transform var(--dur-slow) var(--ease-spring), border-color var(--dur-base) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .stepCard:hover {
+    transform: translateY(-4px);
+    border-color: var(--line-bright);
+  }
+}
+
+.stepBody {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  padding: var(--space-5) var(--space-5) var(--space-6);
+}
+
+.stepN {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.stepTag {
+  color: var(--text-dim);
+}
+
+.stepTitle {
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.stepText {
+  color: var(--text-dim);
+}
+
+/* Step art: small, looping, transform and opacity only. */
+.artMayday,
+.artSealed,
+.artLand {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 11rem;
+  border-bottom: 1px solid var(--line);
+  background: radial-gradient(60% 80% at 50% 100%, var(--sky-glow), transparent 70%), var(--bg-sunken);
+  overflow: hidden;
+  color: var(--text);
+}
+
+.ring {
+  position: absolute;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  border: 1px solid var(--danger-line);
+  animation: ringOut 2.4s var(--ease-out) infinite;
+}
+
+.ring + .ring {
+  animation-delay: 1.2s;
+}
+
+@keyframes ringOut {
+  from {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.phone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--danger-grad);
+  color: #160600;
+  box-shadow: var(--glow-danger);
+  animation: buzz 2.4s var(--ease-in-out) infinite;
+}
+
+@keyframes buzz {
+  0%,
+  40%,
+  100% {
+    transform: rotate(0);
+  }
+  5%,
+  15%,
+  25% {
+    transform: rotate(-9deg);
+  }
+  10%,
+  20%,
+  30% {
+    transform: rotate(9deg);
+  }
+}
+
+.hfTag {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--danger-line);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--amber);
+}
+
+.artSealed {
+  align-content: center;
+  gap: var(--space-2);
+}
+
+.cipherLine {
+  position: relative;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  color: var(--sim);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.14) 50%, transparent 100%) -200% 0 / 50% 100% no-repeat;
+  animation: sweep 2.8s var(--ease-in-out) infinite;
+  animation-delay: calc(var(--r) * 0.25s);
+}
+
+@keyframes sweep {
+  to {
+    background-position: 300% 0;
+  }
+}
+
+.lock {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-faint);
+}
+
+.artLand {
+  align-content: center;
+  gap: var(--space-3);
+}
+
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 2.5rem;
+}
+
+.wave i {
+  display: block;
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--safe);
+  transform: scaleY(0.25);
+  animation: talk 1.1s var(--ease-in-out) infinite;
+  animation-delay: calc(var(--b) * -0.13s);
+}
+
+@keyframes talk {
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.said {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-size: var(--text-xl);
+}
+
+.check {
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background: var(--safe);
+  color: var(--safe-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+}
+
+/* ---------- Cockpit device frame ---------- */
+.device {
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-xl);
+  background: var(--glass), var(--panel);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+  scroll-margin-top: calc(var(--header-h) + var(--space-4));
+}
+
+.deviceBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 2.75rem;
+  padding-inline: var(--space-4);
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 40%, transparent);
+}
+
+.lights {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.lights i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--line-bright);
+}
+
+.deviceUrl {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-faint);
+}
+
+.deviceLive {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--safe);
+}
+
+.deviceLive i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+  animation: pulse 2s var(--ease-in-out) infinite;
+}
+
+.deviceBody {
+  padding: clamp(1rem, 0.5rem + 2vw, 2.25rem);
+}
+
+/* ---------- Proof strip ---------- */
+.proof {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proofCard {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  height: 100%;
+  padding: var(--space-5);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-lg);
+  background: var(--glass), var(--panel);
+  text-decoration: none;
+  transition:
+    transform var(--dur-base) var(--ease-spring),
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.proofCard:hover {
+  transform: translateY(-3px);
+  border-color: var(--safe-line);
+  box-shadow: 0 20px 40px -24px color-mix(in srgb, var(--safe) 60%, transparent);
+}
+
+.proofCard:active {
+  transform: scale(0.985);
+}
+
+.proofTech {
+  justify-self: start;
+  margin-bottom: var(--space-3);
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-dim);
+}
+
+.proofLabel {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.proofId {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-faint);
+}
+
+.proofGo {
+  position: absolute;
+  top: var(--space-5);
+  right: var(--space-5);
+  color: var(--text-faint);
+  transition: transform var(--dur-base) var(--ease-spring), color var(--dur-fast) var(--ease-out);
+}
+
+.proofCard:hover .proofGo {
+  color: var(--safe);
+  transform: translate(2px, -2px);
+}
+
+/* ---------- CTA ---------- */
+.ctaWrap {
+  display: block;
+}
+
+.cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--glass-line);
+  background:
+    radial-gradient(70% 90% at 50% 0%, rgba(56, 86, 210, 0.45), transparent 70%),
+    radial-gradient(50% 60% at 50% 110%, rgba(61, 230, 201, 0.28), transparent 70%),
+    #050915;
+  box-shadow: var(--shadow-float);
+  color: var(--text);
+}
+
+.ctaGlyphs {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  align-content: center;
+  gap: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: clamp(0.85rem, 0.6rem + 0.8vw, 1.15rem);
+  letter-spacing: 0.4em;
+  white-space: nowrap;
+  color: rgba(188, 170, 255, 0.5);
+  mask-image: radial-gradient(60% 70% at 50% 50%, transparent 25%, #000 75%);
+  -webkit-mask-image: radial-gradient(60% 70% at 50% 50%, transparent 25%, #000 75%);
+  opacity: 0.55;
+}
+
+.ctaGlyphs span {
+  display: block;
+  transform: translateX(calc(var(--r) * -3%));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ctaGlyphs span {
+    animation: drift 26s linear infinite;
+    animation-delay: calc(var(--r) * -3s);
+  }
+  .ctaGlyphs span:nth-child(even) {
+    animation-direction: reverse;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(-40%);
+  }
+}
+
+.ctaCanopy {
+  position: absolute;
+  left: 50%;
+  top: -40%;
+  z-index: -1;
+  width: min(70rem, 140%);
+  aspect-ratio: 2 / 1;
+  transform: translateX(-50%);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  border-bottom: 1px solid var(--safe-line);
+  background: radial-gradient(50% 100% at 50% 0%, transparent 60%, rgba(61, 230, 201, 0.08) 100%);
+}
+
+.ctaInner {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  padding: clamp(4rem, 2rem + 8vw, 9rem) var(--space-5);
+  text-align: center;
+}
+
+.ctaKicker {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.ctaTitle {
+  font-size: clamp(3rem, 1rem + 8vw, 8.5rem);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+
+.ctaLede {
+  max-width: 32rem;
+  font-size: var(--text-lg);
+  color: var(--text-dim);
+}
+
+.ctaActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.ctaMeta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.ctaMeta span::before {
+  content: '◆';
+  margin-right: 0.5em;
+  color: var(--safe);
+}
+
+/* ---------- Breakpoints ---------- */
+@media (min-width: 48rem) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .problemGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: var(--space-8);
+    align-items: start;
+  }
+}

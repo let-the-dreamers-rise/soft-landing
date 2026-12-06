@@ -28,7 +28,13 @@
         "volatilityBps": 15,
         "urgencyBps": 10
       },
-      "endpoint": ""
+      "endpoint": "",
+      "identity": {
+        "agentId": "1",
+        "uaid": "uaid:aid:6B48m8FDsdMGLLMG2gjGcsL9vK4RjeEbAqiHKrA7tsTPchYnBGSQ7vSHhD6hnswVKJ;uid=1;registry=soft-landing;proto=rest;nativeId=hedera:testnet:0.0.11756580;domain=undercutter.rescuers.softlanding.eth",
+        "registerTx": "https://hashscan.io/testnet/transaction/0x14ae3a548170a36e63526b069f90a342c506fef9e987909adb0807064a4395cd",
+        "hcsMessage": "https://hashscan.io/testnet/topic/0.0.11756570/message/1"
+      }
     },
     {
       "name": "patient",
@@ -47,7 +53,13 @@
         "volatilityBps": 60,
         "urgencyBps": 40
       },
-      "endpoint": ""
+      "endpoint": "",
+      "identity": {
+        "agentId": "2",
+        "uaid": "uaid:aid:5YmwFHJUY1RkxfWBf7kCpGENiUvPu7ZQFijJ1d8piCBtJfYvuAUxNociazpzaRR3yv;uid=2;registry=soft-landing;proto=rest;nativeId=hedera:testnet:0.0.11756581;domain=patient.rescuers.softlanding.eth",
+        "registerTx": "https://hashscan.io/testnet/transaction/0x0301a9ede4667b32200e3abd81fcff929a03063577def6119d937f9fb323a3ae",
+        "hcsMessage": "https://hashscan.io/testnet/topic/0.0.11756570/message/2"
+      }
     },
     {
       "name": "volatility-hunter",
@@ -66,7 +78,13 @@
         "volatilityBps": 120,
         "urgencyBps": 20
       },
-      "endpoint": ""
+      "endpoint": "",
+      "identity": {
+        "agentId": "3",
+        "uaid": "uaid:aid:5g5zb7xAKCCuweZbnemJyz1idNitVnH6PQdqi67ZGThas2xpkvUnK9LkxKx3sfhE2Y;uid=3;registry=soft-landing;proto=rest;nativeId=hedera:testnet:0.0.11756582;domain=volatility-hunter.rescuers.softlanding.eth",
+        "registerTx": "https://hashscan.io/testnet/transaction/0x1ea0f545123ac06c2afdcc8b2afe3151bc30c9665fc98d7908646b4631e62956",
+        "hcsMessage": "https://hashscan.io/testnet/topic/0.0.11756570/message/3"
+      }
     },
     {
       "name": "deep-discount",
@@ -85,7 +103,13 @@
         "volatilityBps": 200,
         "urgencyBps": 0
       },
-      "endpoint": ""
+      "endpoint": "",
+      "identity": {
+        "agentId": "4",
+        "uaid": "uaid:aid:6zgnG7iqGrxEKyt7UMZbWCUer5o4bSFFJU7tZ4L6e3VtVyztEzYBB2DSmU35gANvpg;uid=4;registry=soft-landing;proto=rest;nativeId=hedera:testnet:0.0.11756583;domain=deep-discount.liquidators.softlanding.eth",
+        "registerTx": "https://hashscan.io/testnet/transaction/0xdc5a3a2db68db5787c0a03a971b9d9cc040ca7a905627c1c68f84ad9544192b3",
+        "hcsMessage": "https://hashscan.io/testnet/topic/0.0.11756570/message/4"
+      }
     },
     {
       "name": "quick-close",
@@ -104,7 +128,14 @@
         "volatilityBps": 150,
         "urgencyBps": 0
       },
-      "endpoint": ""
+      "endpoint": "",
+      "identity": {
+        "agentId": "5",
+        "uaid": "uaid:aid:32N4RFrPR4VB4Qy1BYrcbDVqsJyN9BVMwBPieF6RSsATGcHSMke8icmQ3SCVNkx2Zx;uid=5;registry=soft-landing;proto=rest;nativeId=hedera:testnet:0.0.11756584;domain=quick-close.liquidators.softlanding.eth",
+        "registerTx": "https://hashscan.io/testnet/transaction/0xb13404c062f46aca31ab95c1412aa0c08d09fdf888ee122655d22cc56425028c",
+        "hcsMessage": "https://hashscan.io/testnet/topic/0.0.11756570/message/5"
+      }
     }
-  ]
+  ],
+  "identityRegistry": "0x5C6a4DB40a8E00aCb59A8e28472b4FA65462bE42"
 }

@@ -55,6 +55,22 @@ export interface SessionDeps {
   sealedNoticeGapMs?: number;
   /** Time for the goodbye to play before the session ends. Default 4000 ms. */
   goodbyeDelayMs?: number;
+  /**
+   * Phone carriers with no screen: after a confirmed transaction, say the end of its hash and
+   * log the full HashScan link in the Call_Event (nothing is sent by SMS).
+   */
+  speakTxLink?: boolean;
+  /** Extra live facts for open questions (mirror-node history). Must resolve quickly; failures are ignored. */
+  extraFacts?(loanId: string): Promise<string[]>;
+}
+
+/** "0x…ab12" reads "a b 1 2". */
+export function spokenHashTail(txId: string): string {
+  return txId.replace(/^0x/i, '').slice(-4).toLowerCase().split('').join(' ');
+}
+
+export function hashscanTxUrl(txId: string): string {
+  return `https://hashscan.io/testnet/transaction/${txId}`;
 }
 
 export const READ_FAILED_CONFIRM = "I couldn't read your loan from Hedera just now, so nothing was sent. Please say the command again.";
@@ -287,7 +303,8 @@ export class CallSession {
 
     let lines = turn.lines;
     if (turn.openQuestion) {
-      const a = await this.deps.brain.answer(text, factSheet(s, now));
+      const extra = this.deps.extraFacts ? await withTimeout(this.deps.extraFacts(this.loanId ?? ''), 1200).catch(() => [] as string[]) : [];
+      const a = await this.deps.brain.answer(text, [...factSheet(s, now), ...extra]);
       if (a.text) lines = [{ kind: 'reply', text: a.text }];
     } else {
       lines = await Promise.all(
@@ -321,13 +338,19 @@ export class CallSession {
       .then((result) =>
         this.run(async () => {
           if (result.ok) {
+            // txId carries the hash; the transcript stores the full HashScan link next to it.
             this.emit('action', `Done on Hedera testnet: ${actionText(effect)}.`, { intent: effect.intent.type, txId: result.txId });
           } else {
             this.emit('refused', `Not done (${actionText(effect)}): ${result.reason}.`, { intent: effect.intent.type });
           }
           const r = phoneResult(this.state, result);
           this.state = r.state;
-          if (!this.closed) this.speak(r.lines);
+          let lines = r.lines;
+          if (result.ok && this.deps.speakTxLink) {
+            lines = lines.map((l) => ({ ...l, text: l.text.replace('The HashScan link is in the cockpit.', '').trim() })).filter((l) => l.text);
+            lines.push({ kind: 'notice', text: `It is on HashScan: the transaction hash ends in ${spokenHashTail(result.txId)}. I have logged the full link for you.` });
+          }
+          if (!this.closed) this.speak(lines);
         }),
       )
       .finally(() => {

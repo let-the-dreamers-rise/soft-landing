@@ -12,81 +12,6 @@
   },
   "agents": [
     {
-      "name": "undercutter",
-      "role": "rescuer",
-      "accountId": "0.0.11756580",
-      "evmAddress": "0x64072fa658cbaa99d31ae356437dcb804e97415d",
-      "ensName": "undercutter.rescuers.softlanding.eth",
-      "strategy": {
-        "id": "undercutter",
-        "description": "Bids just above its floor to win most rounds on volume.",
-        "bounds": {
-          "minBps": 20,
-          "maxBps": 120
-        },
-        "baseBps": 25,
-        "volatilityBps": 15,
-        "urgencyBps": 10
-      },
-      "endpoint": "",
-      "identity": {
-        "agentId": "1",
-        "uaid": "uaid:aid:6B48m8FDsdMGLLMG2gjGcsL9vK4RjeEbAqiHKrA7tsTPchYnBGSQ7vSHhD6hnswVKJ;uid=1;registry=soft-landing;proto=rest;nativeId=hedera:testnet:0.0.11756580;domain=undercutter.rescuers.softlanding.eth",
-        "registerTx": "https://hashscan.io/testnet/transaction/0x14ae3a548170a36e63526b069f90a342c506fef9e987909adb0807064a4395cd",
-        "hcsMessage": "https://hashscan.io/testnet/topic/0.0.11756570/message/1"
-      }
-    },
-    {
-      "name": "patient",
-      "role": "rescuer",
-      "accountId": "0.0.11756581",
-      "evmAddress": "0x7bf37696fa9c4623d9ff7b29cd984d2b32bc6a63",
-      "ensName": "patient.rescuers.softlanding.eth",
-      "strategy": {
-        "id": "patient",
-        "description": "Holds out for a higher fee and wins when rivals are scarce.",
-        "bounds": {
-          "minBps": 60,
-          "maxBps": 300
-        },
-        "baseBps": 90,
-        "volatilityBps": 60,
-        "urgencyBps": 40
-      },
-      "endpoint": "",
-      "identity": {
-        "agentId": "2",
-        "uaid": "uaid:aid:5YmwFHJUY1RkxfWBf7kCpGENiUvPu7ZQFijJ1d8piCBtJfYvuAUxNociazpzaRR3yv;uid=2;registry=soft-landing;proto=rest;nativeId=hedera:testnet:0.0.11756581;domain=patient.rescuers.softlanding.eth",
-        "registerTx": "https://hashscan.io/testnet/transaction/0x0301a9ede4667b32200e3abd81fcff929a03063577def6119d937f9fb323a3ae",
-        "hcsMessage": "https://hashscan.io/testnet/topic/0.0.11756570/message/2"
-      }
-    },
-    {
-      "name": "volatility-hunter",
-      "role": "rescuer",
-      "accountId": "0.0.11756582",
-      "evmAddress": "0x89d0a54fd41ec67677d590508ce47bce0885d916",
-      "ensName": "volatility-hunter.rescuers.softlanding.eth",
-      "strategy": {
-        "id": "volatility-hunter",
-        "description": "Prices the fee off annualised volatility: calm markets cheap, wild markets dear.",
-        "bounds": {
-          "minBps": 30,
-          "maxBps": 250
-        },
-        "baseBps": 40,
-        "volatilityBps": 120,
-        "urgencyBps": 20
-      },
-      "endpoint": "",
-      "identity": {
-        "agentId": "3",
-        "uaid": "uaid:aid:5g5zb7xAKCCuweZbnemJyz1idNitVnH6PQdqi67ZGThas2xpkvUnK9LkxKx3sfhE2Y;uid=3;registry=soft-landing;proto=rest;nativeId=hedera:testnet:0.0.11756582;domain=volatility-hunter.rescuers.softlanding.eth",
-        "registerTx": "https://hashscan.io/testnet/transaction/0x1ea0f545123ac06c2afdcc8b2afe3151bc30c9665fc98d7908646b4631e62956",
-        "hcsMessage": "https://hashscan.io/testnet/topic/0.0.11756570/message/3"
-      }
-    },
-    {
       "name": "deep-discount",
       "role": "liquidator",
       "accountId": "0.0.11756583",
@@ -135,6 +60,81 @@
         "registerTx": "https://hashscan.io/testnet/transaction/0xb13404c062f46aca31ab95c1412aa0c08d09fdf888ee122655d22cc56425028c",
         "hcsMessage": "https://hashscan.io/testnet/topic/0.0.11756570/message/5"
       }
+    },
+    {
+      "name": "undercutter-g1796536726",
+      "role": "rescuer",
+      "accountId": "0.0.11757611",
+      "ensName": "undercutter-g1796536726.rescuers.softlanding.eth",
+      "strategy": {
+        "id": "undercutter-g1796536726",
+        "description": "Generation 1796536726 of undercutter: base fee 48 bps (parent 25 bps).",
+        "bounds": {
+          "minBps": 20,
+          "maxBps": 120
+        },
+        "baseBps": 48,
+        "volatilityBps": 19,
+        "urgencyBps": 10
+      },
+      "endpoint": "",
+      "evmAddress": "0x56cbdf1fe16062551860c3589b7257cd1bf587f5",
+      "identity": {
+        "agentId": "6",
+        "uaid": "uaid:aid:R5BZdnFoJ7hH5ia4sxRwwfXdeZT7uBxCEbSShGBoJQBh1DLrPTuQ8mVs1VGpTTA8e;uid=6;registry=soft-landing;proto=rest;nativeId=hedera:testnet:0.0.11757611;domain=undercutter-g1796536726.rescuers.softlanding.eth",
+        "registerTx": "https://hashscan.io/testnet/transaction/0x8cc7426146ef3bc01666dd2c2bd906e6227bb480343b57aacefe864ee817478a",
+        "hcsMessage": "https://hashscan.io/testnet/topic/0.0.11756570/message/6"
+      }
+    },
+    {
+      "name": "patient-g1796536726",
+      "role": "rescuer",
+      "accountId": "0.0.11757622",
+      "ensName": "patient-g1796536726.rescuers.softlanding.eth",
+      "strategy": {
+        "id": "patient-g1796536726",
+        "description": "Generation 1796536726 of patient: base fee 135 bps (parent 90 bps).",
+        "bounds": {
+          "minBps": 60,
+          "maxBps": 300
+        },
+        "baseBps": 135,
+        "volatilityBps": 75,
+        "urgencyBps": 40
+      },
+      "endpoint": "",
+      "evmAddress": "0x678f17519f4f0c1bfd3782001ae993424914b563",
+      "identity": {
+        "agentId": "7",
+        "uaid": "uaid:aid:3FHroVCPWVUWShQUTREp7ibvUijLGmHijL4N1YcwuXUk8gWcYKsVXMRuhxT8783sP3;uid=7;registry=soft-landing;proto=rest;nativeId=hedera:testnet:0.0.11757622;domain=patient-g1796536726.rescuers.softlanding.eth",
+        "registerTx": "https://hashscan.io/testnet/transaction/0x5784f3ab540b0fb971e3808e0ad0e57e904898f1dbb75c46db4d7382e0a1b79f",
+        "hcsMessage": "https://hashscan.io/testnet/topic/0.0.11756570/message/7"
+      }
+    },
+    {
+      "name": "volatility-hunter-g1796536726",
+      "role": "rescuer",
+      "accountId": "0.0.11757633",
+      "ensName": "volatility-hunter-g1796536726.rescuers.softlanding.eth",
+      "strategy": {
+        "id": "volatility-hunter-g1796536726",
+        "description": "Generation 1796536726 of volatility-hunter: base fee 90 bps (parent 40 bps).",
+        "bounds": {
+          "minBps": 30,
+          "maxBps": 250
+        },
+        "baseBps": 90,
+        "volatilityBps": 150,
+        "urgencyBps": 20
+      },
+      "endpoint": "",
+      "evmAddress": "0x72fb6362dc99774e1dd316dc7696c357f316630e",
+      "identity": {
+        "agentId": "8",
+        "uaid": "uaid:aid:5V5nW2gKnvguKomMrQYEVXRZXjeaZF4A5rerg2yo3oZB1gCHipumRCCpnzVzKXSE7Y;uid=8;registry=soft-landing;proto=rest;nativeId=hedera:testnet:0.0.11757633;domain=volatility-hunter-g1796536726.rescuers.softlanding.eth",
+        "registerTx": "https://hashscan.io/testnet/transaction/0xa42f4c1a49f62b981beea75ada9a249d4ea184c479cd3caf541eedb560524af8",
+        "hcsMessage": "https://hashscan.io/testnet/topic/0.0.11756570/message/8"
+      }
     }
   ],
   "identityRegistry": "0x5C6a4DB40a8E00aCb59A8e28472b4FA65462bE42",
@@ -142,7 +142,8 @@
     "root": "softlanding.eth",
     "resolver": "0x8301Ddc20F8ecC04cbFCA39c34BE3f3469B84441",
     "txs": [
-      "0x479fb2e854f57fde53d892a9593ce6f405e93b56b4c09f6af0e043e5525799a5"
+      "0x479fb2e854f57fde53d892a9593ce6f405e93b56b4c09f6af0e043e5525799a5",
+      "0x3be3752fa0da19947c521a2de01e66a778e204a60bbfeb4df978954fa1cb88c7"
     ]
   }
 }

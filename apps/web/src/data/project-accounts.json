@@ -68,6 +68,30 @@
     {
       "id": "0x5dbfad8b88c30cf1ce86e082aa5e3963e8820e7b",
       "role": "e2e test Agent_Delegate (EVM alias)"
+    },
+    {
+      "id": "0.0.11757611",
+      "role": "rescuer undercutter-g1796536726"
+    },
+    {
+      "id": "0x56cbdf1fe16062551860c3589b7257cd1bf587f5",
+      "role": "rescuer undercutter-g1796536726 (EVM alias)"
+    },
+    {
+      "id": "0.0.11757622",
+      "role": "rescuer patient-g1796536726"
+    },
+    {
+      "id": "0x678f17519f4f0c1bfd3782001ae993424914b563",
+      "role": "rescuer patient-g1796536726 (EVM alias)"
+    },
+    {
+      "id": "0.0.11757633",
+      "role": "rescuer volatility-hunter-g1796536726"
+    },
+    {
+      "id": "0x72fb6362dc99774e1dd316dc7696c357f316630e",
+      "role": "rescuer volatility-hunter-g1796536726 (EVM alias)"
     }
   ]
 }

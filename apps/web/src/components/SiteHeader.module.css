@@ -2,9 +2,8 @@
   position: sticky;
   top: 0;
   z-index: var(--z-header);
-  background: rgba(5, 7, 10, 0.78);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
   border-bottom: 1px solid var(--line);
 }
 
@@ -24,9 +23,10 @@
   display: none;
   align-items: center;
   gap: var(--space-3);
+  font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  font-weight: 400;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-faint);
   white-space: nowrap;
@@ -44,24 +44,39 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  height: 4rem;
+  height: 4.25rem;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: 0.65rem;
   min-width: 0;
   text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.brand svg {
+  transition: transform 600ms var(--ease-spring);
+}
+
+.brand:hover svg {
+  transform: rotate(-8deg) scale(1.06);
 }
 
 .wordmark {
   font-family: var(--font-display);
   font-size: 1.1875rem;
   font-weight: 600;
-  letter-spacing: 0.005em;
-  word-spacing: 0.06em;
+  letter-spacing: -0.02em;
   white-space: nowrap;
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
 }
 
 @media (min-width: 48rem) {
@@ -70,55 +85,99 @@
   }
 }
 
-/* Primary nav: its own row on phones, inline in the bar from tablet width up. */
+/* ---------- Primary nav: a glass pill group ---------- */
 .nav {
   min-width: 0;
 }
 
 .navList {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-4);
+  gap: 2px;
+  width: max-content;
   margin: 0;
-  padding: 0;
+  padding: 4px;
   list-style: none;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  box-shadow: inset 0 1px 0 var(--glass-hi);
+}
+
+.navItem {
+  display: flex;
 }
 
 .navLink {
-  display: inline-block;
-  padding: 0.375rem 0;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 0.95rem;
+  border-radius: var(--radius-pill);
   font-size: var(--text-sm);
   font-weight: 500;
-  color: var(--text-faint);
+  color: var(--text-dim);
   text-decoration: none;
   white-space: nowrap;
-  transition: color 160ms ease, opacity 160ms ease;
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
 
-.navLink:hover,
-.navLink:focus-visible {
+.navLink:hover {
   color: var(--text);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.navLink:active .navText {
+  transform: scale(0.96);
+}
+
+.navText {
+  position: relative;
+  z-index: 1;
+  transition: transform var(--dur-instant) var(--ease-out);
 }
 
 .navLink[aria-current='page'] {
-  color: var(--text);
-  box-shadow: inset 0 -2px 0 var(--safe);
+  color: var(--text-inverse);
+  background: transparent;
 }
 
+.navActive {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--text);
+  box-shadow: 0 6px 20px -8px color-mix(in srgb, var(--text) 60%, transparent);
+}
+
+/* Phones: the pill group gets its own row and scrolls sideways inside itself. */
 .navRow {
-  padding-bottom: var(--space-2);
+  padding-bottom: var(--space-3);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(90deg, #000 85%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+}
+
+.navRow::-webkit-scrollbar {
+  display: none;
 }
 
 .navWide {
   display: none;
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 72rem) {
   .navWide {
     display: block;
-    margin-left: auto;
-    margin-right: var(--space-6);
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .bar {
+    position: relative;
   }
   .navRow {
     display: none;

@@ -22,7 +22,9 @@
     "ens:fleet": "tsx scripts/ens-fleet.ts",
     "fleet:cycle": "tsx scripts/fleet-manager.ts",
     "data:desk": "tsx scripts/data-desk.ts",
-    "crash:replay": "tsx scripts/crash-replay.ts"
+    "crash:replay": "tsx scripts/crash-replay.ts",
+    "ledger:sync": "tsx scripts/ledger-sync.ts",
+    "evm:account": "tsx scripts/create-evm-account.ts"
   },
   "dependencies": {
     "@hashgraph/hedera-agent-kit": "4.2.0",

@@ -100,7 +100,6 @@ export function startServices(cfg: ServicesConfig, agents: AgentConfig[], opts: 
         return { logs, toBlock };
       },
       borrowerOf: async (id) => (await servicePool.getLoan(id)).borrower,
-      price: () => servicePool.price(),
       log,
     });
     earnings.start();

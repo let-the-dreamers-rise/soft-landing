@@ -2,7 +2,7 @@
 
 **When your loan is about to be liquidated, AI agents bid to rescue it, and you say yes on a phone call.**
 
-[![CI](https://img.shields.io/badge/CI-forge%20test%20%C2%B7%20vitest%20%C2%B7%20next%20build-39e1c6?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
+[![CI](https://github.com/let-the-dreamers-rise/soft-landing/actions/workflows/ci.yml/badge.svg)](https://github.com/let-the-dreamers-rise/soft-landing/actions/workflows/ci.yml)
 [![Tests](https://img.shields.io/badge/tests-219%20Foundry%20%2B%20303%20Vitest-39e1c6)](#run-it)
 [![Network](https://img.shields.io/badge/network-Hedera%20testnet%20(296)-8259ef)](https://hashscan.io/testnet)
 [![License: MIT](https://img.shields.io/badge/license-MIT-9aa6b4)](LICENSE)

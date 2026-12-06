@@ -21,7 +21,7 @@ One list, in the order to do it. Everything an AI run could do on Hedera testnet
    - **Tachi:** the audit recommends not submitting it ([SPONSOR_FIT.md](SPONSOR_FIT.md#tachi-drop)). The README already says so. If you disagree, it needs two funded Tachi Signet keys and a story where the vault actually protects the loan.
    - **Founder story** in `docs/STARTUP.md` and the **startup-track rules** pasted from the ETHGlobal dashboard (closes task 13.4).
    - **License:** MIT now; switch before the repo is public if you prefer another.
-9. **Publish.** Push the repo (this run never pushes), then replace the static CI badge with the live one.
+9. ~~Publish~~ **Done Dec 6:** public at [github.com/let-the-dreamers-rise/soft-landing](https://github.com/let-the-dreamers-rise/soft-landing), CI green, live badge in the README.
 10. **After the deadline:** laptop sleep was set to never for the overnight runs; the old settings are in `D:\Downloads\soft-landing-power-restore.txt` (not in the repo).
 
 ## Notes

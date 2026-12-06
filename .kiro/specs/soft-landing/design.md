@@ -204,6 +204,10 @@ sequenceDiagram
 
 ConversationRelay STT end-of-speech, then a pool read (about 300 to 700 ms on hashio), then the template is ready at once. Only open questions and the risk and do-nothing answers go to the Phone_Brain, with a 2 s timeout. Read-backs, refusals, confirmations and the countdown are always templates, as on the Call_Screen.
 
+### Trial mode (found during the build)
+
+Twilio's trial docs (Dec 2026) block `<ConversationRelay>`, `<Stream>` and recording on trial accounts and cap a call at 10 webhook hops. `gather.ts` therefore drives the same `CallSession` over `<Say>` + `<Gather input="speech">`: each Gather result becomes a `prompt` message and every `text` the session sends becomes a `<Say>` in the next response. `PHONE_MODE=gather` is the default; `relay` is for upgraded accounts. Recording is on by default only in relay mode.
+
 ### Trust and limits
 
 - Twilio sees the audio and the transcript. Transcripts are posted to a public testnet HCS topic, with phone numbers masked to the last 4 digits. This is a demo choice; a production version would hash or encrypt transcripts.

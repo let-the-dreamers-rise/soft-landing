@@ -258,26 +258,27 @@ Build order follows deadline risk: spike the sponsor tech first, then contracts 
 - [ ] 18. Final checkpoint
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 19. Real phone call with a two-way voice conversation (Twilio ConversationRelay) [P0, hero]
-  - [ ] 19.1 Share the voice core: move the conversation state machine, templates, format, number guard, pool reader and live executor from `apps/web/src/lib` to `packages/core/src/voice/` (web files re-export); add "accept the best rescue" and "how is my loan" phrasings to the Intent_Parser grammar
+- [x] 19. Real phone call with a two-way voice conversation (Twilio ConversationRelay) [P0, hero]
+  - [x] 19.1 Share the voice core: move the conversation state machine, templates, format, number guard, pool reader and live executor from `apps/web/src/lib` to `packages/core/src/voice/` (web files re-export); add "accept the best rescue" and "how is my loan" phrasings to the Intent_Parser grammar
     - _Requirements: 27.5, 27.10, 11.1, 11.3_
-  - [ ] 19.2 `call` HCS message type (Call_Event) in `hcs.ts` with validation, size limits and masked numbers; codec round-trip test
+  - [x] 19.2 `call` HCS message type (Call_Event) in `hcs.ts` with validation, size limits and masked numbers; codec round-trip test
     - _Requirements: 27.16_
-  - [ ] 19.3 Phone config, X-Twilio-Signature validation (webhooks and WebSocket handshake) and TwiML builders; tests against the official `twilio` package's signatures and TwiML snapshots
+  - [x] 19.3 Phone config, X-Twilio-Signature validation (webhooks and WebSocket handshake) and TwiML builders; tests against the official `twilio` package's signatures and TwiML snapshots
     - _Requirements: 27.3, 27.11, 27.15, 27.19_
-  - [ ] 19.4 Phone_Brain: Claude, then Gemini, then templates; 2 s timeout; number and command-word guards; Agent_Ledger cost; tests with fake fetch
+  - [x] 19.4 Phone_Brain: Claude, then Gemini, then templates; 2 s timeout; number and command-word guards; Agent_Ledger cost; tests with fake fetch
     - _Requirements: 27.12, 27.13, 27.14_
-  - [ ] 19.5 Call session over the ConversationRelay protocol: setup, prompt, interrupt, error; opening summary; "top up how much" follow-up; executor and Mandate_Guard; live round announcements; Call_Events
+  - [x] 19.5 Call session over the ConversationRelay protocol: setup, prompt, interrupt, error; opening summary; "top up how much" follow-up; executor and Mandate_Guard; live round announcements; Call_Events
     - _Requirements: 27.4, 27.5, 27.7, 27.8, 27.9_
-  - [ ] 19.6 fast-check: for any transcript sequence and loan state, no execute effect without read-back, confirm and guard approval, and nothing over the mandate ever executes
+  - [x] 19.6 fast-check: for any transcript sequence and loan state, no execute effect without read-back, confirm and guard approval, and nothing over the mandate ever executes
     - _Requirements: 27.6, 27.7_
-  - [ ] 19.7 Dialer and triggers: Twilio REST outbound call with recording and status callbacks, per-round dedupe, one active call, hourly cap, Mayday watch on the Bid_Topic, `/trigger` with bearer secret; tests with fake fetch
+  - [x] 19.7 Dialer and triggers: Twilio REST outbound call with recording and status callbacks, per-round dedupe, one active call, hourly cap, Mayday watch on the Bid_Topic, `/trigger` with bearer secret; tests with fake fetch
     - _Requirements: 27.1, 27.2, 27.18, 27.19_
-  - [ ] 19.8 Server and `pnpm phone`: HTTP webhooks, `/relay` WebSocket, SSE `/events`, inbound calls; integration test with a real `ws` client replaying recorded ConversationRelay messages (no real calls)
-    - _Requirements: 27.3, 27.10, 27.11, 27.15, 27.17_
-  - [ ] 19.9 Web: Judge_Mode "agent calls my phone" loans (Phone_Agent as Agent_Delegate), crash notifies the Phone_Call_Service; cockpit live phone call panel with transcript, status, recording label and HashScan links; unit tests and the 360/1440 px layout check
+  - [x] 19.8 Server and `pnpm phone`: HTTP webhooks, `/relay` WebSocket, SSE `/events`, inbound calls; integration test with a real `ws` client replaying recorded ConversationRelay messages (no real calls)
+    - Trial-compatible gather mode (Say + Gather speech turns on the same session), default because Twilio trials block ConversationRelay
+    - _Requirements: 27.3, 27.10, 27.11, 27.15, 27.17, 27.21_
+  - [x] 19.9 Web: Judge_Mode "agent calls my phone" loans (Phone_Agent as Agent_Delegate), crash notifies the Phone_Call_Service; cockpit live phone call panel with transcript, status, recording label and HashScan links; unit tests and the 360/1440 px layout check
     - _Requirements: 27.1, 27.17, 27.18, 14.2_
-  - [ ] 19.10 Docs: `docs/PHONE_CALL.md`, `.env.example`, `docs/NEEDS_ASH.md`, `docs/DEMO_SCRIPT.md` (hero is the phone ringing), `docs/RUN_REPORT_phone.md`
+  - [x] 19.10 Docs: `docs/PHONE_CALL.md`, `.env.example`, `docs/NEEDS_ASH.md`, `docs/DEMO_SCRIPT.md` (hero is the phone ringing), `docs/RUN_REPORT_phone.md`
     - _Requirements: 27.20, 22.5_
 
 ## Notes

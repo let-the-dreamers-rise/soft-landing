@@ -30,6 +30,11 @@ export interface TwilioDialerOptions {
   from: string;
   publicUrl: string;
   record: boolean;
+  /**
+   * Twilio trial (TWILIO_TRIAL=1): the docs list only To, From and a Url as what a trial may set,
+   * so the call carries nothing else (no StatusCallback, Record, Timeout or MachineDetection).
+   */
+  trial?: boolean;
   fetchImpl?: typeof fetch;
   /** Seconds to ring before giving up. */
   ringTimeoutS?: number;
@@ -69,6 +74,7 @@ export function outboundCallForm(o: TwilioDialerOptions, input: PlaceCallInput):
   form.set('To', input.to);
   form.set('From', o.from);
   form.set('Url', `${o.publicUrl}/twiml/outbound?loan=${loan}`);
+  if (o.trial) return form;
   form.set('Method', 'POST');
   form.set('StatusCallback', `${o.publicUrl}/twilio/status?loan=${loan}&dir=outbound`);
   form.set('StatusCallbackMethod', 'POST');
@@ -97,7 +103,7 @@ export function createTwilioDialer(o: TwilioDialerOptions): Dialer {
       return { callSid: j.sid };
     },
     async startRecording(callSid, loanId) {
-      if (!o.record) return null;
+      if (!o.record || o.trial) return null;
       const form = new URLSearchParams();
       form.set('RecordingStatusCallback', `${o.publicUrl}/twilio/recording?loan=${encodeURIComponent(loanId)}&dir=inbound`);
       form.set('RecordingStatusCallbackMethod', 'POST');
@@ -195,6 +201,11 @@ export class CallScheduler {
       this.o.onFailed?.(r, error);
       return { status: 'failed', error };
     }
+  }
+
+  /** Call sid of the active call, once the carrier returned it. */
+  activeCallSid(): string | null {
+    return this.isActive() ? (this.active?.callSid ?? null) : null;
   }
 
   /** A call connected (outbound answered, or inbound): it is the active call. */

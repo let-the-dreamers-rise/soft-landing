@@ -37,6 +37,8 @@ interface Live {
 export interface GatherOptions {
   publicUrl: string;
   voice: string | null;
+  /** Say and Gather language, for example en-IN (default en-US). */
+  language?: string;
   session: Omit<SessionDeps, 'send'>;
   now?: () => number;
   turnBudgetMs?: number;
@@ -106,6 +108,11 @@ export class GatherCalls {
     return this.twiml(callSid, live);
   }
 
+  /** True while Twilio is in a call this process started (used to accept unsigned trial webhooks). */
+  has(callSid: string): boolean {
+    return this.calls.has(callSid);
+  }
+
   /** Twilio reported the call over. */
   end(callSid: string): void {
     const live = this.calls.get(callSid);
@@ -122,14 +129,15 @@ export class GatherCalls {
 
   private twiml(callSid: string, live: Live): string {
     const voice = this.o.voice ? ` voice="${xmlEscape(this.o.voice)}"` : '';
-    const says = live.out.splice(0).map((t) => `<Say${voice} language="en-US">${xmlEscape(t)}</Say>`).join('');
+    const lang = xmlEscape(this.o.language ?? 'en-US');
+    const says = live.out.splice(0).map((t) => `<Say${voice} language="${lang}">${xmlEscape(t)}</Say>`).join('');
     const head = '<?xml version="1.0" encoding="UTF-8"?><Response>';
     if (live.ended) {
       this.end(callSid);
       return `${head}${says}<Hangup/></Response>`;
     }
     const action = `${this.o.publicUrl}/twiml/gather?loan=${encodeURIComponent(live.loanId)}&dir=${live.dir}`;
-    return `${head}<Gather input="speech" action="${xmlEscape(action)}" method="POST" timeout="12" speechTimeout="auto" language="en-US" actionOnEmptyResult="true" hints="${xmlEscape(RELAY_HINTS.join(','))}">${says}</Gather></Response>`;
+    return `${head}<Gather input="speech" action="${xmlEscape(action)}" method="POST" timeout="12" speechTimeout="auto" language="${lang}" actionOnEmptyResult="true" hints="${xmlEscape(RELAY_HINTS.join(','))}">${says}</Gather></Response>`;
   }
 
   /** Forget calls idle for 15 minutes (a lost status callback). */

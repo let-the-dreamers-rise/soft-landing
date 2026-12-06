@@ -143,6 +143,15 @@ contract SimulatedFeedTest is Test {
         assertEq(feed.targetPrice(), 60_000e18);
     }
 
+    /// @notice A read on a block timestamped before the crash tx (hashio eth_call on a lagging block)
+    ///         returns the start price instead of reverting with an underflow (found in the live run).
+    function test_ReadBeforeCrashStartReturnsStartPrice() public {
+        feed.startCrash(60_000e18, 49_500e18, 12);
+        vm.warp(T0 - 2);
+        assertEq(feed.latestPrice(), 60_000e18);
+        assertTrue(feed.crashActive());
+    }
+
     function test_CrashStartMidpointEnd() public {
         feed.startCrash(INITIAL, 60_000e18, 600);
 

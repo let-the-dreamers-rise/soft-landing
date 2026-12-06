@@ -143,6 +143,9 @@ contract SimulatedFeed is IPriceFeed {
     function latestPrice() external view returns (uint256 priceWad) {
         if (!crashActive()) return _price;
 
+        // A read can run against a block timestamped before the crash transaction (the JSON-RPC relay
+        // simulates calls on its latest known block). Before the start, the crash has not moved yet.
+        if (block.timestamp <= crashStart) return startPrice;
         uint256 elapsed = block.timestamp - crashStart;
         uint256 duration = crashEnd - crashStart;
         uint256 from = startPrice;

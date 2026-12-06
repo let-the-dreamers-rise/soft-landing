@@ -36,7 +36,9 @@ import { LIQUIDATOR_STRATEGY_PARAMS, RESCUER_STRATEGY_PARAMS } from './agents/pr
 import { createAnthropicLlm } from './agents/llm.js';
 import { paramsStrategy } from './agents/roundStrategy.js';
 import type { Strategy } from './agents/bidder.js';
-import { loadConfig, type AgentConfig } from './config.js';
+import { sepolia } from 'viem/chains';
+import { FleetDirectory } from './agents/ens.js';
+import { loadConfig, selectActiveAgents, type AgentConfig } from './config.js';
 import { agentStrategy } from './index.js';
 import { Settler, type SettlerEvent } from './settler.js';
 import { Watcher, type WatcherEvent } from './watcher.js';
@@ -136,7 +138,7 @@ function parseHederaKey(k: string): PrivateKey {
   return /^[0-9a-fA-F]{64}$/.test(raw) ? PrivateKey.fromStringECDSA(raw) : PrivateKey.fromStringDer(k);
 }
 
-function testnetCtx(): Ctx {
+async function testnetCtx(): Promise<Ctx> {
   const r = loadConfig(process.env);
   const extra = ['E2E_BORROWER_KEY', 'E2E_DELEGATE_KEY'].filter((k) => !process.env[k]);
   if (!r.ok || extra.length) {
@@ -144,6 +146,18 @@ function testnetCtx(): Ctx {
     throw new Error(`blocked: missing ${missing.join(', ')}${r.ok ? '' : ' ' + r.errors.join('; ')}. See docs/NEEDS_ASH.md, or run with --local.`);
   }
   const cfg = r.config;
+  // The active agents are the ones the ENS fleet on Sepolia lists, as in pnpm services (Requirement 20.6).
+  let fleets = null;
+  if (cfg.ens) {
+    const reader = createPublicClient({ chain: sepolia, transport: http(cfg.ens.rpcUrl) });
+    const [rescuer, liquidator] = await Promise.all([
+      new FleetDirectory(reader, cfg.ens.root, 'rescuer').get(),
+      new FleetDirectory(reader, cfg.ens.root, 'liquidator').get(),
+    ]);
+    fleets = { rescuer, liquidator };
+  }
+  const active = selectActiveAgents(cfg.agents, fleets);
+  line(`Agents (${active.source}): ${active.agents.map((a) => a.profile.ensName).join(', ')}`);
   const operator = Client.forTestnet().setOperator(cfg.operatorId, parseHederaKey(cfg.operatorKey));
   return {
     label: 'Hedera testnet (hashio, chain 296), HCS Bid_Topic ' + hashscanTopicUrl(cfg.bidTopicId),
@@ -152,7 +166,7 @@ function testnetCtx(): Ctx {
     ownerKey: cfg.serviceKey,
     borrowerKey: process.env['E2E_BORROWER_KEY'] as Hex,
     delegateKey: process.env['E2E_DELEGATE_KEY'] as Hex,
-    agents: cfg.agents,
+    agents: active.agents,
     bus: new HcsBus(cfg.bidTopicId, operator),
     agentBus: (a) => {
       const client = Client.forTestnet().setOperator(a.accountId, parseHederaKey(a.key));
@@ -165,7 +179,7 @@ function testnetCtx(): Ctx {
 }
 
 export async function runE2E(o: E2EOptions): Promise<{ ok: boolean; summary: Record<string, unknown> }> {
-  const ctx = o.target === 'local' ? await localCtx(o.port ?? 8546) : testnetCtx();
+  const ctx = o.target === 'local' ? await localCtx(o.port ?? 8546) : await testnetCtx();
   const summary: Record<string, unknown> = { target: ctx.label, scenario: o.scenario };
   try {
     return await scenario(ctx, o, summary);

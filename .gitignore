@@ -33,3 +33,6 @@ deployments/.ens-cache-*.json
 
 # Local speech models (phone:models)
 .models/
+
+# Carrier private keys (Vonage application key, written by ensureVonageApplication)
+.secrets/

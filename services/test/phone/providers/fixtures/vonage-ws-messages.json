@@ -1,0 +1,11 @@
+{
+  "_source": "https://developer.vonage.com/en/voice/voice-api/concepts/websockets (connected/notify/cleared/dtmf copied from the guide; connectedOurs adds the loan header our NCCO sets)",
+  "connected": { "event": "websocket:connected", "content-type": "audio/l16;rate=16000", "prop1": "value1", "prop2": "value2" },
+  "connectedReconnect": { "event": "websocket:connected", "content-type": "audio/l16;rate=16000", "caller-id": "447700900123", "reconnect_attempt": 1 },
+  "connectedOurs": { "event": "websocket:connected", "content-type": "audio/l16;rate=16000", "loan": "42" },
+  "connected8k": { "event": "websocket:connected", "content-type": "audio/l16;rate=8000", "loan": "7" },
+  "notify": { "event": "websocket:notify", "payload": { "name": "reply-3" } },
+  "notifyDocs": { "event": "websocket:notify", "payload": { "customKey": "customValue" } },
+  "cleared": { "event": "websocket:cleared" },
+  "dtmf": { "event": "websocket:dtmf", "digit": "5", "duration": 260 }
+}

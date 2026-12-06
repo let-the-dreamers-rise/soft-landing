@@ -31,7 +31,18 @@ async function send(signer: WalletClient, label: string, req: WriteArgs, onStep?
   onStep?.({ label, status: 'signing' });
   // Simulate first: a revert becomes a readable sentence before the visitor signs anything.
   const call = req as unknown as Record<string, unknown>;
-  await publicClient.simulateContract({ ...call, account: account.address } as never);
+  // Hedera's JSON-RPC relay reads state from the mirror node, which trails consensus by a few seconds.
+  // A step that depends on the previous one (approve -> openLoan -> depositReserve) can see stale state,
+  // so a failed simulation is retried a few times before it is reported.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await publicClient.simulateContract({ ...call, account: account.address } as never);
+      break;
+    } catch (err) {
+      if (attempt >= 4) throw err;
+      await new Promise((r) => setTimeout(r, 2500));
+    }
+  }
   const hash = await signer.writeContract({ ...call, account, chain: hederaTestnet } as never);
   onStep?.({ label, status: 'pending', hash });
   const receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: 90_000 });
@@ -73,8 +84,13 @@ export async function openLoan(
   }
   if (loanId === null) throw new Error('The loan opened but its id was not in the receipt. Refresh My loans.');
   if (p.reserve > 0n) {
-    const r = await send(signer, 'Fund the safety reserve', { address: APP.pool, abi: poolAbi, functionName: 'depositReserve', args: [loanId, p.reserve] }, onStep);
-    steps.push(r.step);
+    // The loan already exists at this point: a failed reserve deposit must not hide it from the visitor.
+    try {
+      const r = await send(signer, 'Fund the safety reserve', { address: APP.pool, abi: poolAbi, functionName: 'depositReserve', args: [loanId, p.reserve] }, onStep);
+      steps.push(r.step);
+    } catch {
+      onStep?.({ label: 'Safety reserve skipped: add it later from the loan page', status: 'done' });
+    }
   }
   return { loanId, steps };
 }

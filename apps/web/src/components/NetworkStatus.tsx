@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { HEDERA_TESTNET_CHAIN_ID, HASHSCAN_TESTNET_URL } from '@/lib/chain';
 import { blockedReason, shortAddress } from '@/lib/network';
 import { useNetwork } from '@/lib/useNetwork';
@@ -11,6 +12,9 @@ export function NetworkStatus() {
   const network = useNetwork();
   const { busy, error, connect, switchNetwork } = useWalletActions();
   const title = error ?? blockedReason(network) ?? undefined;
+  const path = usePathname() ?? '';
+  // Inside the app the sidebar owns the wallet (test wallet or browser wallet); one wallet readout, not two.
+  if (path === '/app' || path.startsWith('/app/')) return null;
 
   switch (network.status) {
     case 'ready':

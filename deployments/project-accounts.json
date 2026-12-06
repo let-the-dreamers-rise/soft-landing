@@ -6,10 +6,6 @@
       "role": "operator"
     },
     {
-      "id": "",
-      "role": "x402 data desk"
-    },
-    {
       "id": "0.0.11756580",
       "role": "rescuer undercutter"
     },
@@ -48,6 +44,14 @@
     {
       "id": "0x3addc18d1e728a2f4d5009361cda4668b0e412ab",
       "role": "liquidator quick-close (EVM alias)"
+    },
+    {
+      "id": "0.0.11756482",
+      "role": "EVM deployer, feed owner, Judge_Mode funder, watcher and settler"
+    },
+    {
+      "id": "0x3db5f6f996e80f3eb6e892d4e7c4f85ce9dc5405",
+      "role": "EVM deployer (EVM alias)"
     }
   ]
 }

@@ -1,0 +1,43 @@
+.odo {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+
+.cols {
+  display: inline-flex;
+  align-items: flex-start;
+  line-height: 1;
+}
+
+.sym {
+  display: inline-block;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+.col {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+.strip {
+  display: flex;
+  flex-direction: column;
+  transform: translate3d(0, calc(var(--d, 0) * -1em), 0);
+  transition: transform 1500ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 70ms);
+  will-change: transform;
+}
+
+.strip > span {
+  display: block;
+  text-align: center;
+  height: 1em;
+  line-height: 1;
+}
+
+.sym[data-dim='true'],
+.col[data-dim='true'] {
+  opacity: 0.22;
+}

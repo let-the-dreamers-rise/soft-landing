@@ -30,3 +30,8 @@ kiro-run*
 
 deployments/local.json
 deployments/.ens-cache-*.json
+
+# local run logs
+/*.out
+/*.err
+/*.pid

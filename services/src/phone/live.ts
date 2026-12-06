@@ -39,7 +39,8 @@ export interface LiveChain {
   executor(loanId: string): CallExecutor;
 }
 
-export function createLiveChain(config: PhoneConfig): LiveChain {
+/** @param names - rescuer names by lower-case address, read on every snapshot (ENS, see ensNames.ts). */
+export function createLiveChain(config: PhoneConfig, names: () => Map<string, string> = () => config.agentNames): LiveChain {
   const account = privateKeyToAccount(config.agentPrivateKey);
   const transport = http(config.chain.rpcUrl, { timeout: 8000 });
   const pub = createPublicClient({ chain: hederaTestnet, transport });
@@ -50,7 +51,7 @@ export function createLiveChain(config: PhoneConfig): LiveChain {
   const readSnapshot = async (loanId: string) => {
     const view = await readLoanView(client, dep, loanId);
     // sender is the Phone_Agent's own address, so the Mandate_Guard checks it against the delegate honestly.
-    return toLoanSnapshot(view, { sender: account.address, agentName: (a) => spokenAgentName(config.agentNames, a) });
+    return toLoanSnapshot(view, { sender: account.address, agentName: (a) => spokenAgentName(names(), a) });
   };
 
   const send: PoolSender = async ({ functionName, args }) => {

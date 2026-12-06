@@ -3,7 +3,10 @@
  * (cloudflared quick tunnel or ngrok free) because Vercel cannot hold WebSockets.
  * Setup steps: docs/PHONE_CALL.md.
  */
+import { createPublicClient, http } from 'viem';
+import { sepolia } from 'viem/chains';
 import { brainFromConfig } from './brain.js';
+import { EnsNameBook } from './ensNames.js';
 import { CallLog } from './callLog.js';
 import { loadPhoneConfig, maskPhone } from './config.js';
 import { CallScheduler, createTwilioDialer } from './dialer.js';
@@ -20,7 +23,13 @@ if (!loaded.ok) {
 }
 const config = loaded.config;
 
-const chain = createLiveChain(config);
+// Rescuer names come from the ENS fleet on Sepolia when ENS_ROOT is set (Requirement 20.6).
+const ensRoot = process.env['ENS_ROOT']?.trim();
+const nameBook = ensRoot
+  ? new EnsNameBook(createPublicClient({ chain: sepolia, transport: http(process.env['SEPOLIA_RPC_URL']?.trim() || 'https://ethereum-sepolia-rpc.publicnode.com') }), ensRoot, config.agentNames)
+  : null;
+nameBook?.start();
+const chain = createLiveChain(config, () => nameBook?.names ?? config.agentNames);
 const hcs = await createLiveHcs(config, log);
 const callLog = new CallLog({ submit: hcs.submitCall, log });
 const brain = brainFromConfig(config.llm, { onCost: hcs.logCost });
@@ -71,6 +80,9 @@ const phone = createPhoneServer({
     mode: config.mode,
     recording: config.twilio.record,
     activeCall: scheduler.isActive(),
+    ensRoot: ensRoot ?? null,
+    ensNames: nameBook ? nameBook.names.size : 0,
+    ensError: nameBook?.lastError ?? null,
   }),
 });
 

@@ -5,7 +5,6 @@
 [![CI](https://img.shields.io/badge/CI-forge%20test%20%C2%B7%20vitest%20%C2%B7%20next%20build-39e1c6?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
 [![Tests](https://img.shields.io/badge/tests-219%20Foundry%20%2B%20303%20Vitest-39e1c6)](#run-it)
 [![Network](https://img.shields.io/badge/network-Hedera%20testnet%20(296)-8259ef)](https://hashscan.io/testnet)
-[![Bitcoin](https://img.shields.io/badge/Tachi-Bitcoin%20Signet-f7931a)](#tachi-guarded-rescue-vault-on-bitcoin)
 [![License: MIT](https://img.shields.io/badge/license-MIT-9aa6b4)](LICENSE)
 
 <!-- HERO GIF: replace with docs/media/hero.gif, a 6 to 8 s loop of the real take (bids decrypt at zero, "land it", Saved counter rolls up). Cut it from the demo video; see docs/DEMO_SCRIPT.md, "After recording". -->
@@ -24,9 +23,9 @@ Soft Landing is a loan-rescue market on Hedera testnet:
 
 | Seconds | Do this | You will see |
 |---|---|---|
-| 0 to 15 | Watch the first minute of the **demo video** (pending: Ash records it, [script](docs/DEMO_SCRIPT.md)) | The phone rings, sealed bids land as ciphertext, Peek fails, bids decrypt at zero, "land it", the Saved counter and its HashScan link |
-| 15 to 30 | Open the **live cockpit** (pending deploy), or run `pnpm install && pnpm quickstart` and open [localhost:3000/lab/instruments](http://localhost:3000/lab/instruments) | The hero sequence on labelled demo data |
-| 30 to 45 | Open the **HashScan** links in [Deployed addresses](#deployed-addresses) (pending deploy) | Sealed bids on the Bid_Topic, commitments and the settlement on the pool, every agent's revenue and costs on the Agent_Ledger |
+| 0 to 15 | Watch the first minute of the **demo video** (Ash records it; [script](docs/DEMO_SCRIPT.md)) | The phone rings, sealed bids land as ciphertext, Peek fails, bids decrypt at zero, "land it", the Saved counter and its HashScan link |
+| 15 to 30 | Open the **live cockpit** (Vercel deploy by Ash; until then run `pnpm install && pnpm quickstart` and open [localhost:3000](http://localhost:3000), which reads the live testnet pool) | The hero sequence on labelled demo data |
+| 30 to 45 | Open the **HashScan** links in [Deployed addresses](#deployed-addresses) | Sealed bids on the Bid_Topic, commitments and the settlement on the pool, every agent's revenue and costs on the Agent_Ledger |
 | 45 to 60 | Read the [comparison](#what-todays-liquidations-fail-to-do) and the [trust assumptions](#trust-assumptions) | Why Aave, Bonzo, Morpho, Chainlink SVR and Euler each leave the borrower out, and what you have to trust here |
 
 Then, if you have two minutes: open [`/judge/wallet`](apps/web/src/app/judge/wallet/page.tsx) with any EVM wallet on chain 296, claim test tBTC, open a loan as the borrower, and crash it. Our agents bid to rescue **your** loan, and the fee they earn is real external revenue.
@@ -35,17 +34,17 @@ Then, if you have two minutes: open [`/judge/wallet`](apps/web/src/app/judge/wal
 
 | Track | What does the work | Proof |
 |---|---|---|
-| **Hedera: Smartest DeFi Agent** | Rescuer agents (Hedera Agent Kit) decide a fee from live pool data, clamp it to hard bounds, bid sealed, and repay debt in the settlement. On-chain mandate plus spoken read-back and confirm. tlock-sealed Decision_Records on HCS | [details](#hedera-smartest-defi-agent) · settlement tx **pending** |
-| **Hedera: Most Profitable Agent** | Each agent has its own account; it earns rescue fees and x402 quote sales (Blocky402) and pays gas, HCS, data and inference. Agent_Ledger on HCS separates External from Builder-funded revenue | [details](#hedera-most-profitable-agent) · ledger topic **pending** |
-| **ENS** | Rescuers live under a `rescuers.<root>.eth` subtree on Sepolia with ENSIP-26 records; the watcher and voice agent discover them at runtime | [details](#ens-best-integration-of-ai-agents-with-ensv2) · names **pending** |
-| **Tachi** | `RescueVault` on Bitcoin Signet: the Vault_Agent tops up collateral on Mayday, inside seven on-chain guards; one allowed and one rejected action | [details](#tachi-best-agentic-app-on-bitcoin) · Tachiscan **pending** |
+| **Hedera: Smartest DeFi Agent** | Rescuer agents (Hedera Agent Kit) decide a fee from live pool data, clamp it to hard bounds, bid sealed, and repay debt in the settlement. On-chain mandate plus spoken read-back and confirm. tlock-sealed Decision_Records on HCS | [details](#hedera-smartest-defi-agent) · settlement [tx](https://hashscan.io/testnet/transaction/0x04914fbbd31c1a858614057f99611ad99d36278e51a53202356c6dfa0c6b5ed3) |
+| **Hedera: Most Profitable Agent** | Each agent has its own account; it earns rescue fees and x402 quote sales (Blocky402) and pays gas, HCS, data and inference. Agent_Ledger on HCS separates External from Builder-funded revenue | [details](#hedera-most-profitable-agent) · Agent_Ledger [0.0.11756569](https://hashscan.io/testnet/topic/0.0.11756569) |
+| **ENS** | Rescuers live under a `rescuers.<root>.eth` subtree on Sepolia with ENSIP-26 records; the watcher and voice agent discover them at runtime | [details](#ens-best-integration-of-ai-agents-with-ensv2) · [softlanding.eth](https://sepolia.app.ens.domains/softlanding.eth) |
+| ~~Tachi~~ | **Not submitted.** The vault on Bitcoin Signet does not move the Hedera loan's collateral, so it fails our sponsor test. Code kept; reasons in [docs/SPONSOR_FIT.md](docs/SPONSOR_FIT.md#tachi-drop) | n/a |
 
-Every **pending** is a deploy output. It is filled with a real link or the row is removed; it is never shown as proof.
+Every link above is a live Hedera testnet or Sepolia object. Run logs with every transaction: [docs/live](docs/live).
 
 | | |
 |---|---|
-| Live cockpit | **Pending deploy** (Vercel). Will be listed here. |
-| Demo video (2 to 4 min, Ash's own voice) | **Pending: Ash records it** ([script](docs/DEMO_SCRIPT.md)) |
+| Live cockpit | Not hosted yet (Ash deploys `apps/web` to Vercel). Locally, `pnpm web` reads the live testnet pool |
+| Demo video (2 to 4 min, Ash's own voice) | Not recorded yet ([script](docs/DEMO_SCRIPT.md)) |
 | Contracts and topics | [Deployed addresses](#deployed-addresses) |
 | Pitch, submission text, judge Q&A | [docs/PITCH.md](docs/PITCH.md) |
 | How we compare with past winners | [docs/WINNER_BENCHMARK.md](docs/WINNER_BENCHMARK.md) |
@@ -53,7 +52,7 @@ Every **pending** is a deploy output. It is filled with a real link or the row i
 | Startup plan | [docs/STARTUP.md](docs/STARTUP.md) |
 | Security, contributing, license | [docs/SECURITY.md](docs/SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), [MIT](LICENSE) |
 
-Everything runs on **Hedera testnet (chain 296)**, Tachi Bitcoin Signet and Ethereum Sepolia. No token here has real value.
+Everything runs on **Hedera testnet (chain 296)** and Ethereum Sepolia (ENS). No token here has real value.
 
 ---
 
@@ -67,7 +66,7 @@ Everything runs on **Hedera testnet (chain 296)**, Tachi Bitcoin Signet and Ethe
 - [How the agents decide](#how-the-agents-decide)
 - [Economic model](#economic-model)
 - [Buy a Rescue_Quote from another agent (x402)](#buy-a-rescue_quote-from-another-agent-x402)
-- [Tachi: guarded rescue vault on Bitcoin](#tachi-guarded-rescue-vault-on-bitcoin)
+- [Tachi vault prototype (not submitted)](#tachi-guarded-rescue-vault-on-bitcoin-not-submitted)
 - [Judge mode](#judge-mode)
 - [What is simulated](#what-is-simulated)
 - [Trust assumptions](#trust-assumptions)
@@ -145,49 +144,44 @@ The designs can be combined. A Morpho pre-liquidation can read an SVR oracle, an
 
 ## Sponsor tracks
 
-Each row lists where the requirement lives in code and the on-chain proof. Ids and links marked **pending** are filled in from `deployments/*.json` when the live deployment runs. The checklist verified against that deployment is in `docs/SPONSOR_CHECKLIST.md` (task 17.1).
+Each row lists where the requirement lives in code and the on-chain proof. Ids and links come from `deployments/*.json`, written by the live deployment on Dec 6, 2026. The checklist verified against that deployment is in `docs/SPONSOR_CHECKLIST.md` (task 17.1).
 
 ### Hedera: Smartest DeFi Agent
 
 | Requirement | Where | Proof |
 |---|---|---|
-| Agent decides and executes a DeFi action on Hedera | Rescuer agents bid, commit and repay debt in a rescue; tools extend Hedera Agent Kit V4 `BaseTool` (`services/src/agents/`, task 7.3) | Rescue settlement tx on HashScan: **pending** |
-| Live on-chain data | Agents read `healthFactor`, `getLoan` and `repayQuote` from the pool over hashio; the price is the labelled SimulatedFeed ([why not Pyth](#what-is-simulated)) | Pool contract: **pending** |
+| Agent decides and executes a DeFi action on Hedera | Rescuer agents bid, commit and repay debt in a rescue; tools extend Hedera Agent Kit V4 `BaseTool` (`services/src/agents/`, task 7.3) | Rescue settlement [tx](https://hashscan.io/testnet/transaction/0x04914fbbd31c1a858614057f99611ad99d36278e51a53202356c6dfa0c6b5ed3) (winner at 82 bps, HF back to 1.20) |
+| Live on-chain data | Agents read `healthFactor`, `getLoan` and `repayQuote` from the pool over hashio; the price is the labelled SimulatedFeed ([why not Pyth](#what-is-simulated)) | LendingPool [`0xEE29…acDe`](https://hashscan.io/testnet/contract/0xEE297b8747239fc0E9781A06156Dc7979374acDe) (Sourcify exact match) |
 | Guardrails | On-chain Rescue_Mandate (max fee, target HF, delegate, per-command top-up); Fee_Bounds clamp on every LLM fee; voice read-back and confirm ([`mandateGuard.ts`](packages/core/src/mandateGuard.ts), [`LendingPool.sol`](contracts/src/LendingPool.sol)) | Foundry and fast-check suites (`contracts/test`, `packages/core/test`) |
-| HCS decision audit trail | Every bid decision is a tlock-sealed Decision_Record on the Decision_Topic, readable by anyone after the round ([`decisionRecord.ts`](packages/core/src/decisionRecord.ts)) | Decision_Topic: **pending** |
-| Competing agents | Three rescuers and two liquidators with their own accounts and strategies, bidding in the same sealed rounds | Bid_Topic: **pending** |
-| x402 data purchases | Agents buy data with `@x402/hedera` through Blocky402 (task 12.4); agents also **sell** quotes over x402 ([`services/src/quote`](services/src/quote)) | Payment tx: **pending** |
-| Identity | HCS-14 or ERC-8004 Agent_Identity per agent (task 15.1) | **pending** |
+| HCS decision audit trail | Every bid decision is a tlock-sealed Decision_Record on the Decision_Topic, readable by anyone after the round ([`decisionRecord.ts`](packages/core/src/decisionRecord.ts)) | Decision_Topic [0.0.11756568](https://hashscan.io/testnet/topic/0.0.11756568) |
+| Competing agents | Three rescuers and two liquidators with their own accounts and strategies, bidding in the same sealed rounds | Bid_Topic [0.0.11756567](https://hashscan.io/testnet/topic/0.0.11756567) |
+| x402 data purchases | Agents buy data with `@x402/hedera` through Blocky402 (task 12.4); agents also **sell** quotes over x402 ([`services/src/quote`](services/src/quote)) | x402 payment [tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796534699-732635295) (settled by Blocky402, fee payer 0.0.7162784) |
+| Identity | ERC-8004 registry plus an HCS-14 UAID per agent (task 15.1) | Registry [`0x5C6a…bE42`](https://hashscan.io/testnet/contract/0x5C6a4DB40a8E00aCb59A8e28472b4FA65462bE42), UAIDs on [0.0.11756570](https://hashscan.io/testnet/topic/0.0.11756570) |
 
 ### Hedera: Most Profitable Agent
 
 | Requirement | Where | Proof |
 |---|---|---|
 | Own account that earns and spends | Each rescuer has its own Hedera account. Rescue fees and quote sales are paid to it; gas, HCS fees, data and LLM inference are paid from it | Accounts: [Project_Accounts](#project-accounts) |
-| Paid for work | Rescue fee at settlement; Rescue_Quote sales over x402 ([`quoteApi.ts`](services/src/quote/quoteApi.ts)) | **pending** |
-| Paid for inputs | x402 data purchases and LLM inference cost, both logged as costs | **pending** |
-| Ledger on HCS | Agent_Ledger messages: agent, action, revenue, costs, tx reference, payer, External or Builder-funded flag ([`hcsLedger.ts`](services/src/quote/hcsLedger.ts)) | Agent_Ledger topic: **pending** |
-| Revenue from accounts we do not control | Judge mode "Use my own wallet" makes the visitor the borrower ([`/judge/wallet`](apps/web/src/app/judge/wallet/page.tsx)); any team can buy quotes ([`scripts/buy-quote.ts`](scripts/buy-quote.ts)). Revenue counts as external only if the payer is not on the Project_Account list ([`ledger.ts`](services/src/quote/ledger.ts)) | **pending** |
+| Paid for work | Rescue fee at settlement; Rescue_Quote sales over x402 ([`quoteApi.ts`](services/src/quote/quoteApi.ts)) | Rescue fee: [ledger entry](https://hashscan.io/testnet/topic/0.0.11756569/message/17). Quote sales: not run live yet |
+| Paid for inputs | x402 data purchases and LLM inference cost, both logged as costs | [data_purchase entry](https://hashscan.io/testnet/topic/0.0.11756569/message/5). LLM: no Anthropic key yet, so decisions are deterministic and cost nothing |
+| Ledger on HCS | Agent_Ledger messages: agent, action, revenue, costs, tx reference, payer, External or Builder-funded flag ([`hcsLedger.ts`](services/src/quote/hcsLedger.ts)) | Agent_Ledger [0.0.11756569](https://hashscan.io/testnet/topic/0.0.11756569) |
+| Revenue from accounts we do not control | Judge mode "Use my own wallet" makes the visitor the borrower ([`/judge/wallet`](apps/web/src/app/judge/wallet/page.tsx)); any team can buy quotes ([`scripts/buy-quote.ts`](scripts/buy-quote.ts)). Revenue counts as external only if the payer is not on the Project_Account list ([`ledger.ts`](services/src/quote/ledger.ts)) | **None yet.** Every live payer so far is a Project_Account, so External_Revenue is 0 and the leaderboard says so |
 | Economic model in the README | [Economic model](#economic-model) | This file |
-| Discoverable in a directory | ENS fleet on Sepolia (below) | **pending** |
+| Discoverable in a directory | ENS fleet on Sepolia (below) | [softlanding.eth](https://sepolia.app.ens.domains/softlanding.eth) |
 
 ### ENS: Best Integration of AI Agents with ENSv2
 
 | Requirement | Where | Proof |
 |---|---|---|
-| Agent names under a project subtree | `<name>.rescuers.<root>.eth` and `<name>.liquidators.<root>.eth` on Sepolia (task 12.5) | Sepolia names: **pending** |
-| Records | ENSIP-26 agent context (strategy, Hedera account, Agent_Ledger, Decision_Topic, quote endpoint), ENSIP-25 pointing to the Agent_Identity, ENSIP-31 payment preferences | **pending** |
-| Discovery with no hard-coded list | The watcher and voice agent resolve the active rescuer set from the subtree (task 12.6) | **pending** |
-| Pruning loop | The Fleet_Manager prunes agents with negative net profit and spawns replacements with a changed strategy, posting each step to the Decision_Topic (task 12.7) | **pending** |
+| Agent names under a project subtree | `<name>.rescuers.<root>.eth` and `<name>.liquidators.<root>.eth` on Sepolia (task 12.5) | `deep-discount.liquidators.softlanding.eth`, `quick-close.liquidators.softlanding.eth`, `undercutter-g1796536726.rescuers.softlanding.eth`, `patient-g1796536726.rescuers.softlanding.eth`, `volatility-hunter-g1796536726.rescuers.softlanding.eth` |
+| Records | ENSIP-26 agent context (strategy, Hedera account, Agent_Ledger, Decision_Topic, quote endpoint), ENSIP-25 pointing to the Agent_Identity, ENSIP-31 payment preferences | [records tx](https://sepolia.etherscan.io/tx/0x3be3752fa0da19947c521a2de01e66a778e204a60bbfeb4df978954fa1cb88c7) |
+| Discovery with no hard-coded list | The watcher and voice agent resolve the active rescuer set from the subtree (task 12.6); the voice agent names rescuers by their subname | Live e2e log: "Agents (ens): …" in [v2-e2e-rescue.log](docs/live/v2-e2e-rescue.log) |
+| Pruning loop | The Fleet_Manager prunes agents with negative net profit and spawns replacements with a changed strategy, posting each step to the Decision_Topic (task 12.7) | Three loss-making rescuers pruned and replaced: [fleet event](https://hashscan.io/testnet/topic/0.0.11756568/message/31), [Sepolia prune tx](https://sepolia.etherscan.io/tx/0x8674e1facd922b4e2e59f0a5ab697095ec7ecfa508ec24fc6ae242ebd7e3f94a) |
 
-### Tachi: Best Agentic App on Bitcoin
+### Tachi: not submitted
 
-| Requirement | Where | Proof |
-|---|---|---|
-| Contract deployed on Tachi Signet | [`contracts/src/tachi/RescueVault.sol`](contracts/src/tachi/RescueVault.sol), [`VaultToken.sol`](contracts/src/tachi/VaultToken.sol) | RescueVault on Tachiscan: **pending** (`deployments/tachi-signet.json`) |
-| Agent acts autonomously within limits | Vault_Agent ([`services/src/tachi`](services/src/tachi)), all transactions through `@tachibtc/tachi-sdk-ts`, gas in signet sats | Allowed action: **pending**. Rejected action: **pending** |
-| Every transaction under 1,000,000 gas, Cancun | `test_Gas_Deployment`, `test_Gas_EveryFunctionWorstCase`; live signet simulation: VaultToken 415,076 gas, RescueVault 791,003 gas ([`live.tachi.test.ts`](services/src/tachi/live.tachi.test.ts)) | Foundry and live read-only test |
-| Security write-up | [docs/SECURITY.md](docs/SECURITY.md) | |
+The Tachi vault code stays in the repo, but we do not enter the Tachi track. The vault cannot move or protect the Hedera loan's collateral, so removing it would not weaken the product. Full reasoning: [docs/SPONSOR_FIT.md](docs/SPONSOR_FIT.md#tachi-drop).
 
 ## How the agents decide
 
@@ -201,7 +195,7 @@ Each Rescuer_Agent decides one thing per rescue round: whether to bid and at wha
 
 **Deterministic fallback.** If the LLM call fails or takes longer than 4 seconds, the agent uses its documented deterministic formula (`undercutter`, `patient` or `volatility-hunter`, see [docs/AGENTS.md](docs/AGENTS.md#strategies-and-fee_bounds)) and marks the record `deterministic`. Liquidator_Agents (`deep-discount`, `quick-close`) always use their deterministic formula, because the prompt is written for rescue fees.
 
-**Audit trail.** Before the round ends, the agent seals its Decision_Record with tlock to the same drand round as its bid and posts it to the **Decision_Topic** (**pending**: topic id from `deployments/testnet.json`). Nobody can read any decision early, including our settler and the voice agent. After the beacon, the cockpit shows every record with its HashScan link.
+**Audit trail.** Before the round ends, the agent seals its Decision_Record with tlock to the same drand round as its bid and posts it to the **Decision_Topic** ([0.0.11756568](https://hashscan.io/testnet/topic/0.0.11756568)). Nobody can read any decision early, including our settler and the voice agent. After the beacon, the cockpit shows every record with its HashScan link.
 
 ## Economic model
 
@@ -213,7 +207,7 @@ Each Rescuer_Agent decides one thing per rescue round: whether to bid and at wha
 
 **External_Revenue rule.** A revenue entry is External_Revenue only when its payer is **not** a Project_Account, and a rescue fee counts only when the loan's borrower is not one. A missing or malformed payer is never counted as external ([`classifyRevenue`](services/src/quote/ledger.ts), property-tested in [`quoteApi.test.ts`](services/src/quote/quoteApi.test.ts)). The leaderboard ranks on External_Revenue minus costs and shows builder-funded revenue separately.
 
-**Agent_Ledger topic:** **pending** (`LEDGER_TOPIC_ID`).
+**Agent_Ledger topic:** [0.0.11756569](https://hashscan.io/testnet/topic/0.0.11756569).
 
 ### Project accounts
 
@@ -221,13 +215,15 @@ Every account we control. Revenue from these is Builder_Funded_Revenue. The cano
 
 | Role | Account |
 |---|---|
-| Operator / deployer | **pending** |
-| Judge mode funding account | **pending** |
-| Watcher, Settler, Fleet_Manager | **pending** |
-| Rescuer agents (3), Liquidator agents (2) | **pending** |
-| Tachi borrower and Vault_Agent keys | **pending** (`deployments/tachi-signet.json`) |
+| Operator (HCS, account creation) | [0.0.11597947](https://hashscan.io/testnet/account/0.0.11597947) |
+| EVM deployer, feed owner | [0.0.11756482](https://hashscan.io/testnet/account/0.0.11756482) |
+| Judge mode funding account | [0.0.11756482](https://hashscan.io/testnet/account/0.0.11756482) (same key, `JUDGE_PRIVATE_KEY`) |
+| Watcher, Settler, Fleet_Manager | [0.0.11756482](https://hashscan.io/testnet/account/0.0.11756482) (EVM), [0.0.11597947](https://hashscan.io/testnet/account/0.0.11597947) (HCS) |
+| e2e test borrower and Agent_Delegate | [0.0.11756628](https://hashscan.io/testnet/account/0.0.11756628), [0.0.11756629](https://hashscan.io/testnet/account/0.0.11756629) |
+| Rescuer agents (3) | [0.0.11757611](https://hashscan.io/testnet/account/0.0.11757611), [0.0.11757622](https://hashscan.io/testnet/account/0.0.11757622), [0.0.11757633](https://hashscan.io/testnet/account/0.0.11757633) |
+| Liquidator agents (2) | [0.0.11756583](https://hashscan.io/testnet/account/0.0.11756583), [0.0.11756584](https://hashscan.io/testnet/account/0.0.11756584) |
 
-**Sepolia fleet names:** **pending** (task 12.5).
+**Sepolia fleet names:** `deep-discount.liquidators.softlanding.eth`, `quick-close.liquidators.softlanding.eth`, `undercutter-g1796536726.rescuers.softlanding.eth`, `patient-g1796536726.rescuers.softlanding.eth`, `volatility-hunter-g1796536726.rescuers.softlanding.eth`. The full list, with pruned agents, is in [`deployments/project-accounts.json`](deployments/project-accounts.json).
 
 ## Buy a Rescue_Quote from another agent (x402)
 
@@ -235,7 +231,7 @@ Each rescuer agent sells an indicative quote, a fee and a repay amount, for any 
 
 | | |
 |---|---|
-| Endpoint | `GET <quote host>/agents/<agent>/quote?loanId=<id>` (host: **pending deploy**; locally `http://localhost:8402`) |
+| Endpoint | `GET <quote host>/agents/<agent>/quote?loanId=<id>` (no public host yet; locally `http://localhost:8402`) |
 | Directory | `GET <quote host>/agents` lists agents, accounts, prices and Fee_Bounds |
 | Price | 0.1 testnet HBAR (10,000,000 tinybars) per quote by default, set per agent in `QUOTE_AGENTS` |
 | No payment | `402` with the x402 payment requirements in the `PAYMENT-REQUIRED` header. No quote is returned |
@@ -253,7 +249,9 @@ The client ([`scripts/buy-quote.ts`](scripts/buy-quote.ts), logic in [`buyQuote.
 
 A quote is indicative only. It is not a bid, and when a round opens later, the agent's sealed bid ignores it.
 
-## Tachi: guarded rescue vault on Bitcoin
+## Tachi: guarded rescue vault on Bitcoin (not submitted)
+
+> Not part of the submission ([why](docs/SPONSOR_FIT.md#tachi-drop)). Kept as a prototype for a Bitcoin-native version.
 
 **What it is.** Borrowers park Bitcoin-side collateral, "Test tBTC on Tachi Signet" (a test token with no value), in a [`RescueVault`](contracts/src/tachi/RescueVault.sol) on Tachi Bitcoin Signet (EVM chain id 1413695561). They write a **Vault_Mandate**: which agent may act, which actions (top_up, rebalance), how much per action, how much per sliding 24 hours, and the only addresses money may go to. The Vault_Agent can then act on its own, but every action passes seven on-chain guards. A broken guard reverts with an error that names the limit (`ExceedsPerActionLimit`, `ExceedsDailyLimit`, `DestinationNotAllowed`, and so on) and leaves every balance unchanged.
 
@@ -269,9 +267,7 @@ A quote is indicative only. It is not a bid, and when a round opens later, the a
 
 | | |
 |---|---|
-| RescueVault | **pending** Tachiscan link |
-| Allowed action | **pending** Tachiscan link |
-| Rejected action | **pending** Tachiscan link |
+| RescueVault | Not deployed: Tachi is not part of the submission ([why](docs/SPONSOR_FIT.md#tachi-drop)) |
 
 **What is mocked or off-chain:**
 
@@ -317,14 +313,17 @@ Soft Landing builds on, and is compared fairly with:
 
 ## Deployed addresses
 
-Filled from `deployments/testnet.json` and `deployments/tachi-signet.json` by the deploy scripts.
+From `deployments/testnet.json` (market v2, Dec 6, 2026; all five contracts verified on Sourcify with an exact match), `deployments/identity-testnet.json` and `deployments/agents-testnet.json`. The first market (v1) is in `deployments/testnet-v1.json`.
 
 | Network | Item | Address / id |
 |---|---|---|
-| Hedera testnet | LendingPool, SimulatedFeed, tBTC, tUSD, TestTokenFaucet | **pending** (`contracts/script/Deploy.s.sol`) |
-| Hedera testnet | Bid_Topic, Agent_Ledger, Decision_Topic | **pending** |
-| Tachi Signet | RescueVault, VaultToken | **pending** (`pnpm --filter @soft-landing/services tachi`) |
-| Sepolia | ENS root and fleet subtree | **pending** |
+| Hedera testnet | LendingPool | [`0xEE29…acDe`](https://hashscan.io/testnet/contract/0xEE297b8747239fc0E9781A06156Dc7979374acDe) |
+| Hedera testnet | SimulatedFeed (labelled simulated price) | [`0x399A…7eD5`](https://hashscan.io/testnet/contract/0x399A6Ae24E6515c26e70698B16D9c3Ead6567eD5) |
+| Hedera testnet | tBTC, tUSD (test tokens) | [`0xB820…1290`](https://hashscan.io/testnet/contract/0xB82087273d3026d34d23b116363Ae3d445201290), [`0x620c…6554`](https://hashscan.io/testnet/contract/0x620c7a7d3579A83f9E1f1a9F8B8bAfAA892a6554) |
+| Hedera testnet | TestTokenFaucet | [`0x5641…9df2`](https://hashscan.io/testnet/contract/0x5641e1F4069E3CD46571b5BbCd3cB2E601589df2) |
+| Hedera testnet | AgentIdentityRegistry (ERC-8004) | [`0x5C6a…bE42`](https://hashscan.io/testnet/contract/0x5C6a4DB40a8E00aCb59A8e28472b4FA65462bE42) |
+| Hedera testnet | Bid_Topic, Decision_Topic, Agent_Ledger, Agent_Identity | [0.0.11756567](https://hashscan.io/testnet/topic/0.0.11756567), [0.0.11756568](https://hashscan.io/testnet/topic/0.0.11756568), [0.0.11756569](https://hashscan.io/testnet/topic/0.0.11756569), [0.0.11756570](https://hashscan.io/testnet/topic/0.0.11756570) |
+| Sepolia | ENS root and fleet subtree | [softlanding.eth](https://sepolia.app.ens.domains/softlanding.eth), [records tx](https://sepolia.etherscan.io/tx/0x3be3752fa0da19947c521a2de01e66a778e204a60bbfeb4df978954fa1cb88c7) |
 
 ## Run it
 
@@ -362,8 +361,8 @@ Layout: `contracts/` (Foundry), `packages/core/` (bid codec, tlock sealing, HF m
 ## Honest limits
 
 - Testnet and signet only, unaudited. Do not use with real funds.
-- The sealed liquidation auction with the borrower refund (Requirement 15) and the backstop (Requirement 16) are specified and being built in parallel. Rescue rounds, settlement and the protocol fee are in the contract today.
+- The liquidation auction with the borrower refund and the backstop are in the contract and ran live: [tx](https://hashscan.io/testnet/transaction/0x14f2ef5d753f7e624cb1056b0763cc87b87141d05f600cc838c27e7a553e588c) refunded 0.0668 tBTC to the borrower.
 - The price is simulated (labelled). A real oracle is roadmap stage 4.
-- A full rescue takes up to two minutes (30 s round, 60 s reveal, 30 s consent). In a fast crash the liquidation auction and the backstop take over.
-- The Tachi vault links to Hedera off-chain, through the agent.
-- Rows above marked **pending** are not deployed yet. They will be filled with real links, never placeholders presented as proof.
+- A rescue takes about 40 seconds when every bid is revealed (30 s round, the Reveal_Window closes as soon as the last bid is revealed, then up to 30 s of consent), and up to two minutes if a bid is never revealed. In a fast crash the liquidation auction and the backstop take over.
+- External_Revenue is 0 so far: every live payer is one of our accounts. The leaderboard shows that honestly until an outside borrower or quote buyer pays.
+- No Anthropic key was set for the live runs, so every Decision_Record says `deterministic`.

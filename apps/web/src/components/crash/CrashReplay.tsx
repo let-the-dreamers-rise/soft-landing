@@ -114,8 +114,8 @@ export function CrashReplay() {
         <div className={styles.txs}>
           <p className="label">Largest liquidations in the window</p>
           <ol>
-            {txs.map((t) => (
-              <li key={t.url}>
+            {txs.map((t, i) => (
+              <li key={`${t.url}-${i}`}>
                 <a href={t.url} target="_blank" rel="noreferrer">
                   <span className="tnum">{usd(t.repaidUsd)}</span>
                   <span className={styles.txMeta}>

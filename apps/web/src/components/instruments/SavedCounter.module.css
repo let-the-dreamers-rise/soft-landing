@@ -105,7 +105,7 @@
   align-items: flex-start;
   gap: 0.5rem;
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 500;
   /* Fits the widest figure to the panel; capped at the stat size from the design tokens. */
   font-size: min(var(--text-stat), calc(90cqi / var(--em)));
   letter-spacing: -0.02em;

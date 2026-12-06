@@ -288,7 +288,7 @@
   align-items: flex-start;
   margin-block: var(--space-3) var(--space-4);
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 500;
   font-size: clamp(3.25rem, 19cqi, 7rem);
   letter-spacing: -0.02em;
   line-height: 1;

@@ -10,13 +10,13 @@
   gap: var(--space-2);
   min-height: 3rem;
   padding: 0 var(--space-5);
-  border: 0;
+  border: 1px solid var(--safe-line);
   border-radius: var(--radius-pill);
-  background: #30d158;
-  color: #03130a;
+  background: var(--safe-wash);
+  color: var(--safe);
   font-weight: 700;
-  font-size: var(--text-md);
-  box-shadow: 0 10px 30px -10px rgba(48, 209, 88, 0.6);
+  font-size: var(--text-sm);
+  box-shadow: inset 0 1px 0 var(--glass-hi);
   transition: transform var(--dur-fast) var(--ease-out);
   touch-action: manipulation;
 }
@@ -44,8 +44,8 @@
   width: 1.375rem;
   height: 1.375rem;
   border-radius: 50%;
-  background: #30d158;
-  color: #03130a;
+  background: var(--safe);
+  color: var(--safe-ink);
 }
 
 .test {

@@ -114,6 +114,7 @@
 }
 
 .factSource a {
+  display: inline-block;
   color: var(--text-dim);
 }
 
@@ -487,7 +488,14 @@
 }
 
 .deviceBody {
-  padding: clamp(1rem, 0.5rem + 2vw, 2.25rem);
+  padding: clamp(0.625rem, 0.2rem + 2vw, 2.25rem);
+}
+
+@media (max-width: 47.99rem) {
+  .device {
+    margin-inline: calc(-0.5 * var(--gutter));
+    border-radius: var(--radius-lg);
+  }
 }
 
 /* ---------- Proof strip ---------- */

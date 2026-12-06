@@ -101,7 +101,7 @@
   min-width: 1.3em;
   font-family: var(--font-display);
   font-size: calc(var(--size) * 0.34);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
   letter-spacing: -0.01em;
   text-align: center;

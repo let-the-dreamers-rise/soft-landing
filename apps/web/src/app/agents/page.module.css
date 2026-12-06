@@ -17,7 +17,10 @@
 }
 
 .accent {
-  background: linear-gradient(100deg, var(--safe), #8ff5e4);
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  background: var(--safe-grad);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

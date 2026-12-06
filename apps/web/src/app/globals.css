@@ -79,7 +79,7 @@
   --text-2xl: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
   --text-3xl: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
   --text-stat: clamp(3.25rem, 2rem + 5.6vw, 7rem);
-  --text-hero: clamp(2.6rem, 1.2rem + 5.9vw, 6.75rem);
+  --text-hero: clamp(2.4rem, 1.2rem + 4vw, 5rem);
   --text-mega: clamp(4rem, 1rem + 15vw, 17rem);
 
   --leading-tight: 0.94;
@@ -278,7 +278,7 @@ h2,
 h3,
 h4 {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: var(--tracking-heading);
   line-height: var(--leading-tight);
   text-wrap: balance;

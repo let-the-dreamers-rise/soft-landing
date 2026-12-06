@@ -103,7 +103,7 @@
   background: linear-gradient(140deg, rgba(168, 190, 214, 0.12), rgba(168, 190, 214, 0.02));
   font-family: var(--font-display);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text);
 }
 
@@ -337,7 +337,7 @@
 .feeNum {
   font-family: var(--font-display);
   font-size: var(--text-2xl);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
   letter-spacing: -0.015em;
   font-variant-numeric: tabular-nums;
@@ -377,7 +377,7 @@
   flex: none;
   font-family: var(--font-display);
   font-size: var(--text-xl);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
   color: var(--amber);
 }

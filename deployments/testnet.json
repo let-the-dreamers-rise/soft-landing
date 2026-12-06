@@ -1,14 +1,14 @@
 {
   "chainId": 296,
   "contracts": {
-    "LendingPool": "0xfC7D9FF75b6D9476aaEd1138eAaeef61606Cc2e0",
-    "SimulatedFeed": "0x8Fa2FE2e9D276271F53b575c3D5e4CF85E316Ade",
-    "TestTokenFaucet": "0xF40D20970653A8297Ba04Be2C1f5dBA1950c6B49",
-    "tBTC": "0x2Ab86AE5f3fe50F8f4E27601387e129d438Bb462",
-    "tUSD": "0xfDC22e1bB75375B44AB6f8398f002C00e16CbbfF"
+    "LendingPool": "0xEE297b8747239fc0E9781A06156Dc7979374acDe",
+    "SimulatedFeed": "0x399A6Ae24E6515c26e70698B16D9c3Ead6567eD5",
+    "TestTokenFaucet": "0x5641e1F4069E3CD46571b5BbCd3cB2E601589df2",
+    "tBTC": "0xB82087273d3026d34d23b116363Ae3d445201290",
+    "tUSD": "0x620c7a7d3579A83f9E1f1a9F8B8bAfAA892a6554"
   },
-  "deployedAtBlock": 43990017,
-  "deployedAtTimestamp": 1796530631,
+  "deployedAtBlock": 43993208,
+  "deployedAtTimestamp": 1796537308,
   "deployer": "0x3db5F6F996e80F3eb6e892D4E7c4F85Ce9dC5405",
   "explorer": "https://hashscan.io/testnet",
   "network": "hedera-testnet",

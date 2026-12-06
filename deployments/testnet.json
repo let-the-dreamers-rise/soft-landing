@@ -1,0 +1,26 @@
+{
+  "chainId": 296,
+  "contracts": {
+    "LendingPool": "0xfC7D9FF75b6D9476aaEd1138eAaeef61606Cc2e0",
+    "SimulatedFeed": "0x8Fa2FE2e9D276271F53b575c3D5e4CF85E316Ade",
+    "TestTokenFaucet": "0xF40D20970653A8297Ba04Be2C1f5dBA1950c6B49",
+    "tBTC": "0x2Ab86AE5f3fe50F8f4E27601387e129d438Bb462",
+    "tUSD": "0xfDC22e1bB75375B44AB6f8398f002C00e16CbbfF"
+  },
+  "deployedAtBlock": 43990017,
+  "deployedAtTimestamp": 1796530631,
+  "deployer": "0x3db5F6F996e80F3eb6e892D4E7c4F85Ce9dC5405",
+  "explorer": "https://hashscan.io/testnet",
+  "network": "hedera-testnet",
+  "params": {
+    "faucetClaimAmount": "1000000000000000000",
+    "faucetFunding": "1000000000000000000000",
+    "initialPriceWad": "60000000000000000000000",
+    "poolLiquidity": "1000000000000000000000000"
+  },
+  "rpcUrl": "https://testnet.hashio.io/api",
+  "simulated": {
+    "SimulatedFeed": "Owner-set test price, not a market price. Label it in the UI.",
+    "tokens": "tBTC and tUSD are test tokens with no real value."
+  }
+}

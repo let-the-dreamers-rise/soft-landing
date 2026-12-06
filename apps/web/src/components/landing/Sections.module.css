@@ -114,6 +114,7 @@
 }
 
 .factSource a {
+  display: inline-block;
   color: var(--text-dim);
 }
 
